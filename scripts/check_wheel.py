@@ -28,7 +28,7 @@ def check_wheel(wheel: Path, wheelhouse: Path | None = None, *, docker: bool = F
     for source_archive in wheel.parent.glob("agentguard-*.tar.gz"):
         with tarfile.open(source_archive) as archive:
             names=archive.getnames()
-            for support in ("tests/conftest.py","tests/phase3_service.py","tests/phase5_service.py","scripts/check_gemini.py","scripts/check_phase6.py","examples/phase6_agent.py","scripts/phase7_wheel_probe.py","scripts/check_phase7_ui.py"):
+            for support in ("tests/conftest.py","tests/phase3_service.py","tests/phase5_service.py","scripts/check_gemini.py","scripts/check_phase6.py","examples/phase6_agent.py","scripts/phase7_wheel_probe.py","scripts/check_phase7_ui.py","scripts/s2_06_wheel_probe.py","scripts/test_s2_runner_status_ui.py"):
                 assert any(name.endswith('/'+support) for name in names), f"sdist misses {support}"
     with tempfile.TemporaryDirectory(prefix="agentguard-wheel-") as directory:
         work = Path(directory).resolve()
@@ -249,6 +249,9 @@ print(json.dumps({"version": distribution.version, "python": sys.version.split()
         phase9_probe=work/'phase9_wheel_probe.py'
         phase9_probe.write_bytes(Path(__file__).with_name('phase9_wheel_probe.py').read_bytes())
         details.update(json.loads(run([python,'-I',phase9_probe]+(['--docker'] if docker else []))))
+        status_probe=work/'s2_06_wheel_probe.py'
+        status_probe.write_bytes(Path(__file__).with_name('s2_06_wheel_probe.py').read_bytes())
+        details.update(json.loads(run([python,'-I',status_probe])))
         details.update({"wheel": wheel.name, "runtime_only": True, "outside_checkout": True,
                         "console_cli": True, "verdict_parity": True, "status": "passed"})
         return details

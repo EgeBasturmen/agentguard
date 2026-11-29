@@ -29,11 +29,15 @@ class Queue:
             db.execute('INSERT INTO runners VALUES(?,?,?,?,0,?,?)',(runner,row['project'],row['name'],token_hash(value),self.clock(),row['issuer']))
             return dict(id=runner,project=row['project'],runner_token=value)
 
-    def _runner(self,db,token):
+    def _runner(self,db,token,*,observe=True):
         if not isinstance(token,str) or not 10<=len(token)<=256:raise AccessError('UNAUTHENTICATED',401)
         hashed=token_hash(token);runner=db.execute('SELECT * FROM runners WHERE hash=?',(hashed,)).fetchone()
         if runner is None or runner['revoked'] or not hmac.compare_digest(runner['hash'],hashed) or not self._issuer_admin(db,runner['issuer'],runner['project']):raise AccessError('UNAUTHENTICATED',401)
-        db.execute('UPDATE runners SET last_seen=? WHERE id=?',(self.clock(),runner['id']))
+        if observe:
+            db.execute('UPDATE runners SET last_seen=? WHERE id=?',(self.clock(),runner['id']))
+            if not db.execute("SELECT 1 FROM audit WHERE project=? AND action='runner.connection_verified' AND object=?",(runner['project'],runner['id'])).fetchone():
+                workspace=db.execute('SELECT workspace FROM projects WHERE id=?',(runner['project'],)).fetchone()[0]
+                self.event(db,workspace,runner['project'],runner['id'],'runner.connection_verified',runner['id'])
         return dict(runner)
 
     def _revoke_issuer_runners(self,db,project,issuers):
@@ -45,9 +49,34 @@ class Queue:
             for job in db.execute("SELECT * FROM jobs WHERE runner=? AND state IN ('leased','running')",(runner['id'],)).fetchall():self._fail_job(db,job,'ISSUER_AUTHORITY_REVOKED_CLEANUP_UNVERIFIED')
 
     def runners(self,token,project):
-        with self.db() as db:
+        with self.status_db() as db:
             self._auth(db,token,project,'project:admin')
-            return [dict(row) for row in db.execute('SELECT id,name,issuer,last_seen,revoked FROM runners WHERE project=? ORDER BY id LIMIT 100',(project,))]
+            return [self._runner_view(db,row) for row in db.execute('SELECT * FROM runners WHERE project=? ORDER BY id LIMIT 100',(project,))]
+
+    def _runner_view(self,db,runner):
+        from agentguard.management.runner_status import observation
+        verified=db.execute("SELECT 1 FROM audit WHERE project=? AND action='runner.connection_verified' AND object=?",(runner['project'],runner['id'])).fetchone() is not None
+        jobs=[dict(row) for row in db.execute("SELECT id,state,lease,lease_until,started,updated,cancel,cleanup,reserved_seconds,reserved_model_tokens,reserved_model_cost FROM jobs WHERE project=? AND runner=? AND state IN ('leased','running','error')",(runner['project'],runner['id']))]
+        status=observation(dict(runner),jobs,verified=verified,authorized=self._issuer_admin(db,runner['issuer'],runner['project']),now=self.clock())
+        return {**{key:runner[key] for key in ('id','name','issuer','last_seen','revoked')},'status':status}
+
+    def runner_status(self,token):
+        with self.status_db() as db:
+            runner=self._runner(db,token,observe=False)
+            return self._runner_view(db,runner)
+
+    def runner_ping(self,token):
+        """Explicit contact probe; never claim or execute a job."""
+        from agentguard.management.locking import state_lock
+        # The ordinary writer applies durable deletion intents. A contact probe
+        # must not become a maintenance request, even when authentication fails.
+        # Hold the existing coordination lock between the read check and update
+        # so a cooperative deletion writer cannot introduce an intent in between.
+        with state_lock(self.root):
+            with self.status_db() as db:self._runner(db,token,observe=False)
+            with self.db() as db:
+                runner=self._runner(db,token)
+                return self._runner_view(db,db.execute('SELECT * FROM runners WHERE id=?',(runner['id'],)).fetchone())
 
     def _job_event(self,db,job,project,kind):db.execute('INSERT INTO events(job,project,kind,created) VALUES(?,?,?,?)',(job,project,kind,self.clock()))
 

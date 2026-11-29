@@ -35,14 +35,45 @@ def attempt(fn):
         typer.echo(json.dumps(dict(error=error.code,delivery_state=error.delivery_state,attempts=error.attempts,category=error.category,recovery_required=True)),err=True)
         raise typer.Exit(2) from None
     except CredentialError as error:
+        guidance=('Exchange accepted but private publication was not verified. Preserve staging files; inspect/revoke the issued credential with an authorized operator. Do not blindly enroll again.'
+            if error.operation_status=='accepted' else
+            'Exchange outcome unknown. Preserve existing files and inspect server enrollment state; do not automatically retry.'
+            if error.operation_status=='unknown' else
+            'Use hidden terminal input or an explicit secure pipe. Enrollment expires after 10 minutes; never delete or overwrite an existing credential.')
         typer.echo(json.dumps(dict(error=error.code,operation_status=error.operation_status,
-            publication_status=error.publication_status,credential_written=False,recovery_required=error.recovery_required)),err=True)
+            publication_status=error.publication_status,credential_written=False,recovery_required=error.recovery_required,guidance=guidance)),err=True)
         raise typer.Exit(2) from None
     except Exception as error:
         code=error.code if isinstance(error,AccessError) else 'MANAGEMENT_OPERATION_FAILED'
         typer.echo(json.dumps(dict(error=code)),err=True);raise typer.Exit(2) from None
 
 def emit(value):typer.echo(json.dumps(value,ensure_ascii=False,indent=2))
+
+@app.command('runners')
+def runners(server:str=typer.Option(...,'--server'),credential_file:Path=typer.Option(...,'--credential-file'),project:str=typer.Option(...,'--project')):
+    """Project-admin server observations; never local process/cache attestation."""
+    from agentguard.management.store import check_id
+    emit(attempt(lambda:Client(server,credential(credential_file)).request('/api/projects/'+check_id(project)+'/runners')))
+
+@app.command('runner-status')
+def runner_status(server:str=typer.Option(...,'--server'),credential_file:Path=typer.Option(...,'--credential-file'),cache:Path=typer.Option(...,'--cache')):
+    """Read existing cache and server facts. No claim, recovery, purge or execution."""
+    from agentguard.management.cache import EvidenceCache
+    def read():
+        client=Client(server,credential(credential_file))
+        local=EvidenceCache.inspect(cache,server=client.url,credential=client.token)
+        try:remote=client.request('/api/runner/status')
+        except AccessError as error:
+            remote=dict(state='unverified',code='STATUS_UNSUPPORTED' if error.status==404 else error.code)
+        return dict(schema_version=1,server=remote,local_cache=local,local_process='not_reported',
+            behavioral_evidence=False,authorizes_release=False,
+            guidance='Do not restart execution to resolve pending/unknown evidence. Recovery is explicit opt-in; inspect the operations runbook.')
+    emit(attempt(read))
+
+@app.command('runner-check')
+def runner_check(server:str=typer.Option(...,'--server'),credential_file:Path=typer.Option(...,'--credential-file')):
+    """Explicit authenticated contact probe; writes last contact, never claims work."""
+    emit(attempt(lambda:Client(server,credential(credential_file)).request('/api/runner/ping',{})))
 
 @app.command('init')
 def initialize(state:Path=typer.Option(...,'--state'),owner:str=typer.Option(...,'--owner'),credential_file:Path=typer.Option(...,'--credential-file')):

@@ -94,6 +94,28 @@ class Store:
         if os.name!='nt':os.chmod(self.db_path,0o600)
 
     @contextmanager
+    def status_db(self):
+        """Business-data read snapshot; authentication abuse counters remain enabled.
+
+        Never repair journals or apply deletion intents from a status request.
+        Compare the signed journal before and after the snapshot to reject a
+        concurrent deletion, including an intent not yet applied to SQLite.
+        """
+        from agentguard.management.operations import checked_journal
+        path=self.root/'deletions.json'
+        before=checked_journal(path,self.signing_key)
+        connection=sqlite3.connect(self.db_path.as_uri()+'?mode=ro',uri=True,timeout=15)
+        connection.row_factory=sqlite3.Row
+        try:
+            connection.execute('PRAGMA query_only=ON');connection.execute('BEGIN')
+            applied={row[0] for row in connection.execute('SELECT project FROM deletion_applied')}
+            expected=set(before['projects'])|{'w:'+w for w in before.get('workspaces',[])}
+            if applied!=expected:raise AccessError('STATUS_MAINTENANCE_REQUIRED',409)
+            yield connection
+            if checked_journal(path,self.signing_key)!=before:raise AccessError('STATUS_SNAPSHOT_CHANGED',409)
+        finally:connection.close()
+
+    @contextmanager
     def db(self):
         with state_lock(self.root):
             connection=sqlite3.connect(self.db_path,timeout=15);connection.row_factory=sqlite3.Row

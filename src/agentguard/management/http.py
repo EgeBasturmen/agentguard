@@ -18,6 +18,10 @@ def dispatch(service,method,path,token,data,query):
     if method=='GET' and path=='/api/account':return service.account_info(token)
     if method=='POST' and path=='/api/account/delete':return service.delete_workspace(token,**data)
     if method=='POST' and path=='/api/runner/exchange':return service.exchange_enrollment(**data)
+    if method=='GET' and path=='/api/runner/status':return service.runner_status(token)
+    if method=='POST' and path=='/api/runner/ping':
+        if data:raise AccessError('UNKNOWN_FIELDS',400)
+        return service.runner_ping(token)
     if method=='POST' and path=='/api/runner/claim':
         if data:raise AccessError('UNKNOWN_FIELDS',400)
         return service.claim(token)

@@ -38,6 +38,30 @@ class PendingDelivery:
 class EvidenceCache:
     MAX_REPORT=2*1024*1024
     MAX_RECORD=MAX_REPORT+64*1024
+    @classmethod
+    def inspect(cls,root,*,server,credential):
+        """Inspect existing private cache without creation, purge or permission repair.
+
+        Coordination uses only an existing lock. Busy/unsafe caches are unknown;
+        no report or lease is returned. This is not remote attestation.
+        """
+        obj=cls.__new__(cls);obj._local=threading.local();obj.legacy=False;obj.readonly=True
+        obj.owner=digest(dict(server=server,credential_hash=hashlib.sha256(credential.encode()).hexdigest()))
+        try:
+            obj.root=secure._path(root)
+            if not obj.root.exists():return dict(state='not_present',records=[],recovery_required=False)
+            private.permissions(obj.root);secure._permissions(obj.root.parent,'parent')
+            with obj.session():
+                raw=obj._read(obj.root/'.agentguard-runner-cache',1024)
+                if raw==b'private-runner-cache-v1':obj.legacy=True
+                elif _json(raw)!=dict(version=2,owner=obj.owner):raise CacheError('CACHE_OWNER_MISMATCH')
+                records=obj.scan()
+            blocked=any(row['state']!='acknowledged' for row in records)
+            return dict(state='recovery_required' if blocked else 'clear',records=records,recovery_required=blocked)
+        except Exception as error:
+            code=error.code if isinstance(error,CacheError) else 'CACHE_INSPECTION_UNVERIFIED'
+            return dict(state='unverified',code=code,records=[],recovery_required=True)
+
     def __init__(self,root,*,server,credential,clock=None,max_bytes=64*1024*1024,max_records=1000):
         self.clock=clock or time.time;self.max_bytes=max_bytes;self.max_records=max_records
         self._local=threading.local();self.legacy=False
@@ -67,7 +91,7 @@ class EvidenceCache:
             yield;return
         try:
             secure._path(self.root);private.permissions(self.root)
-            with private.guard(self.root/self._guard_name()):
+            with private.guard(self.root/self._guard_name(),create=not getattr(self,'readonly',False)):
                 self._local.active=True
                 try:yield
                 finally:self._local.active=False

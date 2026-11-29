@@ -4,7 +4,7 @@ const downloadUrls=new Set();
 const el=id=>document.getElementById(id);
 const text=(node,value)=>{node.textContent=typeof value==='string'?value:JSON.stringify(value,null,2);};
 function node(tag,value){const n=document.createElement(tag);if(value!==undefined)text(n,value);return n;}
-function clearPrivate(resetForms=false){viewEpoch++;for(const id of ['cases','runs','evidence','enrollment','comparison','usage','pilot','connections','suites','funnel','operations','account-info'])el(id).replaceChildren();el('delete-account').querySelector('button').disabled=true;currentCases=[];for(const url of downloadUrls)URL.revokeObjectURL(url);downloadUrls.clear();if(resetForms)for(const form of document.querySelectorAll('form'))if(form.id!=='login')form.reset();}
+function clearPrivate(resetForms=false){viewEpoch++;for(const id of ['runner-status','cases','runs','evidence','enrollment','comparison','usage','pilot','connections','suites','funnel','operations','account-info'])el(id).replaceChildren();el('delete-account').querySelector('button').disabled=true;currentCases=[];for(const url of downloadUrls)URL.revokeObjectURL(url);downloadUrls.clear();if(resetForms)for(const form of document.querySelectorAll('form'))if(form.id!=='login')form.reset();}
 function staleView(){const error=Error('STALE_VIEW_DISCARDED');error.stale=true;return error;}
 async function api(path,body){const epoch=viewEpoch;const response=await fetch('/api/'+path,{method:body===undefined?'GET':'POST',headers:{Authorization:'Bearer '+credential,...(body===undefined?{}:{'Content-Type':'application/json'})},body:body===undefined?undefined:JSON.stringify(body),cache:'no-store',redirect:'error'});if(epoch!==viewEpoch)throw staleView();const value=await response.json();if(epoch!==viewEpoch)throw staleView();if(!response.ok){if(response.status===401){credential='';project='';clearPrivate(true);el('projects').replaceChildren();if(timer)clearInterval(timer);}throw Error(value.error||'İstek doğrulanamadı');}return value;}
 const path=suffix=>'projects/'+project+'/'+suffix;
@@ -13,7 +13,7 @@ recoveryHints.REVIEW_CHANGED_RELOAD='Review başka bir işlemde değişti. Sayfa
 recoveryHints.ATOMIC_SCENARIO_STORAGE_REQUIRED='İşlemi durdurun; operatör SQLite rollback-journal desteğini doğrulamalı. Veritabanı modunu otomatik değiştirmeyin.';
 function action(fn){return async event=>{if(event)event.preventDefault();try{text(el('status'),'');await fn();}catch(error){if(!error.stale){const code=String(error.message||'İşlem doğrulanamadı');text(el('status'),code+(recoveryHints[code]?' · '+recoveryHints[code]:''));}}};}
 function select(id,rows,label){const target=el(id);const selected=target.value;target.replaceChildren();for(const row of rows){const option=node('option',row[label]||row.id);option.value=row.id;target.append(option);}if(rows.some(row=>row.id===selected))target.value=selected;}
-async function loadProject(){const next=el('projects').value;clearPrivate(next!==project);project=next;const account=await api('account');text(el('account-info'),account);el('delete-account').querySelector('button').disabled=!account.workspace_owner_actions;if(!project)return;select('connections',await api(path('connections')),'name');select('suites',await api(path('suites')),'name');await loadCases();await loadRuns();text(el('usage'),await api(path('usage')));text(el('pilot'),await api(path('pilot')));text(el('funnel'),await api(path('onboarding')));}
+async function loadProject(){const next=el('projects').value;clearPrivate(next!==project);project=next;const account=await api('account');text(el('account-info'),account);el('delete-account').querySelector('button').disabled=!account.workspace_owner_actions;if(!project)return;select('connections',await api(path('connections')),'name');select('suites',await api(path('suites')),'name');await loadCases();await loadRuns();text(el('usage'),await api(path('usage')));text(el('pilot'),await api(path('pilot')));text(el('funnel'),await api(path('onboarding')));await loadRunners();}
 async function loadCases(){
     currentCases=await api(path('cases'));
     el('cases').replaceChildren();
@@ -72,3 +72,26 @@ el('feedback').addEventListener('submit',action(async()=>text(el('status'),await
 el('operations-check').addEventListener('click',action(async()=>text(el('operations'),await api(path('operations')))));
 el('delete-project').addEventListener('submit',action(async()=>{await api(path('delete'),{confirmation:el('delete-confirmation').value});clearPrivate(true);project='';select('projects',await api('projects'),'name');await loadProject();text(el('status'),'Proje primary verisi silindi. Private cache ve backup retention sorumluluklarını tamamlayın.');}));
 el('delete-account').addEventListener('submit',action(async()=>{await api('account/delete',{confirmation:el('delete-account-confirmation').value});credential='';project='';if(timer)clearInterval(timer);clearPrivate(true);el('projects').replaceChildren();text(el('status'),'Hesap/workspace primary verisi silindi. Private cache ve backup retention sorumluluklarını tamamlayın.');}));
+
+async function loadRunners(){
+    let rows;
+    try{rows=await api(path('runners'));}
+    catch(error){if(error.stale)throw error;text(el('runner-status'),'Runner durumu doğrulanamadı / admin yetkisi gerekir.');return;}
+    el('runner-status').replaceChildren();
+    for(const row of rows){
+        const card=node('article');card.dataset.runner=row.id;
+        card.append(node('strong',row.name+' · '+row.id));
+        const s=row.status;
+        if(!s){card.append(node('p','Legacy server: durum not reported; last_seen bağlantı kanıtı değildir.'));}
+        else{
+            for(const field of ['connection','authorization','execution','delivery','local_process'])card.append(node('p',field+': '+s[field]));
+            const seen=s.last_verified_contact;
+            card.append(node('p','Son doğrulanmış temas: '+(typeof seen==='number'&&Number.isFinite(seen)?new Date(seen*1000).toISOString():'not reported')));
+            card.append(node('p','Mevcut job: '+(s.current_job?.id??'not reported')));
+            card.append(node('p','Recovery required: '+s.recovery_required),node('p',s.guidance));
+        }
+        el('runner-status').append(card);
+    }
+    if(!rows.length)text(el('runner-status'),'Kayıtlı runner yok. Enrollment, çalışan process garantisi değildir.');
+}
+el('refresh-runners').addEventListener('click',action(loadRunners));

@@ -221,3 +221,21 @@ tahsilat, fatura doğruluğu veya ödeme sağlayıcısı entegrasyonu iddiası y
 
 Gerçek dış ekip pilotunun ölçüm ve kabul planı [pilot planındadır](phase7-pilot-plan.md).
 Teknik test ve demo kimlikleri bu kabulü karşılamaz.
+# Runner durumunu güvenli inceleme (S2-06)
+
+Enrollment kaydı çalışan process kanıtı değildir. Önce mevcut credential dosyasıyla
+`management runner-check --server ORIGIN --credential-file RUNNER_FILE` komutunu
+açıkça çalıştırabilirsiniz; bu temas kontrolü iş claim etmez. Ardından
+`management runner-status --server ORIGIN --credential-file RUNNER_FILE --cache CACHE`
+sunucu gözlemini ve yalnız yerelde bilinen cache teslim durumunu ayrı gösterir.
+Status komutu execution, purge veya recovery başlatmaz. Authentication güvenlik
+sayaçları çalışır. Yeni credential oluşturmanız veya var olan dosyayı silmeniz gerekmez.
+
+Web'deki runner paneli snapshot gösterir; son temas process'in hâlâ çalıştığını
+garanti etmez. Panelin kendi yenileme düğmesi job/recovery başlatmaz. Pending,
+incomplete veya corrupt durumda tekrar agent çalıştırarak çözmeye çalışmayın.
+Transport recovery yalnız açık `--recover-pending` onayıyla; operator cleanup ise
+ayrı job-bound kanıtla yapılır. Biri diğerinin yerine geçmez.
+
+Windows/POSIX komutları, durum sözleşmesi, eski server davranışı ve güvenli çözüm
+tablosu: [S2-06 runner status](s2-06-runner-status.md).

@@ -75,10 +75,11 @@ def directory(path):
     path.mkdir(mode=0o700);permissions(path,harden=True)
 
 @contextmanager
-def guard(path):
+def guard(path,*,create=True):
     fd=None;locked=False
     try:
         try:
+            if not create:raise FileExistsError()
             fd=os.open(path,os.O_RDWR|os.O_CREAT|os.O_EXCL|getattr(os,'O_BINARY',0)|getattr(os,'O_NOFOLLOW',0),0o600)
             permissions(path,harden=True);os.fsync(fd)
         except FileExistsError:

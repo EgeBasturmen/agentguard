@@ -143,3 +143,13 @@ cache/download/backup/image kopyaları ayrıca operatör sorumluluğundadır.
 
 Bağımsız pentest, yasal bildirim süreleri ve gerçek incident response tatbikatı yapılmış
 gibi raporlanmaz. İletişim/veri koruma yükümlülüklerini gerçek deploy operatörü belirler.
+# Runner status ve müdahale sınırı (S2-06)
+
+Güncel server-side snapshot ve yerel cache gözlemi ayrı tutulur. `recent_contact`
+canlı process; `acknowledged` güncel release yetkisi değildir. `unknown_execution`
+ve `recovery_required` durumunda otomatik redispatch yapılmaz. Operatör mevcut
+kanıtı korumalı, S2-04 delivery ile S2-05 cleanup prosedürlerini ayırmalıdır.
+Salt durum sorgusu reconciliation/retention uygulamaz; pending deletion intent
+varsa fail-closed kalır. Authentication abuse sayaçları normal çalışır.
+
+Komutlar ve güvenli müdahale tablosu: [S2-06](s2-06-runner-status.md).
