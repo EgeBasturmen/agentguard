@@ -15,6 +15,10 @@ def execute_spec(spec,source_root,*,cancel_event=None,allow_external=False,allow
     if cancel_event is not None and cancel_event.is_set():raise AccessError('RUNNER_EXECUTION_CANCELLED',409)
     root=Path(source_root).resolve(strict=True)
     snapshot=Snapshot.model_validate(spec['snapshot']);connection=spec['connection']
+    from agentguard.execution.source_inspection import workspace_identity,read_python_snapshot
+    selected_workspace_id=workspace_identity(source_root)
+    registration=connection.get('source_registration')
+    if registration and selected_workspace_id!=registration['workspace_id']:raise AccessError('SOURCE_ROOT_ESCAPE',400)
     for member in spec['cases']:
         case=Candidate.model_validate(member['case']);runtime=safe_runtime(case.runtime.model_dump(mode='json'),allow_live_models=allow_live_models)
         if runtime.model_dump(mode='json')!=connection['runtime']:raise AccessError('CONNECTION_BINDING_CHANGED',400)
@@ -22,7 +26,7 @@ def execute_spec(spec,source_root,*,cancel_event=None,allow_external=False,allow
         source=root/runtime.agent.source_dir
         if source.is_symlink() or not source.resolve().is_relative_to(root):raise AccessError('SOURCE_ROOT_ESCAPE',400)
         if runtime.agent.transport=='python':
-            _,observed=AgentLaunchSpec(reference=runtime.agent.reference,source_dir=source,include_files=runtime.agent.include_files).sources()
+            _,observed=read_python_snapshot(root,runtime.agent.reference,runtime.agent.source_dir,runtime.agent.include_files,cancel_event=cancel_event)
             if observed!=connection['artifact_digest']:raise AccessError('SOURCE_VERSION_MISMATCH',400)
         elif runtime.agent.transport=='container' and runtime.agent.image.split('sha256:')[-1]!=connection['artifact_digest']:raise AccessError('IMAGE_VERSION_MISMATCH',400)
     with tempfile.TemporaryDirectory(prefix='agentguard-private-runner-') as directory:
@@ -38,7 +42,7 @@ def execute_spec(spec,source_root,*,cancel_event=None,allow_external=False,allow
             checks=[]
             for member in spec['cases']:
                 if cancel_event is not None and cancel_event.is_set():raise AccessError('RUNNER_EXECUTION_CANCELLED',409)
-                case=Candidate.model_validate(member['case']);result=run_integration_plan(IntegrationPlan.model_validate(case.plan()),base_dir=root,preflight_only=True)
+                case=Candidate.model_validate(member['case']);result=run_integration_plan(IntegrationPlan.model_validate(case.plan()),base_dir=root,preflight_only=True,**({'expected_source_digest':connection['artifact_digest'],'expected_workspace_id':selected_workspace_id} if case.runtime.agent.transport=='python' else {}))
                 checks.append(dict(case_id=case.id,supported=result.supported,issues=result.issues,coverage_gaps=result.coverage_gaps))
             return dict(preflight=dict(schema_version=1,checks=checks,agent_invoked=False,verification_level='configuration/source-pin/preflight; not behavior'))
         if spec['kind']!='suite':raise AccessError('UNKNOWN_JOB_KIND',400)
@@ -49,15 +53,18 @@ def execute_spec(spec,source_root,*,cancel_event=None,allow_external=False,allow
             b=execution_binding['value']
             if b['spec_hash']!=digest(spec) or [(p['id'],p['revision'],p['fingerprint']) for p in b['cases']]!=[(p['id'],p['revision'],p['fingerprint']) for p in snapshot.cases]:raise AccessError('RECOVERY_BINDING_CHANGED',409)
             run_ids={p['id']:p['run_id'] for p in b['cases']}
-        execution=SuiteRunner().run(repository,snapshot,base_dir=root,cancel_event=cancel_event,**({'run_ids':run_ids} if run_ids is not None else {}))
+        execution=SuiteRunner().run(repository,snapshot,base_dir=root,cancel_event=cancel_event,**({'run_ids':run_ids} if run_ids is not None else {}),**({'expected_source_digest':connection['artifact_digest'],'expected_workspace_id':selected_workspace_id} if connection['runtime']['agent']['transport']=='python' else {}))
         return dict(execution=execution.model_dump(mode='json'))
 
 
 class PrivateRunner:
-    def __init__(self,client,*,source_root,cache_root,allow_external=False,allow_live_models=False,recovery_policy=None):
+    def __init__(self,client,*,source_root,cache_root,allow_external=False,allow_live_models=False,recovery_policy=None,inspect_sources=False):
         from agentguard.management.delivery import RecoveryPolicy
         if recovery_policy is not None and not isinstance(recovery_policy,RecoveryPolicy):raise ValueError('Explicit recovery policy required')
         self.recovery_policy=recovery_policy
+        if type(inspect_sources) is not bool:raise ValueError('Explicit source inspection grant required')
+        from agentguard.management.store import identity
+        self.inspect_sources=inspect_sources;self.inspection_root=Path(source_root).absolute();self.inspection_session=identity();self.inspection_supported=False;self.inspection_workspace=None
         self.client=client;self.source_root=Path(source_root).resolve(strict=True);self.cache=Path(cache_root).absolute();self.allow_external=allow_external;self.allow_live_models=allow_live_models
         from agentguard.management.cache import EvidenceCache
         self.evidence=EvidenceCache(self.cache,server=client.url,credential=client.token)
@@ -78,7 +85,11 @@ class PrivateRunner:
             return self._run_once()
 
     def _run_once(self):
-        self.purge_cache();self.evidence.ensure_ready();claim=self.client.request('/api/runner/claim',{})
+        self.purge_cache();self.evidence.ensure_ready()
+        if self.inspect_sources:
+            result=self._inspect_once()
+            if result is not None:return result
+        claim=self.client.request('/api/runner/claim',dict(source_workspace_id=self.inspection_workspace,source_protocol=1) if self.inspection_supported else {})
         if claim is None:return None
         cancel=threading.Event();stop=threading.Event();deadline=time.monotonic()+claim['max_seconds']
         def denied():
@@ -121,3 +132,26 @@ class PrivateRunner:
             self.evidence.acknowledge(claim,result,reply)
             return reply
         finally:stop.set();thread.join(timeout=12)
+
+    def _inspect_once(self):
+        from agentguard.execution.source_inspection import workspace_identity,bounded_inspect_source,SourceInspectionError
+        workspace=workspace_identity(self.inspection_root)
+        try:
+            self.client.request('/api/runner/source-capabilities',dict(workspace_id=workspace,session=self.inspection_session))
+        except AccessError as error:
+            if error.status==404:self.inspection_supported=False;return None
+            raise
+        self.inspection_workspace=workspace;self.inspection_supported=True
+        claim=self.client.request('/api/runner/source-inspection/claim',dict(workspace_id=workspace,session=self.inspection_session))
+        if claim is None:return None
+        error_code=None;result=None
+        try:
+            if claim['workspace_id']!=workspace or claim['session']!=self.inspection_session:raise SourceInspectionError('SOURCE_UNSAFE')
+            result=bounded_inspect_source(self.inspection_root,claim['runtime'],budget_seconds=claim['budget_seconds'])
+            if workspace_identity(self.inspection_root)!=workspace:raise SourceInspectionError('SOURCE_CHANGED')
+            result.update(inspection_id=claim['id'],source_draft=claim['source_draft'],scope_fingerprint=claim['scope_fingerprint'],workspace_id=workspace,session=self.inspection_session)
+        except SourceInspectionError as error:
+            error_code=str(error) if str(error) in {'SOURCE_UNSAFE','SOURCE_CHANGED','INSPECTION_BUDGET','INSPECTION_CANCELLED'} else 'INSPECTION_FAILED'
+        except Exception:error_code='INSPECTION_FAILED'
+        reply=self.client.request('/api/runner/source-inspection/finish',dict(inspection_id=claim['id'],lease=claim['lease'],result=result if error_code is None else None,error_code=error_code))
+        return dict(kind='source_inspection',id=claim['id'],state=reply['state'],agent_invoked=False,behavioral_evidence=False,authorizes_release=False)

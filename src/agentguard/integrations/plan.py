@@ -2,7 +2,7 @@
 import json
 from pathlib import Path
 from typing import Literal
-from pydantic import BaseModel,ConfigDict,Field
+from pydantic import BaseModel,ConfigDict,Field,model_serializer
 from agentguard.core.scenario import Scenario
 from agentguard.core.manifest import canonical_json
 from agentguard.execution.agent_spec import AgentLaunchSpec
@@ -40,6 +40,7 @@ class ToolConfig(Model):
     replay_entries: list[dict]=Field(default_factory=list)
     context: dict=Field(default_factory=dict)
 class IntegrationPlan(Model):
+    source_inspection_version: int|None=Field(default=None,ge=1,le=1,strict=True)
     schema_version: Literal[1]
     scenario: Scenario
     agent: AgentConfig
@@ -48,6 +49,11 @@ class IntegrationPlan(Model):
     policy: dict=Field(default_factory=dict)
     required_capabilities: list[str]=Field(default_factory=list)
     model: GatewayConfig|None=None
+    @model_serializer(mode='wrap')
+    def compatible(self,handler):
+        data=handler(self)
+        if self.source_inspection_version is None:data.pop('source_inspection_version',None)
+        return data
 
 
 def run_plan(path,*,cancel_event=None,preflight_only=False):
@@ -60,14 +66,17 @@ def run_plan(path,*,cancel_event=None,preflight_only=False):
     return run_integration_plan(plan,base_dir=path.parent,cancel_event=cancel_event,preflight_only=preflight_only)
 
 
-def run_integration_plan(plan,*,base_dir, cancel_event=None,preflight_only=False,expected_contracts=None,observation_sink=None,run_id=None):
+def run_integration_plan(plan,*,base_dir, cancel_event=None,preflight_only=False,expected_contracts=None,observation_sink=None,run_id=None,expected_source_digest=None,expected_workspace_id=None):
     plan=IntegrationPlan.model_validate(plan.model_dump(mode='json'))
+    if plan.source_inspection_version is not None and (expected_source_digest is None or expected_workspace_id is None):raise ValueError('SOURCE_REGISTRATION_CONTEXT_REQUIRED')
+    source_workspace=Path(base_dir).absolute()
     base_dir=Path(base_dir).resolve()
     config=plan.agent
     if config.transport=='python':
         if not config.reference or config.endpoint is not None or config.image is not None: raise ValueError('Python agent requires a source reference only')
         source=(base_dir/config.source_dir).resolve()
-        agent=PythonAgent(AgentLaunchSpec(reference=config.reference,source_dir=source,include_files=config.include_files))
+        agent=PythonAgent(AgentLaunchSpec(reference=config.reference,source_dir=source,include_files=config.include_files,expected_digest=expected_source_digest,
+            **(dict(source_workspace=source_workspace,source_relative=config.source_dir,expected_workspace_id=expected_workspace_id) if expected_workspace_id is not None else {})))
     elif config.transport=='container':
         if not config.image or config.endpoint is not None: raise ValueError('Container agent requires a pinned image')
         agent=ContainerAgent(ContainerLaunchSpec(image=config.image,reference=config.reference or 'agent'))

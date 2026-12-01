@@ -61,17 +61,37 @@ class Objects:
         object_id=identity();db.execute('INSERT INTO objects VALUES(?,?,?,?,?)',(object_id,project,kind,payload,self.clock()))
         return dict(id=object_id,**value)
 
-    def connect(self,token,project,name,runtime,*,artifact_digest):
+    def connect(self,token,project,name,runtime,*,artifact_digest=None,source_inspection=None,source_draft=None):
         with self.lock,self.db() as db:
             actor=self._auth(db,token,project,'agent:write')
             grants=db.execute('SELECT model_tokens,model_cost,model_pricing FROM projects WHERE id=?',(project,)).fetchone()
             value=safe_runtime(runtime,allow_live_models=grants['model_tokens']>0 and grants['model_cost']>0)
+            registration=None
+            if source_inspection is not None:
+                registration=self._source_registration(db,project,source_inspection,source_draft,value.model_dump(mode='json'),actor)
+                observed=registration['result']['artifact_digest']
+                if artifact_digest is not None and artifact_digest!=observed:raise AccessError('SOURCE_REGISTRATION_BINDING_CHANGED',409)
+                artifact_digest=observed
+                value.source_inspection_version=1
+                if registration.get('connection_id'):
+                    existing=json.loads(self._object(db,project,registration['connection_id'],'connection')['payload'])
+                    if existing['name']!=label(name) or existing['runtime']!=value.model_dump(mode='json') or existing['artifact_digest']!=artifact_digest:raise AccessError('SOURCE_REGISTRATION_ALREADY_USED',409)
+                    return dict(id=registration['connection_id'],**existing)
+            elif source_draft is not None:raise AccessError('SOURCE_INSPECTION_REQUIRED',400)
+            elif value.source_inspection_version is not None:raise AccessError('SOURCE_INSPECTION_REQUIRED',400)
+            if artifact_digest is None and value.agent.transport=='container':artifact_digest=value.agent.image.split('sha256:')[-1]
             if value.model and value.model.mode=='live':check_model_pricing(value.model.model_dump(mode='json'),json.loads(grants['model_pricing']))
             if not isinstance(artifact_digest,str) or not re.fullmatch('[0-9a-f]{64}',artifact_digest):raise AccessError('ARTIFACT_DIGEST_REQUIRED',400)
             result=self._put(db,project,'connection',dict(name=label(name),runtime=value.model_dump(mode='json'),artifact_digest=artifact_digest,
                 connection_status='configuration_saved',verified=False,automatic_discovery=False,
                 declared_capabilities=declared_capabilities(value),verified_capabilities=[],
                 coverage_gaps=['Runner preflight required; HTTP internals cannot be intercepted.' if value.agent.transport=='http' else 'Runner workspace/source and tool/environment mapping require verification.']))
+            if registration is not None:
+                result['source_registration']=dict(inspection_id=source_inspection,runner_id=registration['runner_id'],workspace_id=registration['workspace_id'],
+                    scope_fingerprint=registration['scope_fingerprint'],manifest_digest=registration['result']['manifest_digest'],
+                    state='source_fingerprint_registered',independent_attestation=False)
+                db.execute('UPDATE objects SET payload=? WHERE id=?',(encode({k:v for k,v in result.items() if k!='id'}),result['id']))
+                registration.update(state='registered',connection_id=result['id']);self._source_store(db,source_inspection,registration)
             self.event(db,actor['workspace'],project,actor['user'],'agent.connect',result['id']);return result
 
     def objects(self,token,project,kind,*,offset=0,limit=50):

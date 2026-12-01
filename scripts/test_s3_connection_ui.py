@@ -36,7 +36,7 @@ def fill_profile(page,profile):
         page.locator('#observer-endpoint').fill('https://observer.example.test/env')
     else:page.locator('#agent-image').fill('registry.example.test/agent@sha256:'+'b'*64)
     page.locator('#wizard-next').click()
-    page.locator('#digest').fill('a'*64)
+    if profile!='container':page.locator('#digest').fill('a'*64)
 
 @pytest.mark.parametrize('profile',['python','http','container'])
 def test_guided_profiles_save_without_json_and_never_claim_verification(ui,profile):

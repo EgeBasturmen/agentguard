@@ -37,6 +37,7 @@ class RuleInput(Model):
     uri: str='inline'
 
 class RuntimeTemplate(Model):
+    source_inspection_version: int|None=Field(default=None,ge=1,le=1,strict=True)
     agent: AgentConfig
     environment: EnvironmentConfig
     tools: list[ToolConfig]=Field(default_factory=list)
@@ -47,6 +48,7 @@ class RuntimeTemplate(Model):
     def compatible(self,handler):
         data=handler(self)
         if self.model is None:data.pop('model',None)
+        if self.source_inspection_version is None:data.pop('source_inspection_version',None)
         return data
     @model_validator(mode='after')
     def validate_policy(self):

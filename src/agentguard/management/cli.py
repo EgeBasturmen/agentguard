@@ -125,14 +125,16 @@ def enroll(server:str=typer.Option(...,'--server'),credential_file:Path=typer.Op
 
 @app.command('runner')
 def runner(server:str=typer.Option(...,'--server'),credential_file:Path=typer.Option(...,'--credential-file'),
-    workspace:Path=typer.Option(...,'--workspace'),cache:Path=typer.Option(...,'--cache'),once:bool=False,allow_external:bool=False,allow_live_models:bool=False,recover_pending:bool=False):
+    workspace:Path=typer.Option(...,'--workspace'),cache:Path=typer.Option(...,'--cache'),once:bool=False,allow_external:bool=False,allow_live_models:bool=False,recover_pending:bool=False,inspect_sources:bool=False):
     from agentguard.management.runner import PrivateRunner
     def execute():
         from agentguard.management.delivery import RecoveryPolicy
-        worker=PrivateRunner(Client(server,credential(credential_file)),source_root=workspace,cache_root=cache,allow_external=allow_external,allow_live_models=allow_live_models,recovery_policy=RecoveryPolicy() if recover_pending else None)
+        worker=PrivateRunner(Client(server,credential(credential_file)),source_root=workspace,cache_root=cache,allow_external=allow_external,allow_live_models=allow_live_models,recovery_policy=RecoveryPolicy() if recover_pending else None,inspect_sources=inspect_sources)
         while True:
             result=worker.run_once()
-            if result is not None:emit(dict(id=result['id'],state=result['state'],gate_decision=result['gate_decision'],cleanup_status=result['cleanup_status']))
+            if result is not None:
+                if result.get('kind')=='source_inspection':emit(result)
+                else:emit(dict(id=result['id'],state=result['state'],gate_decision=result['gate_decision'],cleanup_status=result['cleanup_status']))
             if once:return
             if result is None:time.sleep(2)
     try:attempt(execute)

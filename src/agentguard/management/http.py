@@ -19,12 +19,15 @@ def dispatch(service,method,path,token,data,query):
     if method=='POST' and path=='/api/account/delete':return service.delete_workspace(token,**data)
     if method=='POST' and path=='/api/runner/exchange':return service.exchange_enrollment(**data)
     if method=='GET' and path=='/api/runner/status':return service.runner_status(token)
+    if method=='POST' and path=='/api/runner/source-capabilities':return service.source_capabilities(token,**data)
+    if method=='POST' and path=='/api/runner/source-inspection/claim':return service.claim_source_inspection(token,**data)
+    if method=='POST' and path=='/api/runner/source-inspection/finish':return service.finish_source_inspection(token,**data)
     if method=='POST' and path=='/api/runner/ping':
         if data:raise AccessError('UNKNOWN_FIELDS',400)
         return service.runner_ping(token)
     if method=='POST' and path=='/api/runner/claim':
-        if data:raise AccessError('UNKNOWN_FIELDS',400)
-        return service.claim(token)
+        if set(data)-{'source_workspace_id','source_protocol'}:raise AccessError('UNKNOWN_FIELDS',400)
+        return service.claim(token,**data)
     if method=='POST' and path in {'/api/runner/heartbeat','/api/runner/finish'}:
         return (service.heartbeat if path.endswith('heartbeat') else service.finish)(token,**data)
     if method=='POST' and path=='/api/runner/recovery-evidence':return service.register_recovery_evidence(token,**data)
@@ -45,6 +48,8 @@ def dispatch(service,method,path,token,data,query):
         if tail==['pilot']:return service.pilot_readiness(token,project)
         if tail==['audit']:return service.audit_log(token,project,after=int(query.get('after',['0'])[0]),limit=limit)
         if tail==['runners']:return service.runners(token,project)
+        if tail==['source-runners']:return service.source_runner_options(token,project)
+        if tail[0]=='source-inspections' and len(tail)==2:return service.source_inspection(token,project,tail[1])
         if tail==['operations']:return service.operations_health(token,project)
         if tail==['onboarding']:return service.onboarding_funnel(token,project)
         if tail[0]=='cases' and len(tail)==2:return service.case(token,project,tail[1])
@@ -54,6 +59,10 @@ def dispatch(service,method,path,token,data,query):
         if tail[0]=='artifacts' and len(tail)==2:return service.artifact(token,project,tail[1],query.get('grant',[''])[0])
         if tail[0]=='feedback' and len(tail)==2:return service.feedback_item(token,project,tail[1])
     if method=='POST':
+        if tail==['source-inspections']:return service.request_source_inspection(token,project,**data)
+        if len(tail)==3 and tail[0]=='source-inspections' and tail[2]=='cancel':
+            if data:raise AccessError('UNKNOWN_FIELDS',400)
+            return service.cancel_source_inspection(token,project,tail[1])
         if len(tail)==3 and tail[0]=='runs' and tail[2]=='recover':return service.recover_job(tail[1],token=token,project=project,**data)
         actions={'members':service.add_member,'keys':service.issue_key,'connections':service.connect,
             'generate':service.generate_cases,'suites':service.freeze_suite,'runs':service.enqueue,

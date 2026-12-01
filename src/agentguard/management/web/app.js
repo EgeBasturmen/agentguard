@@ -1,5 +1,6 @@
 'use strict';
 let credential='';let project='';let timer=null;let currentCases=[];let viewEpoch=0;
+let sourceState={draft:crypto.randomUUID().replaceAll('-',''),key:null,id:null,runtime:null,runner:null,result:null,pending:false,generation:0,timer:null,runners:[]};
 const downloadUrls=new Set();
 const el=id=>document.getElementById(id);
 const text=(node,value)=>{node.textContent=typeof value==='string'?value:JSON.stringify(value,null,2);};
@@ -13,7 +14,7 @@ recoveryHints.REVIEW_CHANGED_RELOAD='Review başka bir işlemde değişti. Sayfa
 recoveryHints.ATOMIC_SCENARIO_STORAGE_REQUIRED='İşlemi durdurun; operatör SQLite rollback-journal desteğini doğrulamalı. Veritabanı modunu otomatik değiştirmeyin.';
 function action(fn){return async event=>{if(event)event.preventDefault();try{text(el('status'),'');await fn();}catch(error){if(!error.stale){const code=String(error.message||'İşlem doğrulanamadı');text(el('status'),code+(recoveryHints[code]?' · '+recoveryHints[code]:''));}}};}
 function select(id,rows,label){const target=el(id);const selected=target.value;target.replaceChildren();for(const row of rows){const option=node('option',row[label]||row.id);option.value=row.id;target.append(option);}if(rows.some(row=>row.id===selected))target.value=selected;}
-async function loadProject(){const next=el('projects').value;clearPrivate(next!==project);project=next;const account=await api('account');text(el('account-info'),account);el('delete-account').querySelector('button').disabled=!account.workspace_owner_actions;if(!project)return;select('connections',await api(path('connections')),'name');select('suites',await api(path('suites')),'name');await loadCases();await loadRuns();text(el('usage'),await api(path('usage')));text(el('pilot'),await api(path('pilot')));text(el('funnel'),await api(path('onboarding')));await loadRunners();}
+async function loadProject(){const next=el('projects').value;clearPrivate(next!==project);project=next;const account=await api('account');text(el('account-info'),account);el('delete-account').querySelector('button').disabled=!account.workspace_owner_actions;if(!project)return;select('connections',await api(path('connections')),'name');select('suites',await api(path('suites')),'name');await loadCases();await loadRuns();text(el('usage'),await api(path('usage')));text(el('pilot'),await api(path('pilot')));text(el('funnel'),await api(path('onboarding')));await loadRunners();await loadSourceRunnerOptions();}
 async function loadCases(){
     currentCases=await api(path('cases'));
     el('cases').replaceChildren();
@@ -76,7 +77,8 @@ el('delete-account').addEventListener('submit',action(async()=>{await api('accou
 async function loadRunners(){
     let rows;
     try{rows=await api(path('runners'));}
-    catch(error){if(error.stale)throw error;text(el('runner-status'),'Runner durumu doğrulanamadı / admin yetkisi gerekir.');return;}
+    catch(error){if(error.stale)throw error;updateSourceRunners([]);text(el('runner-status'),'Runner durumu doğrulanamadı / admin yetkisi gerekir.');return;}
+    updateSourceRunners(rows);
     el('runner-status').replaceChildren();
     for(const row of rows){
         const card=node('article');card.dataset.runner=row.id;
@@ -100,6 +102,7 @@ el('refresh-runners').addEventListener('click',action(loadRunners));
 let connectionStep=0;let connectionBusy=false;let connectionUncertain=false;
 const connectionFields=['connection-name','agent-reference','agent-source','agent-endpoint','observer-endpoint','agent-image','digest','runtime'];
 function resetConnectionWizard(reset){
+    resetSourceConfiguration(reset);
     // Same-project refresh must not enable a second POST while the first is unknown.
     if(connectionBusy)connectionUncertain=true;
     connectionBusy=false;
@@ -123,13 +126,14 @@ function showConnectionStep(focus=true){
     for(const id of ['wizard-back','wizard-next','connection-save'])el(id).disabled=connectionBusy||connectionUncertain;
     el('connect').setAttribute('aria-busy',String(connectionBusy));
     el('connection-save').textContent=connectionBusy?'Kaydediliyor…':'Yapılandırmayı kaydet';
+    if(typeof updateSourceControls==='function')updateSourceControls();
     if(connectionStep===2){try{text(el('connection-preview'),el('use-runtime-json').checked?'Gelişmiş JSON etkin. Aşağıdaki JSON alanı gönderilir; sunucu ayrıca doğrular.':guidedRuntime());}catch(_){text(el('connection-preview'),'Yapılandırmayı kontrol edin.');}}
     if(focus){const field=document.querySelector('[data-panel="'+connectionStep+'"] input,[data-panel="'+connectionStep+'"] select');if(field)field.focus();}
 }
 function safeURL(id){try{const u=new URL(el(id).value);if(u.protocol!=='https:'||u.username||u.password||u.search||u.hash)throw Error();return true;}catch(_){return connectionError(id,'Kimlik bilgisi, query veya fragment içermeyen HTTPS URL girin.');}}
 function validConnectionStep(step){
     if(step===0)return el('connection-name').value.trim().length>0||connectionError('connection-name','Bağlantıya bir ad verin.');
-    if(step===2)return /^[0-9a-f]{64}$/.test(el('digest').value)||connectionError('digest','64 küçük harfli hexadecimal karakter girin.');
+    if(step===2){const automatic=sourceConfigurationValid();if(automatic!==null)return automatic;return /^[0-9a-f]{64}$/.test(el('digest').value)||connectionError('digest','64 küçük harfli hexadecimal karakter girin.');}
     if(el('use-runtime-json').checked)return true;
     const profile=el('agent-transport').value;
     if(profile==='python'){
@@ -160,10 +164,10 @@ el('connect').addEventListener('submit',async event=>{
     connectionBusy=true;showConnectionStep(false);
     let accepted=false;
     try{
-        const result=await api('projects/'+targetProject+'/connections',{name:el('connection-name').value,runtime,artifact_digest:el('digest').value});accepted=true;
+        const result=await api('projects/'+targetProject+'/connections',{name:el('connection-name').value,runtime,...sourceConnectionFields(runtime)});accepted=true;
         if(epoch!==viewEpoch||project!==targetProject)return;
         // Do not echo runtime, raw provider errors, credentials or API bodies.
-        text(el('connection-outcome'),'Yapılandırma kaydedildi. Kaynak: doğrulanmadı. Runner teması: bu kayıt doğrulamaz. Preflight: yapılmadı. Davranış testi: yapılmadı. Release yetkisi: verilmedi.');
+        text(el('connection-outcome'),'Yapılandırma kaydedildi. '+(result.source_registration?'Kaynak incelemesi: runner bildirdi. Kaynak kimliği: kaydedildi. Çalıştırılacak dosyalarla eşleşme: henüz ölçülmedi.':'Kaynak: doğrulanmadı.')+' Runner teması: bu kayıt doğrulamaz. Preflight: yapılmadı. Davranış testi: yapılmadı. Release yetkisi: verilmedi.');
         connectionUncertain=true; // one creation per completed wizard; avoids accidental duplicate saves
         el('connection-new').hidden=false;
         select('connections',await api('projects/'+targetProject+'/connections'),'name');
@@ -186,3 +190,114 @@ el('connect').addEventListener('submit',async event=>{
 });
 el('connection-new').addEventListener('click',()=>{el('connect').reset();resetConnectionWizard(true);clearConnectionErrors();showConnectionStep();});
 showConnectionStep(false);
+
+'use strict';
+// Explicit runner-owned operations only. No local command execution or source upload.
+function resetSourceConfiguration(reset){
+    clearTimeout(sourceState.timer);sourceState.generation++;sourceState.pending=false;
+    if(reset){sourceState={draft:crypto.randomUUID().replaceAll('-',''),key:null,id:null,runtime:null,runner:null,result:null,pending:false,generation:sourceState.generation,timer:null,runners:[]};el('source-status').replaceChildren();el('source-runner').replaceChildren();el('runner-copy-status').replaceChildren();}
+}
+function sourceRuntime(){return el('use-runtime-json').checked?JSON.parse(el('runtime').value):guidedRuntime();}
+function sourceRunnerReady(row){const s=row.status;return row.source_inspection?.protocol===1&&s?.connection==='recent_contact'&&s.authorization==='authorized'&&s.execution==='idle'&&s.recovery_required===false;}
+async function loadSourceRunnerOptions(){try{updateSourceRunners(await api(path('source-runners')));}catch(error){if(error.stale)throw error;updateSourceRunners([]);}}
+function updateSourceRunners(rows){
+    sourceState.runners=rows;const selected=el('source-runner').value||sourceState.runner;
+    el('source-runner').replaceChildren();const empty=node('option','Runner seçilmedi · manuel yol');empty.value='';el('source-runner').append(empty);
+    for(const row of rows){const s=row.status;const option=node('option',row.name+' · '+(s?.connection||'unverified')+' / '+(s?.authorization||'not_reported')+' / '+(s?.execution||'not_reported')+(s?.recovery_required?' · recovery gerekli':''));option.value=row.id;option.disabled=!sourceRunnerReady(row);el('source-runner').append(option);}
+    const eligible=rows.filter(sourceRunnerReady);
+    if(rows.some(r=>r.id===selected&&sourceRunnerReady(r)))el('source-runner').value=selected;
+    else if(eligible.length===1)el('source-runner').value=eligible[0].id;
+    updateSourceControls();
+    if(sourceState.id&&!sourceState.result&&sourceState.runtime&&!sourceState.pending)pollSourceInspection(sourceState.generation,viewEpoch,project);
+}
+function updateSourceControls(){
+    let runtime;try{runtime=sourceRuntime();}catch(_){return;}
+    const profile=runtime.agent?.transport;
+    const selected=sourceState.runners.find(r=>r.id===el('source-runner').value&&sourceRunnerReady(r));
+    const automatic=profile==='python'&&selected&&!el('source-manual').checked;
+    const image=profile==='container'&&!el('source-manual').checked;
+    el('source-manual-fields').hidden=Boolean(automatic||image);
+    el('source-inspect').disabled=connectionBusy||connectionUncertain||sourceState.pending||!automatic;
+    el('source-cancel').hidden=!sourceState.id||!sourceState.pending;
+    if(sourceState.pending)el('connection-save').disabled=true;
+    text(el('source-runner-guidance'),selected?'Yetki ve son temas gözlendi; canlı process/execution garantisi değildir. Workspace, runner başlatılırken operatör tarafından seçilir.':'Uygun kaynak inceleme runner’ı yok. Kurulumu tamamlayın, --inspect-sources iznini verin ve runner durumunu yenileyin. Manuel kimlik kaydı, runner yetkisini veya recovery engelini kaldırmaz.');
+    if(image){text(el('source-status'),'Image kimliği bildirilen immutable digest’ten alınacak. Yerel image varlığı veya çalışabilirliği doğrulanmadı.');}
+    else if(profile==='http'){text(el('source-status'),'HTTP artifact kimliği manuel bildirilir. Endpoint URL’si kaynak sürümü veya içerik hash’i değildir; gizli bir uzak servis keşfi yapılmaz.');}
+    renderRunnerCommands();
+}
+function sourceConfigurationValid(){
+    let runtime;try{runtime=sourceRuntime();}catch(_){return null;}
+    if(el('source-manual').checked)return null;
+    if(runtime.agent?.transport==='container')return true; // authoritative pinned-image validation remains on the server
+    const selected=sourceState.runners.find(r=>r.id===el('source-runner').value&&sourceRunnerReady(r));
+    if(runtime.agent?.transport!=='python'||!selected)return null;
+    if(sourceState.result&&sourceState.runtime===JSON.stringify(runtime)&&sourceState.runner===selected.id)return true;
+    text(el('source-status'),'Önce seçilen kaynağı inceleyin. Yarım veya belirsiz inceleme kaynak kaydı için yeterli değildir.');return false;
+}
+function sourceConnectionFields(runtime){
+    if(!el('source-manual').checked&&runtime.agent?.transport==='python'&&sourceState.result&&sourceState.runtime===JSON.stringify(runtime)&&sourceState.runner===el('source-runner').value)
+        return {source_inspection:sourceState.id,source_draft:sourceState.draft};
+    if(!el('source-manual').checked&&runtime.agent?.transport==='container')return {artifact_digest:(runtime.agent.image||'').split('sha256:').pop()};
+    return {artifact_digest:el('digest').value};
+}
+function sourceStillCurrent(generation,epoch,target){return generation===sourceState.generation&&epoch===viewEpoch&&target===project;}
+async function pollSourceInspection(generation,epoch,target){
+    if(!sourceStillCurrent(generation,epoch,target)||!sourceState.id)return;
+    sourceState.pending=true;updateSourceControls();
+    try{
+        const row=await api('projects/'+target+'/source-inspections/'+sourceState.id);
+        if(!sourceStillCurrent(generation,epoch,target))return;
+        if(sourceState.runtime!==JSON.stringify(sourceRuntime())||sourceState.runner!==el('source-runner').value){sourceState.pending=false;text(el('source-status'),'Ayarlar değişti. Eski inceleme sonucu bu bağlantıda kullanılmayacak.');return;}
+        if(row.state==='completed'){
+            sourceState.result=row.result;sourceState.pending=false;
+            text(el('source-status'),'Kaynak incelemesi tamamlandı (runner bildirimi). Kaynak kimliği henüz kaydedilmedi; çalıştırılacak dosyalarla eşleşme ve preflight yapılmadı. Behavioral PASS ve release yetkisi yok.');
+            showConnectionStep(false);return;
+        }
+        if(['queued','inspecting'].includes(row.state)){
+            text(el('source-status'),row.state==='queued'?'Seçilen runner bekleniyor. Agent çalıştırılmadı.':'Kaynak, sınırlı okuyucuda inceleniyor; agent import edilmez/çalıştırılmaz.');
+            sourceState.timer=setTimeout(()=>pollSourceInspection(generation,epoch,target),1000);return;
+        }
+        sourceState.pending=false;sourceState.result=null;
+        text(el('source-status'),'İnceleme tamamlanamadı: '+row.state+'. Otomatik yeniden dispatch yok. Durumu inceleyin; yeni inceleme açık bir kullanıcı işlemidir.');
+        sourceState.key=null;sourceState.id=null;showConnectionStep(false);
+    }catch(error){if(!sourceStillCurrent(generation,epoch,target)||error.stale)return;sourceState.pending=false;text(el('source-status'),'İnceleme durumu belirsiz. Kaynak doğrulanmadı. Aynı isteği açıkça takip edebilir veya manuel yolu seçebilirsiniz.');updateSourceControls();}
+}
+async function startSourceInspection(){
+    if(sourceState.pending||connectionBusy||connectionUncertain)return;
+    if(!credential||!project){text(el('source-status'),'Önce giriş yapın ve proje seçin.');return;}
+    let runtime;try{runtime=sourceRuntime();}catch(_){text(el('source-status'),'Çalışma ayarlarını kontrol edin.');return;}
+    const selected=sourceState.runners.find(r=>r.id===el('source-runner').value&&sourceRunnerReady(r));
+    if(!selected||runtime.agent?.transport!=='python')return;
+    const serialized=JSON.stringify(runtime);
+    if(sourceState.runtime!==serialized||sourceState.runner!==selected.id){sourceState.key=null;sourceState.id=null;sourceState.result=null;sourceState.generation++;}
+    sourceState.runtime=serialized;sourceState.runner=selected.id;sourceState.key??=crypto.randomUUID().replaceAll('-','');
+    const generation=sourceState.generation,epoch=viewEpoch,target=project;
+    if(sourceState.id){pollSourceInspection(generation,epoch,target);return;}
+    sourceState.pending=true;updateSourceControls();text(el('source-status'),'Sınırlı kaynak inceleme isteği gönderiliyor…');
+    try{
+        const row=await api('projects/'+target+'/source-inspections',{runner_id:selected.id,runtime,source_draft:sourceState.draft,request_key:sourceState.key});
+        if(!sourceStillCurrent(generation,epoch,target))return;
+        sourceState.id=row.id;pollSourceInspection(generation,epoch,target);
+    }catch(error){if(!sourceStillCurrent(generation,epoch,target)||error.stale)return;sourceState.pending=false;text(el('source-status'),'İstek doğrulanamadı veya sonucu belirsiz. Runner durumunu kontrol edin. Aynı kapsamla tekrar tıklamak aynı request kimliğini takip eder; ikinci execution başlatmaz.');updateSourceControls();}
+}
+function sourceInputChanged(){
+    if(!sourceState.runtime)return;
+    let current;try{current=JSON.stringify(sourceRuntime());}catch(_){current=null;}
+    if(current!==sourceState.runtime||sourceState.runner!==el('source-runner').value){clearTimeout(sourceState.timer);sourceState.generation++;sourceState.pending=false;sourceState.result=null;text(el('source-status'),'Kaynak kapsamı veya runtime değişti. Yeni ayarlar için yeniden inceleme gerekir.');}
+    updateSourceControls();
+}
+function renderRunnerCommands(){
+    const server=location.origin;
+    const windows=`# AgentGuard kurulu Python ortamında çalıştırın. Secret paylaşmayın.\n$ErrorActionPreference = 'Stop'\n$agServer = '${server}'\n$agWorkspace = Read-Host 'Bu runner için workspace tam yolu'\n$agPrivate = Join-Path $env:LOCALAPPDATA ('AgentGuardRunner-' + [guid]::NewGuid().ToString('N'))\nif (Test-Path -LiteralPath $agPrivate) { throw 'Hedef mevcut; duruldu.' }\nNew-Item -ItemType Directory -Path $agPrivate -ErrorAction Stop | Out-Null\n$agSid = [System.Security.Principal.WindowsIdentity]::GetCurrent().User\n$agAcl = [System.Security.AccessControl.DirectorySecurity]::new()\n$agAcl.SetOwner($agSid)\n$agAcl.SetAccessRuleProtection($true, $false)\n$agRule = [System.Security.AccessControl.FileSystemAccessRule]::new($agSid, 'FullControl', 'ContainerInherit, ObjectInherit', 'None', 'Allow')\n$agAcl.AddAccessRule($agRule)\nSet-Acl -LiteralPath $agPrivate -AclObject $agAcl -ErrorAction Stop\n$agRunnerKey = Join-Path $agPrivate 'runner.key'\n$agEnrollmentInput = Read-Host 'Tek kullanımlık enrollment kodu' -AsSecureString\ntry {\n    ([System.Net.NetworkCredential]::new('', $agEnrollmentInput)).Password | python -m agentguard.cli.main management enroll --server "$agServer" --credential-file "$agRunnerKey" --enrollment-stdin\n    if ($LASTEXITCODE -ne 0) { throw 'Enrollment tamamlanmadı; duruldu.' }\n} finally { Remove-Variable agEnrollmentInput -ErrorAction SilentlyContinue }\npython -m agentguard.cli.main management runner --server "$agServer" --credential-file "$agRunnerKey" --workspace "$agWorkspace" --cache (Join-Path $agPrivate 'cache') --inspect-sources`;
+    const posix=`# AgentGuard kurulu Python ortamında; Linux/POSIX terminali.\nset -eu\numask 077\nagServer='${server}'\nprintf 'Bu runner için workspace tam yolu: ' >&2\nIFS= read -r agWorkspace\nagPrivate=$(mktemp -d "$HOME/.agentguard-runner.XXXXXXXX")\n# Enrollment kodunu yalnız Python gizli istemine girin.\npython -m agentguard.cli.main management enroll --server "$agServer" --credential-file "$agPrivate/runner.key"\npython -m agentguard.cli.main management runner --server "$agServer" --credential-file "$agPrivate/runner.key" --workspace "$agWorkspace" --cache "$agPrivate/cache" --inspect-sources`;
+    text(el('runner-setup-commands'),el('runner-os').value==='windows'?windows:posix);
+}
+el('source-inspect').addEventListener('click',startSourceInspection);
+el('refresh-runners').addEventListener('click',action(loadSourceRunnerOptions));
+el('source-cancel').addEventListener('click',async()=>{const id=sourceState.id,epoch=viewEpoch,target=project;if(!id)return;try{await api('projects/'+target+'/source-inspections/'+id+'/cancel',{});if(epoch===viewEpoch)pollSourceInspection(sourceState.generation,epoch,target);}catch(error){if(!error.stale)text(el('source-status'),'İptal sonucu belirsiz; incelemeyi tamamlandı saymayın.');}});
+for(const id of ['agent-transport','agent-reference','agent-source','agent-endpoint','observer-endpoint','agent-image','container-reference','connection-environment','allowed-tools','runtime','use-runtime-json','observer-writes','source-runner'])el(id).addEventListener('change',sourceInputChanged);
+el('source-manual').addEventListener('change',()=>{showConnectionStep(false);});
+el('runner-os').addEventListener('change',renderRunnerCommands);
+el('copy-runner-commands').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(el('runner-setup-commands').textContent);text(el('runner-copy-status'),'Komut şablonu kopyalandı; token/credential içermez. Kendi terminalinizde inceleyip çalıştırın.');}catch(_){text(el('runner-copy-status'),'Otomatik kopyalama kullanılamadı. Görünen güvenli şablonu elle seçebilirsiniz.');}});
+for(const option of el('runner-os').options)option.defaultSelected=option.value===(/Win/.test(navigator.platform)?'windows':'posix');
+updateSourceControls();

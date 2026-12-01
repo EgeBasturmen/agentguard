@@ -58,7 +58,10 @@ class Queue:
         verified=db.execute("SELECT 1 FROM audit WHERE project=? AND action='runner.connection_verified' AND object=?",(runner['project'],runner['id'])).fetchone() is not None
         jobs=[dict(row) for row in db.execute("SELECT id,state,lease,lease_until,started,updated,cancel,cleanup,reserved_seconds,reserved_model_tokens,reserved_model_cost FROM jobs WHERE project=? AND runner=? AND state IN ('leased','running','error')",(runner['project'],runner['id']))]
         status=observation(dict(runner),jobs,verified=verified,authorized=self._issuer_admin(db,runner['issuer'],runner['project']),now=self.clock())
-        return {**{key:runner[key] for key in ('id','name','issuer','last_seen','revoked')},'status':status}
+        result={**{key:runner[key] for key in ('id','name','issuer','last_seen','revoked')},'status':status}
+        cap=self._source_cap(db,runner)
+        if cap:result['source_inspection']=dict(protocol=cap['protocol'],workspace_id=cap['workspace_id'],profiles=cap['profiles'])
+        return result
 
     def runner_status(self,token):
         with self.status_db() as db:
@@ -144,11 +147,16 @@ class Queue:
             self._job_event(db,job,project,'queued');self.event(db,actor['workspace'],project,actor['user'],'run.enqueue',job)
             return self._job_view(db.execute('SELECT * FROM jobs WHERE id=?',(job,)).fetchone())
 
-    def claim(self,runner_token):
+    def claim(self,runner_token,*,source_workspace_id=None,source_protocol=None):
+        if source_protocol is not None and (type(source_protocol) is not int or source_protocol!=1):raise AccessError('SOURCE_PROTOCOL_UNSUPPORTED',400)
         with self.db() as db:
             runner=self._runner(db,runner_token);self._reconcile(db)
             if db.execute("SELECT 1 FROM jobs WHERE runner=? AND state IN ('leased','running')",(runner['id'],)).fetchone():return None
-            job=db.execute("SELECT * FROM jobs WHERE project=? AND state='queued' ORDER BY created,id LIMIT 1",(runner['project'],)).fetchone()
+            job=None
+            for candidate in db.execute("SELECT * FROM jobs WHERE project=? AND state='queued' ORDER BY created,id",(runner['project'],)):
+                registration=json.loads(candidate['spec']).get('connection',{}).get('source_registration')
+                if registration and (registration['runner_id']!=runner['id'] or source_protocol!=1 or source_workspace_id!=registration['workspace_id']):continue
+                job=candidate;break
             if job is None:return None
             reason=self._admission_error(db,job)
             if reason:
@@ -180,6 +188,7 @@ class Queue:
             role=self._current_role(db,dict(workspace=project['workspace'],project=None,user=job['creator']),job['project'])
             if 'run:write' not in ROLES.get(role,()):return 'DISPATCH_CREATOR_AUTHORITY_REVOKED'
             stored=json.loads(job['spec']);current=self._suite_spec(db,job['project'],stored['suite_id'])
+            if current['connection'].get('source_registration') and not self._source_connection_current(db,job['project'],current['connection']):return 'DISPATCH_SOURCE_REGISTRATION_UNVERIFIED'
             if any(digest(current[key])!=digest(stored[key]) for key in ('snapshot','cases','connection')):
                 return 'DISPATCH_SPEC_CHANGED'
         except (AccessError,ValueError,KeyError,TypeError):return 'DISPATCH_ADMISSION_UNVERIFIED'

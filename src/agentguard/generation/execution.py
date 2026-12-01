@@ -39,7 +39,7 @@ class SuiteExecution(Model):
     def gate_decision(self)->str:return 'ALLOW' if self.passed else 'BLOCK'
 
 class SuiteRunner:
-    def run(self,repository,snapshot,*,base_dir,cancel_event=None,run_ids=None):
+    def run(self,repository,snapshot,*,base_dir,cancel_event=None,run_ids=None,expected_source_digest=None,expected_workspace_id=None):
         snapshot=Snapshot.model_validate(snapshot.model_dump())
         if run_ids is not None:
             import re
@@ -55,7 +55,7 @@ class SuiteRunner:
                 scenario=Scenario.model_validate(raw['scenario'])
                 reference=dict(case_id=case.id,revision=case.revision,candidate_fingerprint=case.fingerprint,scenario_fingerprint=digest(scenario.model_dump(mode='json',exclude={'generation'})))
                 raw['scenario']={**raw['scenario'],'generation':reference}
-                result=run_integration_plan(IntegrationPlan.model_validate(raw),base_dir=Path(base_dir),cancel_event=cancel_event,expected_contracts=[s.content['contract'] for s in case.sources if s.kind=='contract'],**({'run_id':run_ids[pin['id']]} if run_ids is not None else {}))
+                result=run_integration_plan(IntegrationPlan.model_validate(raw),base_dir=Path(base_dir),cancel_event=cancel_event,expected_contracts=[s.content['contract'] for s in case.sources if s.kind=='contract'],**({'run_id':run_ids[pin['id']]} if run_ids is not None else {}),**({'expected_source_digest':expected_source_digest,'expected_workspace_id':expected_workspace_id} if expected_source_digest is not None else {}))
                 entry.result=result
                 # Recheck after external execution: a concurrent edit/retirement cannot retain admission.
                 repository.admission(snapshot,pin)

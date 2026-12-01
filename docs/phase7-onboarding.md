@@ -5,6 +5,9 @@ AG-075 dış ekip doğrulaması bekliyor; self-service başarı kanıtı değild
 Sunucu agent kodunu import etmez veya shared-hostile execution sunmaz.
 Public signup, e-posta/parola, SSO ve otomatik framework keşfi yoktur.
 
+Kaynak incelemesinin izinleri, sınırları, manuel fallback ve sürüm uyumluluğu:
+[S3-02 kaynak inceleme profili](s3-02-source-inspection.md).
+
 ## Yönlendirmeli agent bağlantısı (S3-01)
 
 Giriş yapıp projeyi seçtikten sonra **Agent’ını Bağla** alanını kullanın:
@@ -18,9 +21,12 @@ Giriş yapıp projeyi seçtikten sonra **Agent’ını Bağla** alanını kullan
    izole test namespace’i için açıkça seçin.
 3. Dosya/bellek/dataset ortamını ve gerekli tool adlarını belirtin. Varsayılan
    tool izni yoktur; isimler keşfedilmiş veya davranışları doğrulanmış sayılmaz.
-4. Mevcut `source-hash` akışıyla hazırlanan 64 karakterlik artifact hash’ini girin.
-   Hash otomasyonu S3-02 kapsamındadır. Burada hash’in girilmesi kaynak doğrulaması değildir.
-5. Yapılandırmayı kaydedin. Kaynak doğrulaması, runner teması, preflight, behavioral
+4. Python için kaynak inceleme desteği açık, yetkili ve uygun proje runner'ını seçip
+   **Kaynağı incele** işlemini açıkça başlatın. Tamamlanan incelemeyi kaydetmek hash
+   hesaplama/kopyalama gerektirmez. Container kimliği sabit image digest'inden alınır.
+   HTTP servis sürümü bağımsız olarak belirtilmelidir; URL kaynak hash'i değildir.
+   Otomasyon desteklenmiyorsa açık manuel hash yolu korunur.
+5. Yapılandırmayı kaydedin. Kaynak incelemesi, runner teması, preflight, behavioral
    test ve release authorization ayrı kalır. Kaydetmek agent’ı çalıştırmaz.
 
 Desteklenen üç temel profil için runtime JSON yazmak gerekmez. Diğer mevcut
@@ -32,7 +38,9 @@ multi-agent akışı mevcut SDK/API yolunda kalır; yeni bir takım sihirbazı e
 Başarılı kayıttan sonra ikinci kayıt için **Yeni bağlantı hazırla** kullanılır.
 Sunucu açıkça reddederse girdiler korunur. Yanıtın kaybolması/bozulması veya sonucu
 belirsiz sunucu hatasında aynı wizard tekrar göndermez. Listeyi yenileyip kaydın
-oluşup oluşmadığını kontrol edin; otomatik retry veya idempotency garantisi yoktur.
+oluşup oluşmadığını kontrol edin; otomatik retry yoktur. İncelemeye bağlı Python
+kaydının aynı receipt/ad/runtime ile tekrarı aynı bağlantıyı döndürür; manuel yol
+ve yeni oturumda yeni receipt genel bir idempotency garantisi taşımaz.
 Yeni oturumda bilinçli tekrar oluşturma farklı kayıt yaratabilir. Tarayıcılar arası
 distributed exactly-once bağlantı oluşturma iddiası yoktur.
 
@@ -69,7 +77,7 @@ anahtar rotasyonu/yeniden enrollment operatör tarafından yönetilir.
 
 Yeni proje oluşturun. Agent’ınızın kaynak kökünü açıkça belirleyin. `run(task,sandbox)`
 metodu olan Python sınıfı veya desteklenen HTTP/container protokolü gerekir.
-Python sınıfı için kaynak hash’ini host import yapmadan hesaplayın:
+Otomatik inceleme desteklenmiyorsa manuel Python yolu: kaynak hash’ini host import yapmadan hesaplayın:
 
 ```powershell
 agentguard management source-hash --workspace C:/agents/my-agent --reference agent:Agent

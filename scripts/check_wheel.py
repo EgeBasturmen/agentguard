@@ -30,6 +30,8 @@ def check_wheel(wheel: Path, wheelhouse: Path | None = None, *, docker: bool = F
             names=archive.getnames()
             for support in ("tests/conftest.py","tests/phase3_service.py","tests/phase5_service.py","scripts/check_gemini.py","scripts/check_phase6.py","examples/phase6_agent.py","scripts/phase7_wheel_probe.py","scripts/check_phase7_ui.py","scripts/s2_06_wheel_probe.py","scripts/test_s2_runner_status_ui.py","scripts/test_s3_connection_ui.py","scripts/s3_01_wheel_probe.py"):
                 assert any(name.endswith('/'+support) for name in names), f"sdist misses {support}"
+            for support in ('scripts/s3_02_wheel_probe.py','scripts/test_s3_source_ui.py'):
+                assert any(name.endswith('/'+support) for name in names), f"sdist misses {support}"
     with tempfile.TemporaryDirectory(prefix="agentguard-wheel-") as directory:
         work = Path(directory).resolve()
         environment = work / "runtime"
@@ -255,6 +257,9 @@ print(json.dumps({"version": distribution.version, "python": sys.version.split()
         wizard_probe=work/'s3_01_wheel_probe.py'
         wizard_probe.write_bytes(Path(__file__).with_name('s3_01_wheel_probe.py').read_bytes())
         details.update(json.loads(run([python,'-I',wizard_probe]+(['--browser'] if browser else []))))
+        source_probe=work/'s3_02_wheel_probe.py'
+        source_probe.write_bytes(Path(__file__).with_name('s3_02_wheel_probe.py').read_bytes())
+        details.update(json.loads(run([python,'-I',source_probe]+(['--docker'] if docker else [])+(['--browser'] if browser else []))))
         details.update({"wheel": wheel.name, "runtime_only": True, "outside_checkout": True,
                         "console_cli": True, "verdict_parity": True, "status": "passed"})
         return details
