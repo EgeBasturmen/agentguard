@@ -5,6 +5,43 @@ AG-075 dış ekip doğrulaması bekliyor; self-service başarı kanıtı değild
 Sunucu agent kodunu import etmez veya shared-hostile execution sunmaz.
 Public signup, e-posta/parola, SSO ve otomatik framework keşfi yoktur.
 
+## Yönlendirmeli agent bağlantısı (S3-01)
+
+Giriş yapıp projeyi seçtikten sonra **Agent’ını Bağla** alanını kullanın:
+
+1. Bağlantıya bir ad verin; Python, HTTP veya container seçin.
+2. Yalnız seçilen profilin çalışma alanlarını doldurun. Python için `modul:Agent`
+   ve runner workspace’ine göre kaynak klasörü; HTTP için agent ve bağımsız
+   namespace/reset/snapshot/cleanup gözlemcisi URL’leri; container için digest ile
+   sabitlenmiş image ve IPC giriş noktası gerekir. Rastgele REST endpoint’i veya
+   image yeterli değildir. HTTP staging yazım izni varsayılan kapalıdır; yalnız
+   izole test namespace’i için açıkça seçin.
+3. Dosya/bellek/dataset ortamını ve gerekli tool adlarını belirtin. Varsayılan
+   tool izni yoktur; isimler keşfedilmiş veya davranışları doğrulanmış sayılmaz.
+4. Mevcut `source-hash` akışıyla hazırlanan 64 karakterlik artifact hash’ini girin.
+   Hash otomasyonu S3-02 kapsamındadır. Burada hash’in girilmesi kaynak doğrulaması değildir.
+5. Yapılandırmayı kaydedin. Kaynak doğrulaması, runner teması, preflight, behavioral
+   test ve release authorization ayrı kalır. Kaydetmek agent’ı çalıştırmaz.
+
+Desteklenen üç temel profil için runtime JSON yazmak gerekmez. Diğer mevcut
+ortamlar, endpoint izinleri, OpenAPI/MCP tool mapping ve gelişmiş runtime alanları
+**Gelişmiş yapılandırma** altında korunur. JSON seçeneği açıkken o JSON gönderilir;
+yönlendirmeli alanlarla birleştirilmez. Native framework keşfi yoktur. Sıralı Python
+multi-agent akışı mevcut SDK/API yolunda kalır; yeni bir takım sihirbazı eklenmedi.
+
+Başarılı kayıttan sonra ikinci kayıt için **Yeni bağlantı hazırla** kullanılır.
+Sunucu açıkça reddederse girdiler korunur. Yanıtın kaybolması/bozulması veya sonucu
+belirsiz sunucu hatasında aynı wizard tekrar göndermez. Listeyi yenileyip kaydın
+oluşup oluşmadığını kontrol edin; otomatik retry veya idempotency garantisi yoktur.
+Yeni oturumda bilinçli tekrar oluşturma farklı kayıt yaratabilir. Tarayıcılar arası
+distributed exactly-once bağlantı oluşturma iddiası yoktur.
+
+Proje değişimi/logout girdileri temizler; geç yanıt eski proje bilgisi göstermez.
+Form belleği kalıcı browser storage değildir. JSON’a secret eklemeyin; sunucunun
+credential rejection kontrolü devam eder. **Test, rapor ve çalışma alanını aç**
+ile mevcut generation/review/execution alanlarına geçin. Runner kurulumu/enrollment,
+fixture/oracle hazırlama ve private canonical evidence seçimi hâlâ ayrı adımlardır.
+
 ## Ön koşullar ve operatör kurulumu
 
 Python 3.10–3.14 ve çalışan Docker gerekir. Kurulu wheel’in `agentguard` CLI’sini

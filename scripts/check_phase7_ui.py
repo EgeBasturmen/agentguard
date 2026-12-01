@@ -34,8 +34,11 @@ def verify(output,operations=False):
             page.locator('#project-name').fill('Technical browser fixture');page.locator('#project-create button').click()
             expect(page.locator('#projects option')).to_have_count(1)
             project=page.locator('#projects').input_value()
-            page.locator('#connection-name').fill('Fixture agent');page.locator('#digest').fill(sha);page.locator('#connect button').click()
+            page.locator('#connection-name').fill('Fixture agent')
+            page.locator('#wizard-next').click();page.locator('#allowed-tools').fill('file.write');page.locator('#wizard-next').click()
+            page.locator('#digest').fill(sha);page.locator('#connection-save').click()
             expect(page.locator('#connections option')).to_have_count(1)
+            page.locator('#test-workspace > summary').click()
             page.locator('#enroll button').click();expect(page.locator('#enrollment')).to_contain_text('ag7e_')
             invitation=page.locator('#enrollment').text_content()
             registration=Client(url).request('/api/runner/exchange',dict(enrollment_token=invitation))
@@ -82,7 +85,8 @@ def verify(output,operations=False):
                 # action must not upload its evidence using the new session's key.
                 actual=next(row for row in service.jobs(owner['token'],project) if row['gate_decision']=='ALLOW')
                 private_report=root/'private-evidence'/project/(actual['id']+'.json')
-                page.locator('details').filter(has=page.locator('#compare')).locator('summary').click()
+                # Only the comparison form's immediate disclosure, not its workspace ancestor.
+                page.locator('details:has(> #compare) > summary').click()
                 page.locator('#baseline-id').fill(actual['id']);page.locator('#candidate-id').fill(actual['id'])
                 page.locator('#baseline-file').set_input_files(private_report);page.locator('#candidate-file').set_input_files(private_report)
                 uploads=[]
@@ -101,6 +105,7 @@ def verify(output,operations=False):
                 page.evaluate('()=>{File.prototype.text=globalThis.originalPrivateRead;}')
                 page.locator('#token').fill(owner['token']);page.locator('#login button').click()
                 expect(page.locator('#projects option')).to_have_text('Technical browser fixture')
+                page.locator('#test-workspace > summary').click()
                 held=[];delay=[True]
                 def delayed_runs(route):
                     if delay[0] and '/'+project+'/' in route.request.url:
@@ -124,6 +129,7 @@ def verify(output,operations=False):
                 if operations:
                     page.locator('#token').fill(owner['token']);page.locator('#login button').click()
                     expect(page.locator('#projects option')).to_have_text('Technical browser fixture')
+                    page.locator('#test-workspace > summary').click()
                     expect(page.locator('#funnel')).to_contain_text('verified_current_runs')
                     page.locator('#plan').click();expect(page.locator('#status')).to_contain_text('pending_manual_payment')
                     with service.db() as db:request=db.execute("SELECT id FROM commercial WHERE project=? AND kind='plan' ORDER BY created DESC",(project,)).fetchone()[0]
@@ -139,6 +145,7 @@ def verify(output,operations=False):
                     expect(page.locator('#projects option')).to_have_count(0)
                     assert service.projects(owner['token'])==[] and not service.scenario_repository_path(project).exists()
                     expect(page.locator('#account-info')).to_contain_text('Initial workspace')
+                    page.locator('#test-workspace > summary').click()
                     page.locator('#delete-account-confirmation').fill('Initial workspace');page.locator('#delete-account button').click()
                     expect(page.locator('#status')).to_contain_text('Hesap/workspace primary verisi silindi')
                     with service.db() as db:assert db.execute('SELECT 1 FROM workspace_members WHERE workspace=?',(owner['workspace'],)).fetchone() is None

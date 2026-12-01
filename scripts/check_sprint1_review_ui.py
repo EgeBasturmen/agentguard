@@ -101,9 +101,13 @@ def verify(*, legacy=False, port=0):
                 expect(page.locator('#projects option')).to_have_count(1)
                 project = page.locator('#projects').input_value()
                 page.locator('#connection-name').fill('Synthetic configuration only')
+                page.locator('#wizard-next').click()
+                page.locator('#allowed-tools').fill('file.write')
+                page.locator('#wizard-next').click()
                 page.locator('#digest').fill('a' * 64)
-                page.locator('#connect button').click()
+                page.locator('#connection-save').click()
                 expect(page.locator('#connections option')).to_have_count(1)
+                page.locator('#test-workspace > summary').click()
                 page.locator('#task').fill('Write done')
                 page.locator('#rules').fill(json.dumps([
                     dict(id='goal', text='expect files = {"note.txt":"done"}'),
@@ -175,6 +179,7 @@ def verify(*, legacy=False, port=0):
                     page.locator('#token').fill(owner['token'])
                     page.locator('#login button').click()
                     expect(page.locator('#account-info')).to_contain_text('workspace_id')
+                    page.locator('#test-workspace > summary').click()
                     expect(card.locator('strong')).to_contain_text('reviewed')
                 with page.expect_response(lambda response: response.request.method == 'GET' and response.url.endswith('/cases')):
                     save_review()
@@ -183,6 +188,7 @@ def verify(*, legacy=False, port=0):
                 page.locator('#token').fill(owner['token'])
                 page.locator('#login button').click()
                 expect(page.locator('#account-info')).to_contain_text('workspace_id')
+                page.locator('#test-workspace > summary').click()
                 expect(card.locator('strong')).to_contain_text('reviewed')
                 for selector in card.locator('select').all():
                     expect(selector).to_have_value('confirmed')

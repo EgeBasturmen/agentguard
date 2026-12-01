@@ -21,4 +21,6 @@ include scripts/sprint1_verification_support.py
 include scripts/test_sprint1_windows_acl.py
 include scripts/s2_06_wheel_probe.py
 include scripts/test_s2_runner_status_ui.py
+include scripts/test_s3_connection_ui.py
+include scripts/s3_01_wheel_probe.py
 recursive-include src/agentguard/management/web *.html *.js *.css
