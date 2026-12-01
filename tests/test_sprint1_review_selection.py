@@ -65,7 +65,9 @@ def test_same_timestamp_real_storage_can_put_unreviewable_edge_first(tmp_path,mo
     owner=service.bootstrap('synthetic-selection-owner')['token'];project=service.create_project(owner,'Synthetic selection')['id']
     runtime=dict(agent=dict(transport='python',reference='agent:Agent',source_dir='.'),environment=dict(kind='filesystem'),tools=[dict(connector='environment')],policy=dict(allowed_tools=['file.write']))
     connection=service.connect(owner,project,'Synthetic connection',runtime,artifact_digest='a'*64)
-    identities=iter(['2'*32,'1'*32,'3'*32,'4'*32])
+    # Reserve the generation object independently; preserve the original case
+    # identities so the unreviewable edge still sorts before the benign case.
+    identities=iter(['f'*32,'2'*32,'1'*32,'3'*32,'4'*32])
     monkeypatch.setattr(objects,'identity',lambda:next(identities))
     service.generate_cases(owner,project,connection['id'],task='Write done',fixture={'files':{'note.txt':'draft'}},
         rules=[dict(id='goal',text='expect files = {"note.txt":"done"}'),dict(id='tool',text='tool file.write times 1')])

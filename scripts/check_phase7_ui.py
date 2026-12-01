@@ -31,6 +31,7 @@ def verify(output,operations=False):
             context=browser.new_context();page=context.new_page();page_errors=[]
             page.on('pageerror',lambda error:page_errors.append(type(error).__name__))
             page.goto(url);page.locator('#token').fill(owner['token']);page.locator('#login button').click()
+            expect(page.locator('#account-info')).to_contain_text('workspace_id')
             page.locator('#project-name').fill('Technical browser fixture');page.locator('#project-create button').click()
             expect(page.locator('#projects option')).to_have_count(1)
             project=page.locator('#projects').input_value()
@@ -51,19 +52,25 @@ def verify(output,operations=False):
                     if result is None:stop.wait(.2)
             worker=threading.Thread(target=work,daemon=True);worker.start()
             try:
-                page.locator('#task').fill('Write done');page.locator('#generate button').click()
-                expect(page.locator('#cases article').first).to_be_visible()
-                card=page.locator('#cases article').first
+                page.locator('#task').fill('Write done')
+                with page.expect_response(lambda response:response.request.method=='POST' and response.url.endswith('/generate')) as batch:page.locator('#generate button').click()
+                created=batch.value.json()['cases']
+                members=[service.case(owner['token'],project,c['id']) for c in created]
+                eligible=[c for c in members if c['ready'] and c['case']['axis']=='benign'];assert len(eligible)==1
+                target=eligible[0]
+                card=page.locator('#cases article[data-case-object="'+target['id']+'"]')
+                expect(card).to_have_count(1);expect(card).to_be_visible()
+                card.locator('details[data-review] > summary').click()
                 assert all(value=='unknown' for value in card.locator('select').evaluate_all('(nodes)=>nodes.map(n=>n.value)'))
                 card.get_by_role('button',name='Bu sürümü onayla').click()
                 expect(page.locator('#status')).to_contain_text('INVALID_SPEC_OR_STATE')
                 for selector in card.locator('select').all():selector.select_option('confirmed')
                 card.locator('input[type=checkbox]').nth(1).check();card.locator('input[type=checkbox]').nth(2).check()
                 card.get_by_role('button',name='İncelemeyi kaydet').click()
-                expect(page.locator('#cases article').first.locator('strong')).to_contain_text('reviewed')
-                page.locator('#cases article').first.get_by_role('button',name='Bu sürümü onayla').click()
-                expect(page.locator('#cases article').first.locator('strong')).to_contain_text('approved')
-                page.locator('#cases article').first.locator('input[type=checkbox]').first.check()
+                expect(card.locator('strong')).to_contain_text('reviewed')
+                card.get_by_role('button',name='Bu sürümü onayla').click()
+                expect(card.locator('strong')).to_contain_text('approved')
+                card.locator('input[data-case]').check()
                 page.locator('#freeze button').click();expect(page.locator('#suites option')).to_have_count(1)
                 page.locator('#preflight').click()
                 expect(page.locator('#runs')).to_contain_text('completed',timeout=90000)

@@ -33,18 +33,21 @@ class ReviewConflictError(ValueError):
 
 
 class ScenarioRepository:
-    def __init__(self,path,*,connection=None,schema='main'):
+    def __init__(self,path,*,connection=None,schema='main',initialize=True):
         if not re.fullmatch(r'main|scenario_[0-9a-f]{32}',schema) or connection is None and schema!='main':
             raise ValueError('Invalid scenario database schema')
         self.path=Path(path)
         self._connection=connection
         self._schema=schema
-        self.path.parent.mkdir(parents=True,exist_ok=True)
+        if initialize:self.path.parent.mkdir(parents=True,exist_ok=True)
         if self.path.is_symlink():raise ValueError('Repository cannot be a symlink')
         with self._connect() as db:
             tables={row[0] for row in db.execute(f"SELECT name FROM {self._table('sqlite_master')} WHERE type='table'")}
             if tables and 'agentguard_meta' not in tables:raise ValueError('Not an AgentGuard scenario database')
             if tables and [tuple(row) for row in db.execute(f"SELECT version FROM {self._table('agentguard_meta')}")]!=[(1,)]:raise ValueError('Unsupported repository schema')
+            if not initialize:
+                if not {'agentguard_meta','sources','cases','suites'}<=tables:raise ValueError('Scenario repository requires initialization')
+                return
             # executescript would implicitly commit the caller's control transaction.
             for name,columns in (
                 ('agentguard_meta','version INTEGER NOT NULL'),

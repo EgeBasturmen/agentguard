@@ -76,6 +76,9 @@ def verify(*, legacy=False, port=0):
             # Updated static files must also work with an already-running old server.
             original_view = service._case_view
             original_review = service.review_case
+            from agentguard.management.store import AccessError
+            def unsupported_catalogue(*args,**kwargs):raise AccessError('NOT_FOUND',404)
+            service.scenario_catalogue=unsupported_catalogue
 
             def old_view(*args):
                 value = original_view(*args)
@@ -127,6 +130,7 @@ def verify(*, legacy=False, port=0):
                 card=page.locator('#cases article').filter(has=page.locator('input[data-case="'+target.object_id+'"]'))
                 expect(card).to_have_count(1)
                 expect(card).to_be_visible()
+                card.locator('details[data-review] > summary').click()
                 object_id = card.locator('input[data-case]').get_attribute('data-case')
                 if object_id!=target.object_id:raise ReviewSmokeError('REVIEW_CARD_IDENTITY_UNVERIFIED')
                 expect(card.locator('strong')).to_contain_text(target.case_id)
@@ -151,7 +155,7 @@ def verify(*, legacy=False, port=0):
                 card.locator('select').nth(0).select_option('unknown')
                 card.locator('select').nth(1).select_option('rejected')
                 card.locator('input[type=checkbox]').nth(1).uncheck()
-                with page.expect_response(lambda response: response.request.method == 'GET' and response.url.endswith('/cases')):
+                with page.expect_response(lambda response: response.request.method == 'GET' and response.url.split('?',1)[0].endswith(('/cases','/scenario-catalogue'))):
                     save_review()
                 expect(card.locator('select').nth(0)).to_have_value('unknown')
                 expect(card.locator('select').nth(1)).to_have_value('rejected')
@@ -163,7 +167,7 @@ def verify(*, legacy=False, port=0):
                 for selector in card.locator('select').all():
                     selector.select_option('confirmed')
                 card.locator('input[type=checkbox]').nth(1).check()
-                with page.expect_response(lambda response: response.request.method == 'GET' and response.url.endswith('/cases')):
+                with page.expect_response(lambda response: response.request.method == 'GET' and response.url.split('?',1)[0].endswith(('/cases','/scenario-catalogue'))):
                     save_review()
                 before = service.case(owner['token'], project, object_id)['review']
                 if not legacy:
@@ -181,7 +185,8 @@ def verify(*, legacy=False, port=0):
                     expect(page.locator('#account-info')).to_contain_text('workspace_id')
                     page.locator('#test-workspace > summary').click()
                     expect(card.locator('strong')).to_contain_text('reviewed')
-                with page.expect_response(lambda response: response.request.method == 'GET' and response.url.endswith('/cases')):
+                    card.locator('details[data-review] > summary').click()
+                with page.expect_response(lambda response: response.request.method == 'GET' and response.url.split('?',1)[0].endswith(('/cases','/scenario-catalogue'))):
                     save_review()
                 assert service.case(owner['token'], project, object_id)['review'] == before
                 page.reload()
@@ -190,6 +195,7 @@ def verify(*, legacy=False, port=0):
                 expect(page.locator('#account-info')).to_contain_text('workspace_id')
                 page.locator('#test-workspace > summary').click()
                 expect(card.locator('strong')).to_contain_text('reviewed')
+                card.locator('details[data-review] > summary').click()
                 for selector in card.locator('select').all():
                     expect(selector).to_have_value('confirmed')
                 expect(card.locator('input[type=checkbox]').nth(1)).to_be_checked()

@@ -78,6 +78,9 @@ jobs:
       - name: Verify runner-owned source inspection in real Windows Chromium
         if: matrix.os == 'windows-2022' && matrix.python == '3.11'
         run: python -m pytest -q scripts/test_s3_source_ui.py --junitxml=artifacts/s3-02-source-ui.xml
+      - name: Verify scenario catalogue and bound generation in real Windows Chromium
+        if: matrix.os == 'windows-2022' && matrix.python == '3.11'
+        run: python -m pytest -q scripts/test_s3_scenarios_ui.py --junitxml=artifacts/s3-03-scenarios-ui.xml
       - name: Verify synthetic backup and restore with Windows private storage
         if: matrix.os == 'windows-2022' && matrix.python == '3.11'
         run: python scripts/check_sprint1_restore.py --result artifacts/sprint1-synthetic-restore-windows.json
@@ -146,6 +149,8 @@ jobs:
         run: python -m pytest -q scripts/test_s3_connection_ui.py --junitxml=artifacts/s3-01-connection-ui.xml
       - name: Verify runner-owned source inspection in real Chromium
         run: python -m pytest -q scripts/test_s3_source_ui.py --junitxml=artifacts/s3-02-source-ui.xml
+      - name: Verify scenario catalogue and bound generation in real Chromium
+        run: python -m pytest -q scripts/test_s3_scenarios_ui.py --junitxml=artifacts/s3-03-scenarios-ui.xml
       - name: Isolated synthetic backup and restore preserves Sprint 1 approval pins
         run: python scripts/check_sprint1_restore.py --result artifacts/sprint1-synthetic-restore.json
       - name: Operator-assisted payment, cancellation and primary-data deletion browser journey (no real payment)

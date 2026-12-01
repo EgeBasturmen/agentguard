@@ -7,6 +7,7 @@ from agentguard.management.results import Results
 from agentguard.management.pilot import Pilot
 from agentguard.management.operations import Operations
 from agentguard.management.source_inspection import SourceInspections
+from agentguard.management.scenarios import Scenarios
 
-class ControlPlane(SourceInspections,Operations,Pilot,Results,Queue,Objects,Auth,Store):
+class ControlPlane(Scenarios,SourceInspections,Operations,Pilot,Results,Queue,Objects,Auth,Store):
     pass

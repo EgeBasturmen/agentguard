@@ -1,11 +1,13 @@
 'use strict';
 let credential='';let project='';let timer=null;let currentCases=[];let viewEpoch=0;
+let scenarioState={generation:0,cursor:null,next:null,history:[],supported:null,offset:0,openCase:null};
+let generationIntent={key:null,payload:null,busy:false,complete:false,uncertain:false};
 let sourceState={draft:crypto.randomUUID().replaceAll('-',''),key:null,id:null,runtime:null,runner:null,result:null,pending:false,generation:0,timer:null,runners:[]};
 const downloadUrls=new Set();
 const el=id=>document.getElementById(id);
 const text=(node,value)=>{node.textContent=typeof value==='string'?value:JSON.stringify(value,null,2);};
 function node(tag,value){const n=document.createElement(tag);if(value!==undefined)text(n,value);return n;}
-function clearPrivate(resetForms=false){viewEpoch++;resetConnectionWizard(resetForms);for(const id of ['runner-status','cases','runs','evidence','enrollment','comparison','usage','pilot','connections','suites','funnel','operations','account-info'])el(id).replaceChildren();el('delete-account').querySelector('button').disabled=true;currentCases=[];for(const url of downloadUrls)URL.revokeObjectURL(url);downloadUrls.clear();if(resetForms)for(const form of document.querySelectorAll('form'))if(form.id!=='login')form.reset();}
+function clearPrivate(resetForms=false){viewEpoch++;resetScenarioState(resetForms);resetConnectionWizard(resetForms);for(const id of ['runner-status','cases','runs','evidence','enrollment','comparison','usage','pilot','connections','suites','funnel','operations','account-info'])el(id).replaceChildren();el('delete-account').querySelector('button').disabled=true;currentCases=[];for(const url of downloadUrls)URL.revokeObjectURL(url);downloadUrls.clear();if(resetForms){delete document.body.dataset.workspaceView;for(const form of document.querySelectorAll('form'))if(form.id!=='login')form.reset();}}
 function staleView(){const error=Error('STALE_VIEW_DISCARDED');error.stale=true;return error;}
 async function api(path,body){const epoch=viewEpoch;const response=await fetch('/api/'+path,{method:body===undefined?'GET':'POST',headers:{Authorization:'Bearer '+credential,...(body===undefined?{}:{'Content-Type':'application/json'})},body:body===undefined?undefined:JSON.stringify(body),cache:'no-store',redirect:'error'});if(epoch!==viewEpoch)throw staleView();const value=await response.json();if(epoch!==viewEpoch)throw staleView();if(!response.ok){if(response.status===401){credential='';project='';clearPrivate(true);el('projects').replaceChildren();if(timer)clearInterval(timer);}throw Error(value.error||'İstek doğrulanamadı');}return value;}
 const path=suffix=>'projects/'+project+'/'+suffix;
@@ -15,27 +17,58 @@ recoveryHints.ATOMIC_SCENARIO_STORAGE_REQUIRED='İşlemi durdurun; operatör SQL
 function action(fn){return async event=>{if(event)event.preventDefault();try{text(el('status'),'');await fn();}catch(error){if(!error.stale){const code=String(error.message||'İşlem doğrulanamadı');text(el('status'),code+(recoveryHints[code]?' · '+recoveryHints[code]:''));}}};}
 function select(id,rows,label){const target=el(id);const selected=target.value;target.replaceChildren();for(const row of rows){const option=node('option',row[label]||row.id);option.value=row.id;target.append(option);}if(rows.some(row=>row.id===selected))target.value=selected;}
 async function loadProject(){const next=el('projects').value;clearPrivate(next!==project);project=next;const account=await api('account');text(el('account-info'),account);el('delete-account').querySelector('button').disabled=!account.workspace_owner_actions;if(!project)return;select('connections',await api(path('connections')),'name');select('suites',await api(path('suites')),'name');await loadCases();await loadRuns();text(el('usage'),await api(path('usage')));text(el('pilot'),await api(path('pilot')));text(el('funnel'),await api(path('onboarding')));await loadRunners();await loadSourceRunnerOptions();}
-async function loadCases(){
-    currentCases=await api(path('cases'));
+function resetScenarioState(reset){el('cases').setAttribute('aria-busy','false');scenarioState={generation:scenarioState.generation+1,cursor:null,next:null,history:[],supported:null,offset:0,openCase:null};if(reset)generationIntent={key:null,payload:null,busy:false,complete:false,uncertain:false};else{generationIntent.busy=false;if(generationIntent.payload&&!generationIntent.complete)generationIntent.uncertain=true;}for(const id of ['scenario-counts','scenario-state','generation-status'])text(el(id),'');el('generation-submit').disabled=generationIntent.complete;el('generation-submit').textContent=generationIntent.uncertain?'Aynı üretimi güvenle takip et':'Senaryo taslaklarını üret';el('generation-new').hidden=!generationIntent.payload;if(reset){el('scenario-agent').replaceChildren(node('option','Tüm bağlantılar'));el('scenario-agent').firstElementChild.value='';el('scenario-generation').replaceChildren(node('option','Tüm gruplar'));el('scenario-generation').firstElementChild.value='';}}
+function scenarioQuery(){const query=new URLSearchParams();for(const [id,key] of [['scenario-search','q'],['scenario-agent','connection'],['scenario-generation','generation'],['scenario-category','category'],['scenario-approval','status'],['scenario-ready','ready'],['scenario-sort','sort'],['scenario-size','limit'],['scenario-source','artifact_digest'],['scenario-revision','revision'],['scenario-risk','risk'],['scenario-origin','origin'],['scenario-active','active']])if(el(id).value)query.set(key,el(id).value);if(scenarioState.cursor)query.set('cursor',scenarioState.cursor);return query;}
+function scenarioOptions(id,rows,initial,label){const selected=el(id).value;el(id).replaceChildren();for(const [value,title] of initial){const option=node('option',title);option.value=value;el(id).append(option);}for(const row of rows){const option=node('option',label(row));option.value=row.id;el(id).append(option);}if(Array.from(el(id).options).some(o=>o.value===selected))el(id).value=selected;}
+async function loadCases(reset=false){
+    if(reset){scenarioState.cursor=null;scenarioState.history=[];scenarioState.offset=0;scenarioState.openCase=null;}
+    const version=++scenarioState.generation,epoch=viewEpoch,target=project;const query=scenarioQuery();
+    const current=()=>version===scenarioState.generation&&epoch===viewEpoch&&target===project;
+    currentCases=[];el('cases').replaceChildren();el('cases').setAttribute('aria-busy','true');el('scenario-next').disabled=true;el('scenario-previous').disabled=true;text(el('scenario-counts'),'');text(el('scenario-state'),'Senaryolar yükleniyor…');
+    if(scenarioState.supported===null)el('generation-submit').disabled=true;
+    try{
+        let page;
+        try{page=await api('projects/'+target+'/scenario-catalogue?'+query);if(!current())return;scenarioState.supported=true;}
+        catch(error){if(error.stale||!current())return;if(!['NOT_FOUND','INVALID_QUERY'].includes(error.message))throw error;scenarioState.supported=false;const rows=await api('projects/'+target+'/cases?limit=25&offset='+scenarioState.offset);page={items:rows,offset:scenarioState.offset,next_cursor:rows.length===25?'legacy-next':null,total:null,filtered:null};}
+        if(!current())return;
+        currentCases=page.items;scenarioState.next=page.next_cursor;
+        for(const input of el('scenario-filter-form').querySelectorAll('input,select,button[type=submit]'))input.disabled=!scenarioState.supported;
+        if(scenarioState.supported){scenarioOptions('scenario-agent',page.connections,[['','Tüm bağlantılar']],r=>r.name);scenarioOptions('scenario-generation',page.groups,[['','Tüm gruplar'],['legacy','Grup bilgisi olmayan kayıtlar']],r=>'Üretim '+r.id.slice(0,8)+' · '+r.count+' ilk kayıt');}
+        renderGenerationContext();
+        el('generation-submit').disabled=generationIntent.busy||generationIntent.complete||(generationIntent.uncertain&&!scenarioState.supported);
+        text(el('scenario-counts'),page.total===null?'Eski API sayfası: '+page.items.length+' kayıt. Toplam ve filtrelenmiş kapsam bilinmiyor.':'Toplam '+page.total+' · Filtrelenen '+page.filtered+' · Gösterilen '+(page.items.length?(page.offset+1)+'–'+(page.offset+page.items.length):'0'));
+        text(el('scenario-state'),!scenarioState.supported?'Eski API: filtre/cursor garantisi yoktur; yalnız mevcut sayfa gösterilir.':page.items.length?'':'Bu filtrelerde kayıt yok. Filtreleri temizleyin veya yeni taslak üretin.');
+        renderScenarioCases(current);
+        el('scenario-next').disabled=!scenarioState.next;el('scenario-previous').disabled=scenarioState.history.length===0;
+    }catch(error){if(!current()||error.stale)return;text(el('scenario-state'),error.message==='SCENARIO_LIST_CHANGED_RELOAD'?'Liste değişti. Eski seçimler temizlendi; listeyi yenileyin.':'Liste yüklenemedi. Eski kayıtlarla işlem yapılmadı; yenileyip tekrar kontrol edin.');}
+    finally{if(current())el('cases').setAttribute('aria-busy','false');}
+}
+function renderScenarioCases(current){
     el('cases').replaceChildren();
     for(const item of currentCases){
-        const article=node('article');
-        const chosen=node('input');chosen.type='checkbox';chosen.dataset.case=item.id;chosen.disabled=item.status!=='approved';
-        article.append(chosen,node('strong',item.case.axis+' · '+item.status+' · '+item.case.id));
-        const details=node('details');details.append(node('summary','Görev, oracle, kaynak ve fixture'),node('pre',item));article.append(details);
+        const article=node('article');article.dataset.caseObject=item.id;article.dataset.revision=String(item.case.revision);
+        const assertCurrent=()=>{if(!current()||!article.isConnected)throw staleView();};
+        const chosen=node('input');chosen.type='checkbox';chosen.dataset.case=item.id;chosen.disabled=item.status!=='approved'||!item.ready;chosen.setAttribute('aria-label',item.case.id+' onaylı revision seç');
+        const signature=node('strong',item.case.axis+' · '+item.status+' · '+item.case.id);signature.className='case-signature';article.append(chosen,signature,node('h4',item.case.scenario.task));
+        article.append(node('p',(item.ready?'İncelemeye hazır':'Eksikler var')+' · Revision '+item.case.revision));
+        if(item.management){const meta=item.management;article.append(node('small',meta.connection_name+' · Kaynak '+meta.artifact_digest.slice(0,12)+' · '+(meta.generation_id?'Üretim '+meta.generation_id.slice(0,8):'Üretim grubu bilinmiyor')+' · Severity: bilinmiyor'));}
+        if(!item.ready)article.append(node('p','Fixture, oracle ve kaynak/revision bağlarını inceleyin: '+item.issues.join('; ')));
+        const details=node('details');details.append(node('summary','Teknik kayıt, kaynak ve provenance'),node('pre',item));article.append(details);
+        const panel=node('details');panel.dataset.review='';panel.open=scenarioState.openCase===item.id;panel.append(node('summary','Bu senaryoyu incele ve onayla'));panel.addEventListener('toggle',()=>{if(current()&&panel.open)scenarioState.openCase=item.id;});
         const choices={};
         for(const [id,oracle] of Object.entries(item.oracle_checks)){
             const label=node('label',JSON.stringify(oracle));const input=node('select');
             for(const value of ['unknown','confirmed','rejected']){const option=node('option',value);option.value=value;input.append(option);}
             input.value=item.review?.decisions?.[id]??'unknown';
-            choices[id]=input;label.append(input);article.append(label);
+            choices[id]=input;label.append(input);panel.append(label);
         }
         const fixture=node('input');fixture.type='checkbox';fixture.checked=item.review?.fixture_confirmed===true;
         const classification=node('input');classification.type='checkbox';classification.checked=item.review?.classification_confirmed===true;
         const f=node('label',' Fixture bağımsız doğrulandı');f.prepend(fixture);
-        const c=node('label',' Benign/adversarial/edge sınıfı doğrulandı');c.prepend(classification);article.append(f,c);
+        const c=node('label',' Benign/adversarial/edge sınıfı doğrulandı');c.prepend(classification);panel.append(f,c);
         const review=node('button','İncelemeyi kaydet');
         review.addEventListener('click',action(async()=>{
+            assertCurrent();
             const decisions={};for(const [id,input] of Object.entries(choices))decisions[id]=input.value;
             const body={
                 decisions,fixture:fixture.checked,classification:classification.checked,
@@ -44,13 +77,52 @@ async function loadCases(){
             // A running pre-Sprint-1 server may still serve these updated static files.
             if(item.review_concurrency==='fingerprint-v1')body.expected_review_fingerprint=item.review?.fingerprint??'';
             await api(path('cases/'+item.id+'/review'),body);
-            await loadCases();
+            if(current())await refreshScenarioMutation();
         }));
         const approve=node('button','Bu sürümü onayla');
-        approve.addEventListener('click',action(async()=>{await api(path('cases/'+item.id+'/approve'),{fingerprint:item.case.fingerprint});await loadCases();}));
-        article.append(review,approve);el('cases').append(article);
+        approve.addEventListener('click',action(async()=>{assertCurrent();await api(path('cases/'+item.id+'/approve'),{fingerprint:item.case.fingerprint});if(current())await refreshScenarioMutation();}));approve.disabled=!item.ready||['retired','stale'].includes(item.status);
+        review.disabled=!item.ready||!['draft','reviewed'].includes(item.status);
+        panel.append(review,approve);article.append(panel);
+        const revise=node('details');revise.append(node('summary','Yeni revision (gelişmiş)'));const raw=node('textarea');raw.value=JSON.stringify(item.case.scenario,null,2);raw.setAttribute('aria-label','Yeni scenario JSON');const reason=node('input');reason.setAttribute('aria-label','Revision gerekçesi');const reviseButton=node('button','Yeni revision oluştur');reviseButton.addEventListener('click',action(async()=>{assertCurrent();const result=await api(path('cases/'+item.id+'/revise'),{scenario:JSON.parse(raw.value),reason:reason.value});if(current()){scenarioState.openCase=result.id;await refreshScenarioMutation();}}));revise.append(raw,reason,reviseButton);article.append(revise);
+        const retire=node('button','Bu revision’ı emekliye ayır');retire.className='secondary';retire.disabled=item.status==='retired';retire.addEventListener('click',action(async()=>{assertCurrent();await api(path('cases/'+item.id+'/retire'),{});if(current())await refreshScenarioMutation();}));article.append(retire);el('cases').append(article);
     }
 }
+async function refreshScenarioMutation(){scenarioState.cursor=null;scenarioState.history=[];scenarioState.offset=0;await loadCases();}
+function renderGenerationContext(){const selected=el('connections').selectedOptions[0];text(el('generation-context'),selected?'Taslak hedefi: '+selected.textContent+'. Liste filtreleri bu bağlantı seçimini değiştirmez. Kaynak/pin doğrulaması ve insan onayı ayrı işlemlerdir.':'Önce Agent’lar bölümünden bir bağlantı seçin. Liste filtreleri taslak hedefi değildir.');}
+el('connections').addEventListener('change',renderGenerationContext);
+el('scenario-create').addEventListener('click',()=>{renderGenerationContext();el('generate').scrollIntoView({block:'start'});el('task').focus();});
+async function generateScenarioGroup(){
+    if(generationIntent.busy||generationIntent.complete||scenarioState.supported===null)return;
+    const payload={connection:el('connections').value,task:el('task').value,fixture:JSON.parse(el('fixture').value),rules:JSON.parse(el('rules').value)};
+    const serialized=JSON.stringify(payload),epoch=viewEpoch,target=project,catalogueVersion=scenarioState.generation,inputView=JSON.stringify(['connections','task','fixture','rules'].map(id=>el(id).value));
+    if(generationIntent.uncertain&&generationIntent.payload!==serialized){text(el('generation-status'),'Belirsiz isteğin girdileri değişti. Önce eski grubu kontrol edin; bilinçli yeni işlem için Yeni üretim başlat kullanın.');return;}
+    if(!generationIntent.key||generationIntent.payload!==serialized)generationIntent.key=crypto.randomUUID().replaceAll('-','');
+    generationIntent.payload=serialized;generationIntent.busy=true;el('generation-submit').disabled=true;text(el('generation-status'),'Taslaklar hazırlanıyor; otomatik onay verilmez.');
+    const requestKey=generationIntent.key;
+    try{
+        const result=await api('projects/'+target+'/generate',{...payload,...(scenarioState.supported?{request_key:requestKey}:{})});
+        if(epoch!==viewEpoch||target!==project||requestKey!==generationIntent.key)return;
+        if(!result||!Array.isArray(result.cases)||(scenarioState.supported&&!(typeof result.generation_id==='string'&&/^[0-9a-f]{32}$/.test(result.generation_id))))throw Error('OPERATION_FAILED_NO_RESULT_VERIFIED');
+        generationIntent.complete=true;generationIntent.uncertain=false;
+        if(catalogueVersion!==scenarioState.generation||inputView!==JSON.stringify(['connections','task','fixture','rules'].map(id=>el(id).value))){text(el('generation-status'),'Üretim kaydedildi; liste bağlamı değişti. Yeni girdiler/filtreler korunuyor; grubu listeyi yenileyerek açın.');return;}
+        el('scenario-filter-form').reset();
+        if(result.generation_id){scenarioOptions('scenario-generation',[{id:result.generation_id}],[['','Tüm gruplar'],['legacy','Grup bilgisi olmayan kayıtlar']],r=>'Yeni üretim '+r.id.slice(0,8));el('scenario-generation').value=result.generation_id;}
+        text(el('generation-status'),'Üretim kaydedildi: '+result.cases.length+' taslak. '+(result.generation_id?'Yeni üretim grubu gösteriliyor. ':'')+'Fixture/oracle incelemesi ve insan onayı gerekli; test çalıştırılmadı.');
+        await loadCases(true);
+    }catch(error){
+        if(epoch!==viewEpoch||target!==project||error.stale||requestKey!==generationIntent.key)return;
+        generationIntent.uncertain=error instanceof TypeError||error instanceof SyntaxError||error.message==='OPERATION_FAILED_NO_RESULT_VERIFIED';
+        if(generationIntent.uncertain){text(el('generation-status'),scenarioState.supported?'Sonuç belirsiz. Otomatik tekrar yok; aynı girdilerle aynı üretimi takip edin veya grupları kontrol edin.':'Eski API sonucu belirsiz; otomatik/idempotent retry yok. Önce kayıtları kontrol edin.');el('generation-submit').textContent='Aynı üretimi güvenle takip et';}
+        else{text(el('generation-status'),'Üretim reddedildi; girdileri kontrol edin. '+(error.message==='GENERATION_REQUEST_CONFLICT'?'İstek kimliği başka payload/yetkiye bağlı.':''));}
+    }finally{if(epoch===viewEpoch&&requestKey===generationIntent.key){generationIntent.busy=false;el('generation-submit').disabled=generationIntent.complete||(generationIntent.uncertain&&!scenarioState.supported);el('generation-new').hidden=false;}}
+}
+el('generation-new').addEventListener('click',()=>{generationIntent={key:null,payload:null,busy:false,complete:false,uncertain:false};text(el('generation-status'),'Bilinçli yeni üretim için yeni istek kimliği kullanılacak.');el('generation-submit').disabled=false;el('generation-submit').textContent='Senaryo taslaklarını üret';});
+el('scenario-filter-form').addEventListener('submit',action(async()=>loadCases(true)));
+el('scenario-filter-clear').addEventListener('click',action(async()=>{el('scenario-filter-form').reset();await loadCases(true);}));
+el('scenario-reload').addEventListener('click',action(async()=>loadCases(true)));
+el('scenario-next').addEventListener('click',action(async()=>{if(!scenarioState.next)return;scenarioState.history.push({cursor:scenarioState.cursor,offset:scenarioState.offset});scenarioState.cursor=scenarioState.next;scenarioState.offset+=25;scenarioState.openCase=null;await loadCases();}));
+el('scenario-previous').addEventListener('click',action(async()=>{const previous=scenarioState.history.pop();if(!previous)return;scenarioState.cursor=previous.cursor;scenarioState.offset=previous.offset;scenarioState.openCase=null;await loadCases();}));
+for(const input of el('scenario-filter-form').querySelectorAll('input,select'))input.addEventListener('input',()=>{scenarioState.generation++;currentCases=[];scenarioState.openCase=null;el('cases').replaceChildren();el('cases').setAttribute('aria-busy','false');el('scenario-next').disabled=true;el('scenario-previous').disabled=true;text(el('scenario-state'),'Filtreler değişti; güncel liste için Filtreleri uygula seçin.');text(el('scenario-counts'),'');});
 function evidence(view){el('evidence').replaceChildren(node('h3','Case kanıtları'));const cases=view.evidence?.execution?.cases||[];for(const item of cases){const run=item.result;const article=node('article');article.append(node('h4',item.id+' · '+(run?.status||'unexecuted')),node('p','Cleanup: '+(run?.cleanup_status||'unknown')+' / Policy: '+(run?.policy_status||'unknown')));for(const finding of run?.assertions||[])article.append(node('p',(finding.passed?'PASS':'FAIL')+' · '+finding.name+' · '+(finding.message||'')));for(const finding of run?.evaluations||[])article.append(node('p',finding.kind+' · '+finding.status));const details=node('details');details.append(node('summary','Adımlar, audit, observed/expected ve kapsam'),node('pre',run));article.append(details);el('evidence').append(article);}el('evidence').append(node('pre',view));}
 async function loadRuns(){const rows=await api(path('runs'));el('runs').replaceChildren();for(const run of rows){const article=node('article');article.append(node('strong',run.id+' · '+run.state+' · '+run.gate_decision),node('p','Cleanup: '+run.cleanup_status),node('small',run.assurance||'Historical customer report'));const cancel=node('button','İptal iste');cancel.disabled=!['queued','leased','running'].includes(run.state);cancel.addEventListener('click',action(async()=>{await api(path('runs/'+run.id+'/cancel'),{});await loadRuns();}));article.append(cancel);if(run.artifact){const show=node('button','Raporu görüntüle / indir');show.addEventListener('click',action(async()=>{const grant=await api(path('artifacts/'+run.artifact.id+'/grant'),{});const view=await api(path('artifacts/'+run.artifact.id)+'?grant='+encodeURIComponent(grant.grant));evidence(view);const blob=new Blob([JSON.stringify(view,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);downloadUrls.add(url);const a=node('a','Redacted JSON raporunu indir');a.href=url;a.download=run.id+'.json';a.addEventListener('click',()=>setTimeout(()=>{URL.revokeObjectURL(url);downloadUrls.delete(url);},1000),{once:true});el('evidence').append(a);}));article.append(show);}el('runs').append(article);}}
 el('runtime').defaultValue=JSON.stringify({agent:{transport:'python',reference:'agent:Agent',source_dir:'.'},environment:{kind:'filesystem'},tools:[{connector:'environment'}],policy:{allowed_tools:['file.write']}},null,2);
@@ -62,7 +134,7 @@ el('project-create').addEventListener('submit',action(async()=>{await api('proje
 // Connection submission is handled by the scoped wizard below.
 el('enroll').addEventListener('submit',action(async()=>{const result=await api(path('runner-enrollment'),{name:el('runner-name').value});text(el('enrollment'),result.enrollment_token);setTimeout(()=>text(el('enrollment'),''),600000);}));
 el('hide-enrollment').addEventListener('click',()=>text(el('enrollment'),''));
-el('generate').addEventListener('submit',action(async()=>{await api(path('generate'),{connection:el('connections').value,task:el('task').value,fixture:JSON.parse(el('fixture').value),rules:JSON.parse(el('rules').value)});await loadCases();}));
+el('generate').addEventListener('submit',action(generateScenarioGroup));
 el('freeze').addEventListener('submit',action(async()=>{const cases=Array.from(document.querySelectorAll('input[data-case]:checked')).map(input=>input.dataset.case);await api(path('suites'),{name:el('suite-name').value,cases});select('suites',await api(path('suites')),'name');}));
 for(const [id,kind] of [['preflight','preflight'],['run','suite']])el(id).addEventListener('click',action(async()=>{await api(path('runs'),{suite:el('suites').value,idempotency_key:crypto.randomUUID(),kind});await loadRuns();}));
 el('refresh').addEventListener('click',action(loadProject));
@@ -172,6 +244,7 @@ el('connect').addEventListener('submit',async event=>{
         el('connection-new').hidden=false;
         select('connections',await api('projects/'+targetProject+'/connections'),'name');
         if(result.id)el('connections').value=result.id;
+        renderGenerationContext();
     }catch(error){
         if(epoch!==viewEpoch||error.stale)return;
         const code=String(error.message||'');
@@ -298,6 +371,21 @@ el('source-cancel').addEventListener('click',async()=>{const id=sourceState.id,e
 for(const id of ['agent-transport','agent-reference','agent-source','agent-endpoint','observer-endpoint','agent-image','container-reference','connection-environment','allowed-tools','runtime','use-runtime-json','observer-writes','source-runner'])el(id).addEventListener('change',sourceInputChanged);
 el('source-manual').addEventListener('change',()=>{showConnectionStep(false);});
 el('runner-os').addEventListener('change',renderRunnerCommands);
+function navigateWorkspace(view){
+    if(!credential||!project){text(el('status'),'Önce giriş yapın ve proje seçin.');return;}
+    document.body.dataset.workspaceView=view;
+    const agentPanel=el('connect').closest('section');agentPanel.dataset.navHidden=String(!['agents','runners'].includes(view));
+    const panels=Array.from(el('test-workspace').querySelectorAll(':scope > section'));
+    for(const [index,panel] of panels.entries())panel.dataset.navHidden=String(view==='scenarios'?index!==0:['runs','regression'].includes(view)?index!==1:view==='settings'?index<2:true);
+    el('test-workspace').open=!['agents','runners'].includes(view);
+    if(view==='scenarios')el('generate').closest('section').insertBefore(el('scenario-library'),el('generation-context'));
+    for(const button of el('workspace-navigation').querySelectorAll('button')){if(button.dataset.workspace===view)button.setAttribute('aria-current','page');else button.removeAttribute('aria-current');}
+    let target=view==='scenarios'?el('scenario-filter-form'):view==='runners'?el('refresh-runners'):view==='agents'?el('connect'):view==='settings'?el('feedback'):el('refresh');
+    if(view==='regression'){el('compare').closest('details').open=true;target=el('compare');}
+    target.setAttribute('tabindex','-1');target.focus();target.scrollIntoView({block:'start'});
+}
+for(const button of el('workspace-navigation').querySelectorAll('button'))button.addEventListener('click',()=>navigateWorkspace(button.dataset.workspace));
+el('test-workspace').addEventListener('toggle',()=>{if(el('test-workspace').open&&['agents','runners'].includes(document.body.dataset.workspaceView))navigateWorkspace('scenarios');});
 el('copy-runner-commands').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(el('runner-setup-commands').textContent);text(el('runner-copy-status'),'Komut şablonu kopyalandı; token/credential içermez. Kendi terminalinizde inceleyip çalıştırın.');}catch(_){text(el('runner-copy-status'),'Otomatik kopyalama kullanılamadı. Görünen güvenli şablonu elle seçebilirsiniz.');}});
 for(const option of el('runner-os').options)option.defaultSelected=option.value===(/Win/.test(navigator.platform)?'windows':'posix');
 updateSourceControls();

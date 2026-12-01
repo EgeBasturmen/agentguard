@@ -107,28 +107,57 @@ class Objects:
                 result.append(value)
             return result
 
-    def _case_view(self,project,object_id,payload):
-        case,status,review=self.scenario_repository(project).get(payload['case']['id'],payload['case']['revision'])
+    def _case_view(self,project,object_id,payload,*,repository=None):
+        case,status,review=(repository or self.scenario_repository(project)).get(payload['case']['id'],payload['case']['revision'])
         validation=validate_candidate(case)
+        current=True;issues=list(validation.issues)
+        if repository is not None:
+            try:
+                with repository._connect() as db:repository._current(db,case)
+            except ValueError:current=False;issues.append('SOURCE_OR_REVISION_CHANGED')
+            if status in {'stale','retired'}:current=False;issues.append('REVISION_NOT_ACTIVE')
         return dict(id=object_id,case=case.model_dump(mode='json'),status=status,review=review,
-            oracle_checks={key:definitions(case.scenario)[key] for key in case.oracle_checks},ready=validation.ready,issues=validation.issues,connection=payload['connection'],
-            review_concurrency='fingerprint-v1')
+            oracle_checks={key:definitions(case.scenario)[key] for key in case.oracle_checks},ready=validation.ready and current,issues=issues,connection=payload['connection'],
+            review_concurrency='fingerprint-v1',**({'generation_id':payload['generation_id']} if payload.get('generation_id') else {}))
 
     def case(self,token,project,case_id):
         with self.db() as db:
             self._auth(db,token,project);row=self._object(db,project,case_id,'case')
             return self._case_view(project,case_id,json.loads(row['payload']))
 
-    def generate_cases(self,token,project,connection,*,task,fixture,rules,contracts=None,traces=None):
+    def generate_cases(self,token,project,connection,*,task,fixture,rules,contracts=None,traces=None,request_key=None):
         with self.lock,self.db() as db:
             actor=self._auth(db,token,project,'suite:write');source=json.loads(self._object(db,project,connection,'connection')['payload'])
             request=GenerationRequest.model_validate(dict(task=task,fixture=fixture,rules=rules,runtime=source['runtime'],contracts=contracts or [],traces=traces or [],max_cases=20))
+            from agentguard.core.manifest import digest
+            from agentguard.management.store import check_id
+            if request_key is not None:check_id(request_key)
+            request_hash=digest(dict(project=project,connection=connection,artifact_digest=source['artifact_digest'],request=request.model_dump(mode='json')))
+            if request_key is not None:
+                for row in db.execute("SELECT id,payload FROM objects WHERE project=? AND kind='generation'",(project,)):
+                    value=json.loads(row['payload'])
+                    if value.get('request_key')!=request_key:continue
+                    if value['request_hash']!=request_hash or value['issuer']!=actor['id']:raise AccessError('GENERATION_REQUEST_CONFLICT',409)
+                    return self._generation_response(db,project,row['id'],value)
             reject_credentials(request.model_dump(mode='json'));batch=generate(request);repo=self.scenario_repository(project);items=[]
+            group=self._put(db,project,'generation',dict(schema_version=1,connection=connection,artifact_digest=source['artifact_digest'],runtime_fingerprint=digest(source['runtime']),
+                source_inspection=source.get('source_registration',{}).get('inspection_id'),issuer=actor['id'],request_key=request_key,request_hash=request_hash,
+                method=batch.generator,identity_scope='independent-request' if request_key is not None else 'legacy-shared-source',case_ids=[],gaps=batch.gaps))
+            from agentguard.management.scenarios import scope_generation_candidate
             for candidate in batch.cases:
-                item=self._put(db,project,'case',dict(case=candidate.model_dump(mode='json'),connection=connection))
+                candidate=scope_generation_candidate(candidate,group['id'],request_hash,independent_sources=request_key is not None)
+                item=self._put(db,project,'case',dict(case=candidate.model_dump(mode='json'),connection=connection,generation_id=group['id']))
                 repo.add(candidate);items.append(item)
+            group['case_ids']=[item['id'] for item in items]
+            if len(encode(group).encode())>128*1024:raise AccessError('STORAGE_QUOTA',409)
+            db.execute('UPDATE objects SET payload=? WHERE id=?',(encode({k:v for k,v in group.items() if k!='id'}),group['id']))
+            if logical_storage(db,project)>PLANS[db.execute('SELECT plan FROM projects WHERE id=?',(project,)).fetchone()[0]]['storage']:raise AccessError('STORAGE_QUOTA',409)
             self.event(db,actor['workspace'],project,actor['user'],'scenario.generate',connection)
-            return dict(cases=items,approved=0,review_required=True,gaps=batch.gaps)
+            return self._generation_response(db,project,group['id'],group)
+
+    def _generation_response(self,db,project,group_id,group):
+        items=[dict(id=object_id,**json.loads(self._object(db,project,object_id,'case')['payload'])) for object_id in group['case_ids']]
+        return dict(cases=items,approved=0,review_required=True,gaps=group['gaps'],generation_id=group_id)
 
     def review_case(self,token,project,case_id,*,decisions,fixture,classification,notes='',expected_review_fingerprint=None):
         with self.lock,self.db() as db:
@@ -152,7 +181,7 @@ class Objects:
         with self.lock,self.db() as db:
             actor=self._auth(db,token,project,'suite:write');payload=json.loads(self._object(db,project,case_id,'case')['payload']);reject_credentials(scenario);reject_credentials(reason)
             old=payload['case'];new=self.scenario_repository(project).revise(old['id'],old['revision'],scenario=scenario,reason=label(reason))
-            result=self._put(db,project,'case',dict(case=new.model_dump(mode='json'),connection=payload['connection']))
+            result=self._put(db,project,'case',dict(case=new.model_dump(mode='json'),connection=payload['connection'],**({'generation_id':payload['generation_id']} if payload.get('generation_id') else {})))
             self.event(db,actor['workspace'],project,actor['user'],'scenario.revise',result['id']);return dict(**result,status='draft')
 
     def retire_case(self,token,project,case_id):

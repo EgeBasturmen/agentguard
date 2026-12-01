@@ -8,6 +8,10 @@ Public signup, e-posta/parola, SSO ve otomatik framework keşfi yoktur.
 Kaynak incelemesinin izinleri, sınırları, manuel fallback ve sürüm uyumluluğu:
 [S3-02 kaynak inceleme profili](s3-02-source-inspection.md).
 
+Çok sayıda taslağı bulma, üretim grupları, güvenli pagination ve generation retry:
+[S3-03 senaryo yönetimi](s3-03-scenario-management.md). Senaryolar navigasyonu yeni
+grubu gösterir; hazır olma, insan onayı ve davranış sonucu ayrı kalır.
+
 ## Yönlendirmeli agent bağlantısı (S3-01)
 
 Giriş yapıp projeyi seçtikten sonra **Agent’ını Bağla** alanını kullanın:

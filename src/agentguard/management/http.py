@@ -41,6 +41,19 @@ def dispatch(service,method,path,token,data,query):
     project=parts[2];tail=parts[3:]
     offset=int(query.get('offset',['0'])[0]);limit=int(query.get('limit',['50'])[0])
     if method=='GET':
+        if tail==['scenario-catalogue']:
+            allowed={'limit','cursor','q','sort','connection','artifact_digest','revision','category','risk','severity','ready','status','generation','origin','active'}
+            if set(query)-allowed or any(len(v)!=1 for v in query.values()):raise AccessError('INVALID_SCENARIO_QUERY',400)
+            args={k:v[0] for k,v in query.items()}
+            for key in ('ready','active'):
+                if key in args:
+                    if args[key] not in {'true','false'}:raise AccessError('INVALID_SCENARIO_QUERY',400)
+                    args[key]=args[key]=='true'
+            for key in ('limit','revision'):
+                if key in args:
+                    if not args[key].isascii() or not args[key].isdigit() or len(args[key])>7:raise AccessError('INVALID_SCENARIO_QUERY',400)
+                    args[key]=int(args[key])
+            return service.scenario_catalogue(token,project,**args)
         if tail==['info']:return service.project(token,project)
         if tail[0] in {'connections','cases','suites'} and len(tail)==1:return service.objects(token,project,{'connections':'connection','cases':'case','suites':'suite'}[tail[0]],offset=offset,limit=limit)
         if tail==['runs']:return service.jobs(token,project,after=offset,limit=limit)
@@ -154,8 +167,10 @@ def make_server(service,host='127.0.0.1',port=0,*,tls_context=None,public_origin
                 if sum(len(k)+len(v) for k,v in self.headers.items())>16384:raise AccessError('HEADERS_TOO_LARGE',431)
                 parsed=urlsplit(self.path)
                 if len(self.path)>4096 or parsed.scheme or parsed.netloc:raise AccessError('INVALID_PATH',400)
-                query=parse_qs(parsed.query,keep_blank_values=True,max_num_fields=10)
-                if any(len(v)!=1 for v in query.values()) or set(query)-{'offset','limit','after','grant'}:raise AccessError('INVALID_QUERY',400)
+                query=parse_qs(parsed.query,keep_blank_values=True,max_num_fields=18)
+                allowed_query={'offset','limit','after','grant'}
+                if parsed.path.endswith('/scenario-catalogue'):allowed_query={'limit','cursor','q','sort','connection','artifact_digest','revision','category','risk','severity','ready','status','generation','origin','active'}
+                if any(len(v)!=1 for v in query.values()) or set(query)-allowed_query:raise AccessError('INVALID_QUERY',400)
                 path=parsed.path
                 if self.command=='GET' and path in {'/','/app.js','/app.css'}:
                     filename={'/':'index.html','/app.js':'app.js','/app.css':'app.css'}[path]
