@@ -1,4 +1,5 @@
 """Pilot control-plane authority. Existing local SDK/CLI remain independently usable."""
+from agentguard.management.authoring import Authoring
 from agentguard.management.store import Store,AccessError
 from agentguard.management.auth import Auth
 from agentguard.management.objects import Objects
@@ -9,5 +10,5 @@ from agentguard.management.operations import Operations
 from agentguard.management.source_inspection import SourceInspections
 from agentguard.management.scenarios import Scenarios
 
-class ControlPlane(Scenarios,SourceInspections,Operations,Pilot,Results,Queue,Objects,Auth,Store):
+class ControlPlane(Authoring,Scenarios,SourceInspections,Operations,Pilot,Results,Queue,Objects,Auth,Store):
     pass

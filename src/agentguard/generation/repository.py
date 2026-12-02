@@ -141,11 +141,12 @@ class ScenarioRepository:
             record['fingerprint']=digest(record)
             db.execute(f"UPDATE {self._table('cases')} SET status='reviewed',review=? WHERE id=? AND revision=?",(json.dumps(record),identity,revision))
         return record
-    def approve(self,identity,revision,*,reviewer,expected_digest):
+    def approve(self,identity,revision,*,reviewer,expected_digest,expected_review_fingerprint=None):
         if not isinstance(reviewer,str) or not reviewer.strip() or len(reviewer)>200:raise ValueError('Named approver required')
         with self._connect() as db:
             self._begin(db);case,status,record=self._load(db,identity,revision);self._current(db,case)
             if status!='reviewed' or case.fingerprint!=expected_digest or not record:raise ValueError('Matching reviewed revision required')
+            if expected_review_fingerprint is not None and (not isinstance(expected_review_fingerprint,str) or record.get('fingerprint')!=expected_review_fingerprint):raise ReviewConflictError('Stored review changed; reload before approving')
             self._verify_review(case,record)
             record['approver']=reviewer;record['fingerprint']=digest({k:v for k,v in record.items() if k!='fingerprint'})
             db.execute(f"UPDATE {self._table('cases')} SET status='approved',review=? WHERE id=? AND revision=?",(json.dumps(record),identity,revision))

@@ -89,7 +89,7 @@ def test_late_inspection_result_cannot_cross_configuration_context(source_ui,cha
     assert done.wait(20)
     assert len(held)==1
     inspection_id=held[0].request.url.rsplit('/',1)[1];result=s.source_inspection(o,p,inspection_id)
-    assert result['state']=='completed'
+    assert result['state']=='completed',{'state':result['state'],'error_code':result.get('error_code')}
     if change=='runtime':
         page.locator('#wizard-back').click();page.locator('#allowed-tools').fill('file.read');page.locator('#allowed-tools').press('Tab')
     elif change=='project':

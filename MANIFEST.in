@@ -28,3 +28,6 @@ include scripts/test_s3_source_ui.py
 include scripts/test_s3_scenarios_ui.py
 include scripts/s3_03_wheel_probe.py
 recursive-include src/agentguard/management/web *.html *.js *.css
+
+include scripts/s3_04_wheel_probe.py
+include scripts/test_s3_review_ui.py

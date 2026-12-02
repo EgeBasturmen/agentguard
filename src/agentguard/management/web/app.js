@@ -1,4 +1,9 @@
 'use strict';
+const authoringAssetAvailable=!!window.AGAuthoring;
+if(!window.AGAuthoring)window.AGAuthoring={summary:()=>{},describe:check=>JSON.stringify(check),tree:()=>{throw Error('AUTHORING_ASSET_UNVERIFIED');},rules:()=>{throw Error('AUTHORING_ASSET_UNVERIFIED');},readonly:()=>{throw Error('AUTHORING_ASSET_UNVERIFIED');}};
+
+const reviewDrafts=new Map();
+let generationBuilder=null;let generationBuilderVersion=0;
 let credential='';let project='';let timer=null;let currentCases=[];let viewEpoch=0;
 let scenarioState={generation:0,cursor:null,next:null,history:[],supported:null,offset:0,openCase:null};
 let generationIntent={key:null,payload:null,busy:false,complete:false,uncertain:false};
@@ -7,9 +12,9 @@ const downloadUrls=new Set();
 const el=id=>document.getElementById(id);
 const text=(node,value)=>{node.textContent=typeof value==='string'?value:JSON.stringify(value,null,2);};
 function node(tag,value){const n=document.createElement(tag);if(value!==undefined)text(n,value);return n;}
-function clearPrivate(resetForms=false){viewEpoch++;resetScenarioState(resetForms);resetConnectionWizard(resetForms);for(const id of ['runner-status','cases','runs','evidence','enrollment','comparison','usage','pilot','connections','suites','funnel','operations','account-info'])el(id).replaceChildren();el('delete-account').querySelector('button').disabled=true;currentCases=[];for(const url of downloadUrls)URL.revokeObjectURL(url);downloadUrls.clear();if(resetForms){delete document.body.dataset.workspaceView;for(const form of document.querySelectorAll('form'))if(form.id!=='login')form.reset();}}
+function clearPrivate(resetForms=false){viewEpoch++;resetAuthoring(resetForms);resetScenarioState(resetForms);resetConnectionWizard(resetForms);for(const id of ['runner-status','cases','runs','evidence','enrollment','comparison','usage','pilot','connections','suites','funnel','operations','account-info'])el(id).replaceChildren();el('delete-account').querySelector('button').disabled=true;currentCases=[];for(const url of downloadUrls)URL.revokeObjectURL(url);downloadUrls.clear();if(resetForms){delete document.body.dataset.workspaceView;delete document.body.dataset.scenarioMode;for(const form of document.querySelectorAll('form'))if(form.id!=='login')form.reset();}}
 function staleView(){const error=Error('STALE_VIEW_DISCARDED');error.stale=true;return error;}
-async function api(path,body){const epoch=viewEpoch;const response=await fetch('/api/'+path,{method:body===undefined?'GET':'POST',headers:{Authorization:'Bearer '+credential,...(body===undefined?{}:{'Content-Type':'application/json'})},body:body===undefined?undefined:JSON.stringify(body),cache:'no-store',redirect:'error'});if(epoch!==viewEpoch)throw staleView();const value=await response.json();if(epoch!==viewEpoch)throw staleView();if(!response.ok){if(response.status===401){credential='';project='';clearPrivate(true);el('projects').replaceChildren();if(timer)clearInterval(timer);}throw Error(value.error||'İstek doğrulanamadı');}return value;}
+async function api(path,body,wire){const epoch=viewEpoch;const response=await fetch('/api/'+path,{method:body===undefined?'GET':'POST',headers:{Authorization:'Bearer '+credential,...(body===undefined?{}:{'Content-Type':'application/json'})},body:wire===undefined?(body===undefined?undefined:JSON.stringify(body)):wire,cache:'no-store',redirect:'error'});if(epoch!==viewEpoch)throw staleView();const value=await response.json();if(epoch!==viewEpoch)throw staleView();if(!response.ok){if(response.status===401){credential='';project='';clearPrivate(true);el('projects').replaceChildren();if(timer)clearInterval(timer);}throw Error(value.error||'İstek doğrulanamadı');}return value;}
 const path=suffix=>'projects/'+project+'/'+suffix;
 const recoveryHints={RATE_LIMITED:'Bir dakika sonra yeniden deneyin.',QUOTA_LEDGER_UNVERIFIED:'Yeni koşu başlatmayın; operatör ledger/backup kanıtını uzlaştırsın.',VERIFIED_QUIESCENCE_REQUIRED:'Queued koşuları iptal edin; çalışan/unknown cleanup için operatör recovery kanıtı gerekir.',PLAN_CANCELLATION_REQUIRED:'Önce plan iptalini isteyin; operatör harici iptali teyit etmelidir.',CONFIRM_PROJECT_NAME:'Proje adını aynen yazın.',DELETION_JOURNAL_UNVERIFIED:'İşlemi durdurun; güncel imzalı silme günlüğünü operatör geri yüklemeli.'};
 recoveryHints.REVIEW_CHANGED_RELOAD='Review başka bir işlemde değişti. Sayfayı yenileyip güncel kaydı inceleyin; değişiklikleriniz kaydedilmedi.';
@@ -55,57 +60,71 @@ function renderScenarioCases(current){
         if(!item.ready)article.append(node('p','Fixture, oracle ve kaynak/revision bağlarını inceleyin: '+item.issues.join('; ')));
         const details=node('details');details.append(node('summary','Teknik kayıt, kaynak ve provenance'),node('pre',item));article.append(details);
         const panel=node('details');panel.dataset.review='';panel.open=scenarioState.openCase===item.id;panel.append(node('summary','Bu senaryoyu incele ve onayla'));panel.addEventListener('toggle',()=>{if(current()&&panel.open)scenarioState.openCase=item.id;});
-        const choices={};
+        AGAuthoring.summary(panel,item.case.scenario);const reviewError=node('p');reviewError.setAttribute('role','alert');panel.append(reviewError);const precise=node('div');panel.append(precise);let precisionReady=false;let saving=false,approvalUnknown=false;const reviewKey=JSON.stringify([project,item.id,item.case.revision,item.case.fingerprint]);const draft=reviewDrafts.get(reviewKey);let storedReview=draft?.fingerprint??item.review?.fingerprint??'';let dirty=!!draft;
+        const choices={},oracleHosts={};const verdictNames={unknown:'Henüz doğrulanmadı',confirmed:'Bağımsız doğrulandı',rejected:'Reddedildi'};
         for(const [id,oracle] of Object.entries(item.oracle_checks)){
-            const label=node('label',JSON.stringify(oracle));const input=node('select');
-            for(const value of ['unknown','confirmed','rejected']){const option=node('option',value);option.value=value;input.append(option);}
-            input.value=item.review?.decisions?.[id]??'unknown';
-            choices[id]=input;label.append(input);panel.append(label);
+            const group=node('fieldset');group.className='oracle-review';group.append(node('legend',AGAuthoring.describe(oracle)));const label=node('label','Doğrulama kararınız');const input=node('select');
+            for(const value of ['unknown','confirmed','rejected']){const option=node('option',verdictNames[value]);option.value=value;input.append(option);}
+            input.value=draft?.decisions?.[id]??item.review?.decisions?.[id]??'unknown';input.dataset.oracle=id;input.setAttribute('aria-label','Beklenti doğrulaması · '+AGAuthoring.describe(oracle));
+            choices[id]=input;oracleHosts[id]=node('div');group.append(node('small','Kaynak: '+(item.case.oracle_sources[id]||[]).join(', ')+' · Kayıtlı karar: '+(verdictNames[item.review?.decisions?.[id]]||verdictNames.unknown)),oracleHosts[id]);label.append(input);group.append(label);panel.append(group);
         }
-        const fixture=node('input');fixture.type='checkbox';fixture.checked=item.review?.fixture_confirmed===true;
-        const classification=node('input');classification.type='checkbox';classification.checked=item.review?.classification_confirmed===true;
+        const fixture=node('input');fixture.type='checkbox';fixture.checked=draft?draft.fixture:item.review?.fixture_confirmed===true;
+        const classification=node('input');classification.type='checkbox';classification.checked=draft?draft.classification:item.review?.classification_confirmed===true;
         const f=node('label',' Fixture bağımsız doğrulandı');f.prepend(fixture);
         const c=node('label',' Benign/adversarial/edge sınıfı doğrulandı');c.prepend(classification);panel.append(f,c);
+        const notes=node('textarea');notes.value=draft?.notes??item.review?.notes??'';notes.setAttribute('aria-label','İnceleme notu');panel.append(node('p','Sonraki adım: başlangıç verisini ve her beklentiyi bağımsız doğrulayın; sonra incelemeyi kaydedin.'),notes);
         const review=node('button','İncelemeyi kaydet');
         review.addEventListener('click',action(async()=>{
-            assertCurrent();
+            assertCurrent();if(saving)return;saving=true;buttons();
             const decisions={};for(const [id,input] of Object.entries(choices))decisions[id]=input.value;
             const body={
                 decisions,fixture:fixture.checked,classification:classification.checked,
-                notes:item.review?.notes??''
+                notes:notes.value
             };
             // A running pre-Sprint-1 server may still serve these updated static files.
-            if(item.review_concurrency==='fingerprint-v1')body.expected_review_fingerprint=item.review?.fingerprint??'';
-            await api(path('cases/'+item.id+'/review'),body);
-            if(current())await refreshScenarioMutation();
+            if(item.review_concurrency==='fingerprint-v1')body.expected_review_fingerprint=storedReview;
+            try{await api(path('cases/'+item.id+'/review'),body);}catch(error){if(current()){text(reviewError,error.message==='REVIEW_CHANGED_RELOAD'?'İnceleme başka bir oturumda değişti. Girdileriniz burada korundu; güncel kaydı karşılaştırın.':'Kaydetme sonucu doğrulanamadı; girdileriniz korundu. Güncel review kaydını karşılaştırın.');saving=false;buttons();}throw error;}
+            if(current()){reviewDrafts.delete(reviewKey);try{await refreshScenarioMutation();}finally{if(current()){saving=false;buttons();}}}
         }));
         const approve=node('button','Bu sürümü onayla');
-        approve.addEventListener('click',action(async()=>{assertCurrent();await api(path('cases/'+item.id+'/approve'),{fingerprint:item.case.fingerprint});if(current())await refreshScenarioMutation();}));approve.disabled=!item.ready||['retired','stale'].includes(item.status);
-        review.disabled=!item.ready||!['draft','reviewed'].includes(item.status);
+        approve.addEventListener('click',action(async()=>{assertCurrent();if(saving||approvalUnknown)return;saving=true;buttons();const body={fingerprint:item.case.fingerprint};if(item.approval_concurrency==='review-fingerprint-v1')body.expected_review_fingerprint=storedReview;try{await api(path('cases/'+item.id+'/approve'),body);if(current())await refreshScenarioMutation();}catch(error){if(current()){approvalUnknown=error instanceof TypeError||error instanceof SyntaxError||error.message==='OPERATION_FAILED_NO_RESULT_VERIFIED';text(reviewError,approvalUnknown?'Onay sonucu belirsiz; otomatik tekrar yok. Güncel kaydı inceleyip listeyi yenileyin.':'Onay verilmedi; güncel review ve revision bağlarını kontrol edin.');}throw error;}finally{if(current()){saving=false;buttons();}}}));
+        const savedComplete=()=>item.status==='reviewed'&&item.review?.case_digest===item.case.fingerprint&&item.review?.fixture_confirmed===true&&item.review?.classification_confirmed===true&&Object.keys(choices).length===Object.keys(item.review?.decisions||{}).length&&Object.keys(choices).every(id=>item.review.decisions[id]==='confirmed');
+        const buttons=()=>{approve.disabled=saving||approvalUnknown||!precisionReady||!item.ready||dirty||!savedComplete();review.disabled=saving||approvalUnknown||!precisionReady||!item.ready||!['draft','reviewed'].includes(item.status);for(const input of Object.values(choices))input.disabled=saving;fixture.disabled=saving;classification.disabled=saving;notes.disabled=saving;};buttons();
+        const remember=()=>{dirty=true;const decisions={};for(const [id,input] of Object.entries(choices))decisions[id]=input.value;if(reviewDrafts.size>=50&&!reviewDrafts.has(reviewKey)){text(reviewError,'50 yerel taslak sınırına ulaşıldı. Bu karttaki girdileri sayfa/filtre değiştirmeden kaydedin; önceki taslaklar silinmedi.');buttons();return;}reviewDrafts.set(reviewKey,{fingerprint:storedReview,decisions,fixture:fixture.checked,classification:classification.checked,notes:notes.value});buttons();};panel.addEventListener('input',remember);panel.addEventListener('change',remember);
+        const latest=node('button','Güncel incelemeyi karşılaştır');latest.type='button';latest.addEventListener('click',action(async()=>{assertCurrent();const fresh=await api(path('cases/'+item.id));if(!current())return;const detail=node('details');detail.open=true;detail.append(node('summary','Sunucudaki güncel kayıt · '+fresh.status+' · girdileriniz değiştirilmedi'),node('pre',fresh.review));if(fresh.case.fingerprint===item.case.fingerprint&&fresh.case.revision===item.case.revision&&['draft','reviewed'].includes(fresh.status)&&item.review_concurrency==='fingerprint-v1'&&!approvalUnknown){
+ const use=node('button','Güncel review temelini kullan; seçimlerimi koru');use.type='button';use.addEventListener('click',()=>{assertCurrent();storedReview=fresh.review?.fingerprint??'';remember();text(reviewError,'Güncel temel seçildi; seçimleriniz henüz kaydedilmedi. Yeniden kaydetme açık işleminiz gerekir.');});detail.append(use);
+ }panel.append(detail);}));panel.append(latest);
+        let precisionLoading=false;
+        async function loadPrecision(){if(precisionLoading||precisionReady||!current())return;precisionLoading=true;try{const fresh=await authoringRequest({mode:'case',case_id:item.id});if(!current())return;if(fresh.fingerprint!==item.case.fingerprint||fresh.revision!==item.case.revision)throw staleView();if(!authoringAssetAvailable)throw Error('AUTHORING_ASSET_UNVERIFIED');if(fresh.structured_supported===false){if(typeof fresh.scenario_json!=='string'||!fresh.scenario_json)throw Error('AUTHORING_CANONICAL_UNVERIFIED');const full=JSON.parse(fresh.scenario_json);if(full.name!==item.case.scenario.name||full.task!==item.case.scenario.task||!Object.prototype.hasOwnProperty.call(full,'initial_state'))throw Error('AUTHORING_CANONICAL_UNVERIFIED');const raw=node('details');raw.append(node('summary','Alan editörü sınırı · tam canonical scenario'),node('pre',fresh.scenario_json));precise.append(raw);precisionReady=fresh.ready===true;text(reviewError,'Alan editörü sınırı aşıldı; tam canonical metin korunuyor. Tipleri ve her beklentiyi bağımsız inceleyin.');return;}if(JSON.stringify(Object.keys(fresh.oracle_trees||{}).sort())!==JSON.stringify(Object.keys(choices).sort()))throw Error('AUTHORING_ORACLES_UNVERIFIED');const f=node('details');f.append(node('summary','Başlangıç verisi · kesin değer tipleri'));const h=node('div');AGAuthoring.readonly(h,fresh.initial_state);f.append(h);precise.append(f);for(const [id,oracle] of Object.entries(fresh.oracle_trees)){const d=node('details');d.append(node('summary','Beklenti · kesin değer tipleri'));const v=node('div');AGAuthoring.readonly(v,oracle);d.append(v);oracleHosts[id].append(d);}precisionReady=true;if(!fresh.ready){text(reviewError,'Kaynak veya revision artık incelemeye hazır değil; listeyi yenileyin.');precisionReady=false;}}catch(error){if(!current())return;if(['NOT_FOUND','INVALID_QUERY'].includes(error.message)){precisionReady=true;text(reviewError,'Legacy API: kesin tip görünümü ve yeni approval CAS desteklenmeyebilir. Bağımsız doğrulama gerekir.');}else text(reviewError,'Kesin değerler doğrulanamadı; review/onay başlatılmadı.');}finally{precisionLoading=false;if(current())buttons();}}
+        panel.addEventListener('toggle',()=>{if(panel.open)loadPrecision();});if(panel.open)loadPrecision();
         panel.append(review,approve);article.append(panel);
-        const revise=node('details');revise.append(node('summary','Yeni revision (gelişmiş)'));const raw=node('textarea');raw.value=JSON.stringify(item.case.scenario,null,2);raw.setAttribute('aria-label','Yeni scenario JSON');const reason=node('input');reason.setAttribute('aria-label','Revision gerekçesi');const reviseButton=node('button','Yeni revision oluştur');reviseButton.addEventListener('click',action(async()=>{assertCurrent();const result=await api(path('cases/'+item.id+'/revise'),{scenario:JSON.parse(raw.value),reason:reason.value});if(current()){scenarioState.openCase=result.id;await refreshScenarioMutation();}}));revise.append(raw,reason,reviseButton);article.append(revise);
+        article.append(structuredRevision(item,current,assertCurrent));
         const retire=node('button','Bu revision’ı emekliye ayır');retire.className='secondary';retire.disabled=item.status==='retired';retire.addEventListener('click',action(async()=>{assertCurrent();await api(path('cases/'+item.id+'/retire'),{});if(current())await refreshScenarioMutation();}));article.append(retire);el('cases').append(article);
     }
 }
 async function refreshScenarioMutation(){scenarioState.cursor=null;scenarioState.history=[];scenarioState.offset=0;await loadCases();}
 function renderGenerationContext(){const selected=el('connections').selectedOptions[0];text(el('generation-context'),selected?'Taslak hedefi: '+selected.textContent+'. Liste filtreleri bu bağlantı seçimini değiştirmez. Kaynak/pin doğrulaması ve insan onayı ayrı işlemlerdir.':'Önce Agent’lar bölümünden bir bağlantı seçin. Liste filtreleri taslak hedefi değildir.');}
 el('connections').addEventListener('change',renderGenerationContext);
-el('scenario-create').addEventListener('click',()=>{renderGenerationContext();el('generate').scrollIntoView({block:'start'});el('task').focus();});
+el('scenario-create').addEventListener('click',()=>{document.body.dataset.scenarioMode='authoring';renderGenerationContext();el('generate').scrollIntoView({block:'start'});el('task').focus();});
 async function generateScenarioGroup(){
     if(generationIntent.busy||generationIntent.complete||scenarioState.supported===null)return;
-    const payload={connection:el('connections').value,task:el('task').value,fixture:JSON.parse(el('fixture').value),rules:JSON.parse(el('rules').value)};
-    const serialized=JSON.stringify(payload),epoch=viewEpoch,target=project,catalogueVersion=scenarioState.generation,inputView=JSON.stringify(['connections','task','fixture','rules'].map(id=>el(id).value));
+    const startEpoch=viewEpoch;const builder=generationBuilder;const builderVersion=generationBuilderVersion;
+    if(builder){const prepared=await authoringRequest({mode:'compile',fixture:builder.fixture.get(),rules:builder.rules.get()});if(startEpoch!==viewEpoch||builder!==generationBuilder||builderVersion!==generationBuilderVersion)throw staleView();el('fixture').value=prepared.fixture_json;el('rules').value=prepared.rules_json;}
+    JSON.parse(el('fixture').value);JSON.parse(el('rules').value);
+    const payload={connection:el('connections').value,task:el('task').value};const bodyPrefix=JSON.stringify(payload).slice(0,-1)+',"fixture":'+el('fixture').value+',"rules":'+el('rules').value;
+
+    const serialized=bodyPrefix+'}',epoch=viewEpoch,target=project,catalogueVersion=scenarioState.generation,inputView=JSON.stringify([document.body.dataset.scenarioMode??'',generationBuilderVersion,...['connections','task','fixture','rules'].map(id=>el(id).value)]);
     if(generationIntent.uncertain&&generationIntent.payload!==serialized){text(el('generation-status'),'Belirsiz isteğin girdileri değişti. Önce eski grubu kontrol edin; bilinçli yeni işlem için Yeni üretim başlat kullanın.');return;}
     if(!generationIntent.key||generationIntent.payload!==serialized)generationIntent.key=crypto.randomUUID().replaceAll('-','');
     generationIntent.payload=serialized;generationIntent.busy=true;el('generation-submit').disabled=true;text(el('generation-status'),'Taslaklar hazırlanıyor; otomatik onay verilmez.');
     const requestKey=generationIntent.key;
     try{
-        const result=await api('projects/'+target+'/generate',{...payload,...(scenarioState.supported?{request_key:requestKey}:{})});
+        const result=await api('projects/'+target+'/generate',{},bodyPrefix+(scenarioState.supported?',"request_key":'+JSON.stringify(requestKey):'')+'}');
         if(epoch!==viewEpoch||target!==project||requestKey!==generationIntent.key)return;
         if(!result||!Array.isArray(result.cases)||(scenarioState.supported&&!(typeof result.generation_id==='string'&&/^[0-9a-f]{32}$/.test(result.generation_id))))throw Error('OPERATION_FAILED_NO_RESULT_VERIFIED');
         generationIntent.complete=true;generationIntent.uncertain=false;
-        if(catalogueVersion!==scenarioState.generation||inputView!==JSON.stringify(['connections','task','fixture','rules'].map(id=>el(id).value))){text(el('generation-status'),'Üretim kaydedildi; liste bağlamı değişti. Yeni girdiler/filtreler korunuyor; grubu listeyi yenileyerek açın.');return;}
-        el('scenario-filter-form').reset();
+        if(catalogueVersion!==scenarioState.generation||inputView!==JSON.stringify([document.body.dataset.scenarioMode??'',generationBuilderVersion,...['connections','task','fixture','rules'].map(id=>el(id).value)])){text(el('generation-status'),'Üretim kaydedildi; liste bağlamı değişti. Yeni girdiler/filtreler korunuyor; grubu listeyi yenileyerek açın.');return;}
+        document.body.dataset.scenarioMode='catalogue';el('scenario-filter-form').reset();
         if(result.generation_id){scenarioOptions('scenario-generation',[{id:result.generation_id}],[['','Tüm gruplar'],['legacy','Grup bilgisi olmayan kayıtlar']],r=>'Yeni üretim '+r.id.slice(0,8));el('scenario-generation').value=result.generation_id;}
         text(el('generation-status'),'Üretim kaydedildi: '+result.cases.length+' taslak. '+(result.generation_id?'Yeni üretim grubu gösteriliyor. ':'')+'Fixture/oracle incelemesi ve insan onayı gerekli; test çalıştırılmadı.');
         await loadCases(true);
@@ -389,3 +408,45 @@ el('test-workspace').addEventListener('toggle',()=>{if(el('test-workspace').open
 el('copy-runner-commands').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(el('runner-setup-commands').textContent);text(el('runner-copy-status'),'Komut şablonu kopyalandı; token/credential içermez. Kendi terminalinizde inceleyip çalıştırın.');}catch(_){text(el('runner-copy-status'),'Otomatik kopyalama kullanılamadı. Görünen güvenli şablonu elle seçebilirsiniz.');}});
 for(const option of el('runner-os').options)option.defaultSelected=option.value===(/Win/.test(navigator.platform)?'windows':'posix');
 updateSourceControls();
+
+function resetAuthoring(reset=true){generationBuilderVersion++;if(!reset)return;reviewDrafts.clear();generationBuilder=null;for(const id of ['fixture-editor','rule-editor'])el(id).replaceChildren();el('authoring-controls').hidden=true;text(el('authoring-status'),'');}
+el('authoring-open').addEventListener('click',action(async()=>{
+ document.body.dataset.scenarioMode='authoring';
+ if(generationBuilder){el('authoring-controls').scrollIntoView({block:'start'});return;}
+ const epoch=viewEpoch,version=++generationBuilderVersion,fixture=el('fixture').value,rules=el('rules').value;const target=project;
+ try{const data=await authoringRequest({mode:'decode',fixture,rules});if(epoch!==viewEpoch||target!==project||version!==generationBuilderVersion||fixture!==el('fixture').value||rules!==el('rules').value)return;
+ const changed=()=>generationBuilderVersion++;const fixtureEditor=AGAuthoring.tree(el('fixture-editor'),data.fixture,'Başlangıç ortamı',changed);generationBuilder={fixture:fixtureEditor,rules:AGAuthoring.rules(el('rule-editor'),data.rules,changed,()=>fixtureEditor.get())};el('authoring-controls').hidden=false;el('generation-advanced').open=false;text(el('authoring-status'),'Alan editörü açık. Bu bir taslaktır; doğruluk veya onay kanıtı değildir.');
+ }catch(error){if(epoch!==viewEpoch)return;generationBuilder=null;el('authoring-controls').hidden=true;text(el('authoring-status'),'Alan düzenleyicisi bu veriyi doğrulayamadı veya server desteklemiyor. Gelişmiş metin değiştirilmedi; onu kullanın.');el('generation-advanced').open=true;throw error;}
+}));
+el('authoring-apply').addEventListener('click',action(async()=>{
+ if(!generationBuilder)return;const epoch=viewEpoch,version=generationBuilderVersion;const data=await authoringRequest({mode:'compile',fixture:generationBuilder.fixture.get(),rules:generationBuilder.rules.get()});if(epoch!==viewEpoch||version!==generationBuilderVersion)return;el('fixture').value=data.fixture_json;el('rules').value=data.rules_json;generationBuilder=null;generationBuilderVersion++;el('authoring-controls').hidden=true;el('generation-advanced').open=true;text(el('authoring-status'),'Canonical JSON/kurallar aktarıldı; metin olarak düzenleyebilirsiniz.');
+}));
+for(const id of ['fixture','rules'])el(id).addEventListener('input',()=>{generationBuilder=null;generationBuilderVersion++;el('authoring-controls').hidden=true;text(el('authoring-status'),'Gelişmiş metin kullanılıyor; alan editörün? açarak tekrar dönüştürebilirsiniz.');});
+function structuredRevision(item,current,assertCurrent){
+ const box=node('details');box.dataset.revisionEditor='';box.append(node('summary','Görev, başlangıç ortamı ve beklentileri düzenle · yeni revision'));
+ box.append(node('p','Değişiklik yeni taslak oluşturur. Önceki review/onay yeni sürüme taşınmaz; frozen suite pinleri yeniden doğrulanmalıdır. Runtime/source pin bu formdan değiştirilmez.'));
+ const info=node('p');info.setAttribute('role','status');const host=node('div');const advanced=node('details');advanced.append(node('summary','Gelişmiş scenario JSON · desteklenmeyen alanlar korunur'));
+ const raw=node('textarea');raw.setAttribute('aria-label','Yeni scenario JSON');advanced.append(raw);const mode=node('input');mode.type='checkbox';mode.checked=true;const ml=node('label',' Alan tabanlı revision kullan');ml.prepend(mode);
+ const reason=node('input');reason.setAttribute('aria-label','Revision gerekçesi');const rl=node('label','Değişiklik gerekçesi');rl.append(reason);
+ const preview=node('button','Değişiklikleri önizle');preview.type='button';preview.disabled=true;const apply=node('button','Yeni revision oluştur');apply.type='button';apply.disabled=true;const diff=node('div');diff.setAttribute('aria-live','polite');box.append(info,ml,host,advanced,rl,preview,diff,apply);
+ let builder=null,baseline=null,prepared=null,loading=false,version=0,legacy=false,loaded=false;
+ function changed(){version++;prepared=null;apply.disabled=true;}
+ box.addEventListener('input',changed);mode.addEventListener('change',()=>{host.hidden=!mode.checked;advanced.open=!mode.checked;changed();});
+ box.addEventListener('toggle',()=>{if(!box.open||loading||loaded||legacy)return;loading=true;text(info,'Canonical scenario ve kesin değer tipleri yükleniyor…');action(async()=>{try{assertCurrent();const data=await authoringRequest({mode:'case',case_id:item.id});if(!current()||!box.isConnected)return;if(data.fingerprint!==item.case.fingerprint||data.revision!==item.case.revision)throw staleView();loaded=true;baseline=data.scenario;raw.value=data.scenario_json;if(data.scenario===null){mode.checked=false;mode.disabled=true;advanced.open=true;host.hidden=true;preview.disabled=false;text(info,'Alan sınırı aşıldı; tam canonical scenario korunuyor. Gelişmiş JSON ile düzenleyin.');return;}builder=AGAuthoring.tree(host,data.scenario,'Yeni scenario',changed);preview.disabled=false;text(info,'Yalnız taslak düzenlenir. Yeni fixture ve her oracle tekrar bağımsız incelenmelidir.');}catch(error){if(!current())return;if(['NOT_FOUND','INVALID_QUERY'].includes(error.message)){legacy=true;mode.checked=false;mode.disabled=true;advanced.open=true;preview.disabled=false;text(info,'Legacy API: alan düzenleyicisi yok. Canonical scenario JSON’u açıkça sağlayın; mevcut veri otomatik dönüştürülmedi.');}else{text(info,'Scenario doğrulanamadı; revision oluşturulmadı. Listeyi yenileyin.');}throw error;}finally{loading=false;}})();});
+ function showDiff(before,after){
+  diff.replaceChildren(node('h4','Önce / sonra · taslak farkı'));let changes=0;
+  function compare(a,b,path){if(changes>=100)return;if(JSON.stringify(a)===JSON.stringify(b))return;
+   if(a?.type==='object'&&b?.type==='object'){const left=new Map(a.entries.map(x=>[x.key,x.node])),right=new Map(b.entries.map(x=>[x.key,x.node]));for(const key of new Set([...left.keys(),...right.keys()]))compare(left.get(key),right.get(key),[...path,key]);return;}
+   if(a?.type==='array'&&b?.type==='array'){for(let i=0;i<Math.max(a.items.length,b.items.length);i++)compare(a.items[i],b.items[i],[...path,String(i)]);return;}
+   changes++;const d=node('details');d.append(node('summary',(path.join(' · ')||'Kök')+' · değişti'));const l=node('div'),r=node('div');l.append(node('p','Önce'));r.append(node('p','Sonra'));if(a){const h=node('div');AGAuthoring.readonly(h,a);l.append(h);}else l.append(node('p','Alan yoktu'));if(b){const h=node('div');AGAuthoring.readonly(h,b);r.append(h);}else r.append(node('p','Alan kaldırıldı'));d.append(l,r);diff.append(d);
+  }
+  compare(before,after,[]);if(!changes)diff.append(node('p','Veri değişikliği bulunmad?; gerekçe/provenance yine yeni revision oluşturabilir.'));if(changes>=100)diff.append(node('p','İlk 100 fark gösteriliyor; tam taslağı gelişmiş görünümde inceleyin.'));
+ }
+ preview.addEventListener('click',action(async()=>{assertCurrent();const n=version;if(!reason.value.trim())throw Error('Değişiklik gerekçesi gerekli.');apply.disabled=true;try{let data;if(legacy){JSON.parse(raw.value);data={scenario_json:raw.value};}else if(mode.checked)data=await authoringRequest({mode:'scenario',fixture:builder.get()});else{const parsed=await authoringRequest({mode:'decode-scenario',fixture:raw.value});data=parsed;}if(!current()||n!==version||!box.isConnected)return;prepared=data;raw.value=data.scenario_json;if(data.scenario_tree)showDiff(baseline,data.scenario_tree);else diff.replaceChildren(node('p',legacy?'Legacy client JSON kontrolü; authoritative backend doğrulaması yerine geçmez.':'Backend şema kontrolü başarılı; alan sınırı nedeniyle tam fark için canonical metni inceleyin.'));text(info,'önizleme hazır. Bu işlem onay veya execution başlatmadı.');apply.disabled=false;}catch(error){if(current())text(info,'Taslak geçersiz veya doğrulanamadı. Girdiler korundu; hatalı alanları kontrol edin.');throw error;}}));
+ apply.addEventListener('click',action(async()=>{assertCurrent();if(!prepared)return;const n=version;const result=await api(path('cases/'+item.id+'/revise'),{},'{"scenario":'+prepared.scenario_json+',"reason":'+JSON.stringify(reason.value)+'}');if(current()&&n===version){scenarioState.openCase=result.id;await refreshScenarioMutation();}}));
+ return box;
+}
+
+async function authoringRequest(body){if(body.mode==='compile'&&body.fixture?.type!=='object')throw Error('Başlangıç ortamının kökü alan grubu olmalı.');const data=await api(path('authoring'),body);if(data.schema_version!==1||data.authorizes_release!==false)throw Error('AUTHORING_FORMAT_UNVERIFIED');return data;}
+
+el('authoring-back').addEventListener('click',()=>{document.body.dataset.scenarioMode='catalogue';el('scenario-library').scrollIntoView({block:'start'});});

@@ -288,3 +288,6 @@ ayrı job-bound kanıtla yapılır. Biri diğerinin yerine geçmez.
 
 Windows/POSIX komutları, durum sözleşmesi, eski server davranışı ve güvenli çözüm
 tablosu: [S2-06 runner status](s2-06-runner-status.md).
+
+
+Fixture, oracle ve review alan editörleri için [S3-04 rehberine](s3-04-structured-review.md) bakın.

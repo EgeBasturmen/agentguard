@@ -72,6 +72,7 @@ def dispatch(service,method,path,token,data,query):
         if tail[0]=='artifacts' and len(tail)==2:return service.artifact(token,project,tail[1],query.get('grant',[''])[0])
         if tail[0]=='feedback' and len(tail)==2:return service.feedback_item(token,project,tail[1])
     if method=='POST':
+        if tail==['authoring']:return service.authoring(token,project,**data)
         if tail==['source-inspections']:return service.request_source_inspection(token,project,**data)
         if len(tail)==3 and tail[0]=='source-inspections' and tail[2]=='cancel':
             if data:raise AccessError('UNKNOWN_FIELDS',400)
@@ -172,10 +173,10 @@ def make_server(service,host='127.0.0.1',port=0,*,tls_context=None,public_origin
                 if parsed.path.endswith('/scenario-catalogue'):allowed_query={'limit','cursor','q','sort','connection','artifact_digest','revision','category','risk','severity','ready','status','generation','origin','active'}
                 if any(len(v)!=1 for v in query.values()) or set(query)-allowed_query:raise AccessError('INVALID_QUERY',400)
                 path=parsed.path
-                if self.command=='GET' and path in {'/','/app.js','/app.css'}:
-                    filename={'/':'index.html','/app.js':'app.js','/app.css':'app.css'}[path]
+                if self.command=='GET' and path in {'/','/app.js','/app.css','/authoring.js'}:
+                    filename={'/':'index.html','/app.js':'app.js','/app.css':'app.css','/authoring.js':'authoring.js'}[path]
                     body=resources.files('agentguard.management.web').joinpath(filename).read_bytes()
-                    mime={'/':'text/html; charset=utf-8','/app.js':'text/javascript; charset=utf-8','/app.css':'text/css; charset=utf-8'}[path]
+                    mime={'/':'text/html; charset=utf-8','/app.js':'text/javascript; charset=utf-8','/app.css':'text/css; charset=utf-8','/authoring.js':'text/javascript; charset=utf-8'}[path]
                     self.respond(200,body,content_type=mime);return
                 auth=self.headers.get_all('Authorization',[])
                 if len(auth)>1:raise AccessError('UNAUTHENTICATED',401)

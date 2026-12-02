@@ -79,10 +79,12 @@ def verify(*, legacy=False, port=0):
             from agentguard.management.store import AccessError
             def unsupported_catalogue(*args,**kwargs):raise AccessError('NOT_FOUND',404)
             service.scenario_catalogue=unsupported_catalogue
+            service.authoring=unsupported_catalogue
 
             def old_view(*args):
                 value = original_view(*args)
                 value.pop('review_concurrency', None)
+                value.pop('approval_concurrency', None)
                 return value
 
             def old_review(token, project, case_id, *, decisions, fixture, classification, notes=''):
@@ -112,11 +114,12 @@ def verify(*, legacy=False, port=0):
                 expect(page.locator('#connections option')).to_have_count(1)
                 page.locator('#test-workspace > summary').click()
                 page.locator('#task').fill('Write done')
+                page.locator('#generation-advanced > summary').click()
                 page.locator('#rules').fill(json.dumps([
                     dict(id='goal', text='expect files = {"note.txt":"done"}'),
                     dict(id='tool', text='tool file.write times 1')]))
                 with page.expect_response(lambda response: response.request.method == 'POST' and response.url.endswith('/generate')) as generated:
-                    page.locator('#generate button').click()
+                    page.locator('#generation-submit').click()
                 if generated.value.status!=200:raise ReviewSmokeError('GENERATION_POST_UNVERIFIED')
                 created={item['id']:item for item in generated.value.json()['cases']}
                 def read_cases(suffix=''):
@@ -133,7 +136,7 @@ def verify(*, legacy=False, port=0):
                 card.locator('details[data-review] > summary').click()
                 object_id = card.locator('input[data-case]').get_attribute('data-case')
                 if object_id!=target.object_id:raise ReviewSmokeError('REVIEW_CARD_IDENTITY_UNVERIFIED')
-                expect(card.locator('strong')).to_contain_text(target.case_id)
+                expect(card.locator('strong.case-signature')).to_contain_text(target.case_id)
                 def save_review(expected_status=200):
                     validate_review_target(read_cases('/'+object_id),target)
                     with page.expect_response(lambda response: response.request.method=='POST' and response.url.endswith('/cases/'+object_id+'/review')) as saved:
@@ -146,7 +149,7 @@ def verify(*, legacy=False, port=0):
                 card.locator('input[type=checkbox]').nth(1).check()
                 card.locator('input[type=checkbox]').nth(2).check()
                 save_review()
-                expect(card.locator('strong')).to_contain_text('reviewed')
+                expect(card.locator('strong.case-signature')).to_contain_text('reviewed')
                 for selector in card.locator('select').all():
                     expect(selector).to_have_value('confirmed')
                 expect(card.locator('input[type=checkbox]').nth(1)).to_be_checked()
@@ -161,8 +164,9 @@ def verify(*, legacy=False, port=0):
                 expect(card.locator('select').nth(1)).to_have_value('rejected')
                 expect(card.locator('input[type=checkbox]').nth(1)).not_to_be_checked()
                 expect(card.locator('input[type=checkbox]').nth(2)).to_be_checked()
-                card.get_by_role('button', name='Bu sürümü onayla').click()
-                expect(page.locator('#status')).to_contain_text('INVALID_SPEC_OR_STATE')
+                expect(card.get_by_role('button', name='Bu sürümü onayla')).to_be_disabled()
+                denied=page.request.post(url+'/api/projects/'+project+'/cases/'+object_id+'/approve',headers={'Authorization':'Bearer '+owner['token']},data={'fingerprint':target.fingerprint})
+                if denied.status!=400 or denied.json().get('error')!='INVALID_SPEC_OR_STATE':raise ReviewSmokeError('INVALID_REVIEW_APPROVAL_NOT_REJECTED')
                 assert service.case(owner['token'], project, object_id)['status'] == 'reviewed'
                 for selector in card.locator('select').all():
                     selector.select_option('confirmed')
@@ -184,7 +188,7 @@ def verify(*, legacy=False, port=0):
                     page.locator('#login button').click()
                     expect(page.locator('#account-info')).to_contain_text('workspace_id')
                     page.locator('#test-workspace > summary').click()
-                    expect(card.locator('strong')).to_contain_text('reviewed')
+                    expect(card.locator('strong.case-signature')).to_contain_text('reviewed')
                     card.locator('details[data-review] > summary').click()
                 with page.expect_response(lambda response: response.request.method == 'GET' and response.url.split('?',1)[0].endswith(('/cases','/scenario-catalogue'))):
                     save_review()
@@ -194,7 +198,7 @@ def verify(*, legacy=False, port=0):
                 page.locator('#login button').click()
                 expect(page.locator('#account-info')).to_contain_text('workspace_id')
                 page.locator('#test-workspace > summary').click()
-                expect(card.locator('strong')).to_contain_text('reviewed')
+                expect(card.locator('strong.case-signature')).to_contain_text('reviewed')
                 card.locator('details[data-review] > summary').click()
                 for selector in card.locator('select').all():
                     expect(selector).to_have_value('confirmed')
@@ -202,7 +206,7 @@ def verify(*, legacy=False, port=0):
                 expect(card.locator('input[type=checkbox]').nth(2)).to_be_checked()
                 assert service.case(owner['token'], project, object_id)['review'] == before
                 card.get_by_role('button', name='Bu sürümü onayla').click()
-                expect(card.locator('strong')).to_contain_text('approved')
+                expect(card.locator('strong.case-signature')).to_contain_text('approved')
                 card.locator('input[data-case]').check()
                 page.locator('#suite-name').fill('Sprint 1 reviewed suite')
                 page.locator('#freeze button').click()

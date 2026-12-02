@@ -115,7 +115,7 @@ def test_stale_detached_review_button_cannot_write_and_selection_clears(catalogu
     s.review_case(o,p,target['id'],decisions={k:'confirmed' for k in target['oracle_checks']},fixture=True,classification=True)
     s.approve_case(o,p,target['id'],target['case']['fingerprint'])
     page.locator('#scenario-search').fill('case-synthetic-00003');page.locator('#scenario-filter-apply').click()
-    expect(card.locator('strong')).to_contain_text('approved');card.locator('input[data-case]').check()
+    expect(card.locator('strong.case-signature')).to_contain_text('approved');card.locator('input[data-case]').check()
     page.locator('#scenario-filter-clear').click()
     expect(page.locator('#scenario-counts')).to_contain_text('105')
     assert page.locator('#cases input[data-case]:checked').count()==0

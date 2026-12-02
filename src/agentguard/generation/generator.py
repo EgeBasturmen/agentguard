@@ -11,6 +11,16 @@ from agentguard.integrations.http import _json
 
 def parse_rule(rule):
     text=rule.text.strip()
+    if text.startswith('check '):
+        try:
+            from agentguard.core.scenario import ExpectedState,ForbiddenChange,ToolExpectation,Invariant
+            from agentguard.evaluation.specs import EvaluationSpec
+            raw=_json(text[6:]);schemas={'expected_state':ExpectedState,'forbidden_changes':ForbiddenChange,'tool_expectations':ToolExpectation,'invariants':Invariant,'evaluations':EvaluationSpec}
+            if set(raw)!={'group','check'} or raw['group'] not in schemas:raise ValueError()
+            check=schemas[raw['group']].model_validate(raw['check']).model_dump(mode='json')
+            if raw['group']=='tool_expectations':check={k:v for k,v in check.items() if v is not None}
+            return (raw['group'],check),None
+        except (ValueError,TypeError,KeyError):return None,'Invalid declarative check: '+rule.id
     match=re.fullmatch(r'expect\s+(.+?)\s*=\s*(.+)',text,re.I)
     if match:
         try:
@@ -89,7 +99,7 @@ def generate(request):
                 content['checks']=item_defs
                 for key in item_defs:oracle_sources.setdefault(key,[]).append('rule:'+rule.id)
                 # Exact duplicates share a check and retain both provenance sources; contradictions stay visible.
-                if not any(values_equal(value,existing) for existing in checks[group]):checks[group].append(value)
+                if not any(values_equal(value,existing) for existing in checks.get(group,[])):checks.setdefault(group,[]).append(value)
                 requirements.append({'id':'rule:'+rule.id,'axes':['benign','adversarial','edge']})
         sources.append(Source(id='rule:'+rule.id,version=rule.version,kind='rule',uri=rule.uri,content=content))
     contracts=list(request.contracts)

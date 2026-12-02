@@ -89,7 +89,14 @@ def read_limited(
     """
     try:
         while True:
-            chunk = stream.read(4096)
+            try:
+                chunk = stream.read(4096)
+            except ValueError:
+                # The owner may close the pipe while cancelling/cleaning up.
+                # Do not suppress read errors on a stream that is still open.
+                if getattr(stream, "closed", False):
+                    break
+                raise
 
             if not chunk:
                 break

@@ -118,7 +118,7 @@ class Objects:
             if status in {'stale','retired'}:current=False;issues.append('REVISION_NOT_ACTIVE')
         return dict(id=object_id,case=case.model_dump(mode='json'),status=status,review=review,
             oracle_checks={key:definitions(case.scenario)[key] for key in case.oracle_checks},ready=validation.ready and current,issues=issues,connection=payload['connection'],
-            review_concurrency='fingerprint-v1',**({'generation_id':payload['generation_id']} if payload.get('generation_id') else {}))
+            review_concurrency='fingerprint-v1',approval_concurrency='review-fingerprint-v1',**({'generation_id':payload['generation_id']} if payload.get('generation_id') else {}))
 
     def case(self,token,project,case_id):
         with self.db() as db:
@@ -170,10 +170,12 @@ class Objects:
             except ReviewConflictError:raise AccessError('REVIEW_CHANGED_RELOAD',409) from None
             self.event(db,actor['workspace'],project,actor['user'],'scenario.review',case_id);return review
 
-    def approve_case(self,token,project,case_id,fingerprint):
+    def approve_case(self,token,project,case_id,fingerprint,*,expected_review_fingerprint=None):
         with self.lock,self.db() as db:
             actor=self._auth(db,token,project,'suite:review');payload=json.loads(self._object(db,project,case_id,'case')['payload']);case=payload['case']
-            self.scenario_repository(project).approve(case['id'],case['revision'],reviewer=actor['user'],expected_digest=fingerprint)
+            from agentguard.generation.repository import ReviewConflictError
+            try:self.scenario_repository(project).approve(case['id'],case['revision'],reviewer=actor['user'],expected_digest=fingerprint,expected_review_fingerprint=expected_review_fingerprint)
+            except ReviewConflictError:raise AccessError('REVIEW_CHANGED_RELOAD',409) from None
             self.event(db,actor['workspace'],project,actor['user'],'scenario.approve',case_id)
             return dict(id=case_id,status='approved')
 

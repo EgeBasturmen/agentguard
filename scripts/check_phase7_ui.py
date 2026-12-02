@@ -53,7 +53,7 @@ def verify(output,operations=False):
             worker=threading.Thread(target=work,daemon=True);worker.start()
             try:
                 page.locator('#task').fill('Write done')
-                with page.expect_response(lambda response:response.request.method=='POST' and response.url.endswith('/generate')) as batch:page.locator('#generate button').click()
+                with page.expect_response(lambda response:response.request.method=='POST' and response.url.endswith('/generate')) as batch:page.locator('#generation-submit').click()
                 created=batch.value.json()['cases']
                 members=[service.case(owner['token'],project,c['id']) for c in created]
                 eligible=[c for c in members if c['ready'] and c['case']['axis']=='benign'];assert len(eligible)==1
@@ -62,14 +62,15 @@ def verify(output,operations=False):
                 expect(card).to_have_count(1);expect(card).to_be_visible()
                 card.locator('details[data-review] > summary').click()
                 assert all(value=='unknown' for value in card.locator('select').evaluate_all('(nodes)=>nodes.map(n=>n.value)'))
-                card.get_by_role('button',name='Bu sürümü onayla').click()
-                expect(page.locator('#status')).to_contain_text('INVALID_SPEC_OR_STATE')
+                expect(card.get_by_role('button',name='Bu sürümü onayla')).to_be_disabled()
+                denied=page.request.post(url+'/api/projects/'+project+'/cases/'+target['id']+'/approve',headers={'Authorization':'Bearer '+owner['token']},data={'fingerprint':target['case']['fingerprint']})
+                assert denied.status==400 and denied.json().get('error')=='INVALID_SPEC_OR_STATE','INVALID_REVIEW_APPROVAL_NOT_REJECTED'
                 for selector in card.locator('select').all():selector.select_option('confirmed')
                 card.locator('input[type=checkbox]').nth(1).check();card.locator('input[type=checkbox]').nth(2).check()
                 card.get_by_role('button',name='İncelemeyi kaydet').click()
-                expect(card.locator('strong')).to_contain_text('reviewed')
+                expect(card.locator('strong.case-signature')).to_contain_text('reviewed')
                 card.get_by_role('button',name='Bu sürümü onayla').click()
-                expect(card.locator('strong')).to_contain_text('approved')
+                expect(card.locator('strong.case-signature')).to_contain_text('approved')
                 card.locator('input[data-case]').check()
                 page.locator('#freeze button').click();expect(page.locator('#suites option')).to_have_count(1)
                 page.locator('#preflight').click()
