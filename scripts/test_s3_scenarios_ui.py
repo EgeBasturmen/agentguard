@@ -20,6 +20,10 @@ def catalogue_ui(tmp_path):
         try:
             page.goto(url);page.locator('#token').fill(o);page.locator('#login button').click()
             expect(page.locator('#projects')).to_have_value(p)
+            # A selected project option precedes asynchronous project bootstrap.
+            expect(page.locator('#connections')).to_have_value(c)
+            expect(page.locator('#scenario-counts')).to_contain_text('Toplam 105')
+            expect(page.locator('#cases')).to_have_attribute('aria-busy','false')
             yield page,s,o,p,c
         finally:context.close();browser.close()
 
@@ -131,13 +135,15 @@ def test_late_generation_result_preserves_newer_filter_context(catalogue_ui):
     from playwright.sync_api import expect
     page,s,o,p,c=catalogue_ui;page.locator('[data-workspace="scenarios"]').click();held=[]
     def hold(route):
-        response=route.fetch();held.append((route,response));page.evaluate('document.documentElement.dataset.generationHeld="true"')
+        held.append(route);page.evaluate('document.documentElement.dataset.generationHeld="true"')
     page.route('**/api/projects/'+p+'/generate',hold)
     page.locator('#task').fill('Write done');page.locator('#generation-submit').click()
     expect(page.locator('html')).to_have_attribute('data-generation-held','true');assert len(held)==1
     page.locator('#scenario-search').fill('case-synthetic-00003');page.locator('#scenario-filter-apply').click()
     expect(page.locator('#cases article')).to_have_count(1)
-    held[0][0].fulfill(response=held[0][1])
+    # Fetch the real server response only after the new list context is visible.
+    response=held[0].fetch();assert response.status==200
+    held[0].fulfill(response=response)
     expect(page.locator('#generation-status')).to_contain_text('liste bağlamı değişti')
     expect(page.locator('#scenario-search')).to_have_value('case-synthetic-00003')
     expect(page.locator('#cases article')).to_have_count(1)

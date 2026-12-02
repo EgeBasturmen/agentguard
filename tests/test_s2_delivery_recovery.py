@@ -177,6 +177,16 @@ def test_claimed_case_selection_rejects_unverified_mapping(tmp_path,monkeypatch,
 
 def test_two_unverified_replies_do_not_duplicate_acceptance(tmp_path,monkeypatch):
     import sys
+    import agentguard.management.delivery as delivery_module
+    from s2_transport_support import DeadlineControl
+    # This test proves three real server exchanges and one acceptance, not host
+    # scheduler latency. Deadline expiry is exercised separately by transport tests.
+    control=DeadlineControl();control.install(monkeypatch)
+    deliver=delivery_module.deliver_pending
+    def scheduled_delivery(*a,**kw):
+        def backoff(delay):control.now+=delay
+        return deliver(*a,**kw,clock=control.monotonic,sleep=backoff,jitter=lambda a,b:b)
+    monkeypatch.setattr(delivery_module,'deliver_pending',scheduled_delivery)
     original=execute_http_job;observed=[]
     def twice_lost(path):
         result=original(path);service=result[0];finish=service.finish;seen=observed

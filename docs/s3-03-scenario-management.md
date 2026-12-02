@@ -165,3 +165,14 @@ Sprint 3'ün kalan paketlerinde bağımsız görev ekranları, daha az teknik me
 yapılandırılmış fixture/oracle editörleri, kompakt mobil filtreler, tutarlı durum
 dili ve açık sonraki işlem yönlendirmeleri hedeflenir. Bu tasarım notu mevcut
 ekranın tamamlanmış profesyonel SaaS deneyimi olduğu iddiası değildir.
+
+İlk S3-03 CI koşusunda Windows 3.11'in son Chromium testi ve Windows 3.14'ün
+eski iki-kayıp-yanıt recovery testi başarısız oldu. Chromium fixture'ı proje
+option'ının seçilmesini tüm bootstrap'ın bitmesi sayıyordu; gecikmiş yanıt işareti
+de gerçek HTTP fetch tamamlandıktan sonra konuyordu. Bunlar açık başlangıç/yanıt
+bariyerleriyle ayrıldı. Eski recovery testinde üç gerçek exchange/tek acceptance
+özelliği scheduler hızına bağlı kısa wall-clock bütçesiyle karışıyordu; mevcut
+kontrollü deadline saati yalnız bu testte kullanılır. Gerçek HTTP, receipt,
+accounting, attempt sınırı ve ayrı deadline-expiry testleri korunur. Bu kayıtlar
+iki CI hatasının aynı nedenden geldiği veya production deadline hatası bulunduğu
+iddiası değildir; production kodu ve timeout değerleri değiştirilmedi.
