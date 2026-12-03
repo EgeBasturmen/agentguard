@@ -31,3 +31,6 @@ recursive-include src/agentguard/management/web *.html *.js *.css
 
 include scripts/s3_04_wheel_probe.py
 include scripts/test_s3_review_ui.py
+
+include scripts/s3_05_wheel_probe.py
+include scripts/test_s3_reports_ui.py

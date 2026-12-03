@@ -291,3 +291,19 @@ tablosu: [S2-06 runner status](s2-06-runner-status.md).
 
 
 Fixture, oracle ve review alan editörleri için [S3-04 rehberine](s3-04-structured-review.md) bakın.
+
+## S3-05: Execution, evidence ve regression raporu
+
+Test koşuları bölümünde tarihsel job, agent/source pin, suite ve execution türü
+birlikte gösterilir. Preflight davranış testi değildir. Raporu açıkça seçin; seçili
+run kimliği üstte görünür. Liste yenilemesi başka bir raporu otomatik seçmez.
+
+Başlangıç özeti; execution, expectation/evaluator, policy, cleanup, evidence ve
+release boyutlarını ayrı gösterir. Bütün riskler için güvenlik skoru üretilmez.
+Gösterilmeyen metrik sıfır, ücretsiz işlem veya güvenli davranış değildir.
+
+Regression bölümünde run kartlarındaki Baseline/Candidate seçimi ID kopyalamayı
+azaltır. İki runner cache canonical JSON dosyası hâlâ kullanıcı tarafından açıkça
+seçilir ve mevcut controller doğrulama endpoint'ine yüklenir. Redacted indirme
+canonical evidence değildir. Bu işlem otomatik baseline promotion veya yeni
+execution başlatmaz. Kapsam ve sınırlar: [S3-05 raporlama sözleşmesi](s3-05-execution-reporting.md).

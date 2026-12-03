@@ -15,21 +15,32 @@ class Results:
     def compare_reports(self,token,project,*,baseline_job,candidate_job,baseline_report,candidate_report):
         from agentguard.regression.repeats import RepeatBatch,compare_repeats
         with self.lock,self.db() as db:
-            actor=self._auth(db,token,project,'run:write');self._auth(db,token,project,'artifact:read');batches=[]
+            actor=self._auth(db,token,project,'run:write');self._auth(db,token,project,'artifact:read');batches=[];run_contexts=[]
             for job_id,report in [(baseline_job,baseline_report),(candidate_job,candidate_report)]:
                 job=db.execute("SELECT * FROM jobs WHERE id=? AND project=? AND state='completed'",(check_id(job_id),project)).fetchone()
                 if job is None or job['result_hash']!=digest(report) or not job['seal'] or not hmac.compare_digest(job['seal'],self._seal(job)):raise AccessError('PRIVATE_EVIDENCE_DOES_NOT_MATCH_RUN',409)
                 artifact=json.loads(job['view'])['id']
                 if db.execute('SELECT 1 FROM artifacts WHERE id=? AND project=? AND expires>?',(artifact,project,self.clock())).fetchone() is None:raise AccessError('EVIDENCE_RETENTION_EXPIRED',409)
+                observed=self._execution_summary(db,job)
+                if observed['evidence']['availability']!='retained' or observed['binding']=='invalid':raise AccessError('PRIVATE_EVIDENCE_INTEGRITY_UNVERIFIED',409)
+                run_contexts.append(dict(job=job_id,connection_id=observed['connection']['id'],source_digest=observed['connection']['source_digest'],suite_id=observed['suite']['id'],suite_fingerprint=observed['suite']['fingerprint'],report_digest=job['result_hash']))
                 spec=json.loads(job['spec']);self._evaluate_report(spec,report)
                 if set(report)!={'execution'}:raise AccessError('COMPARISON_REQUIRES_EXECUTION',400)
                 execution=checked_execution(report['execution'])
                 batches.append(RepeatBatch(snapshot=execution.snapshot,expected_attempts=1,attempts=[dict(index=1,execution=report['execution'])]))
             comparison=compare_repeats(*batches);decision=GateAPI.evaluate(comparison)
             findings=[dict(case_id=row['case_id'],attempt=row['attempt'],comparison_status=row['comparison']['comparison_status'],findings=row['comparison']['findings']) for row in comparison.comparisons]
+            changes=[f for row in findings for f in row['findings']]
+            unchanged=0
+            for row in comparison.comparisons:
+                pair=row['comparison'];old={a.get('assertion_id') or a['name'] for a in pair['baseline_run'].get('assertions',[]) if a['passed'] is False};new={a.get('assertion_id') or a['name'] for a in pair['candidate_run'].get('assertions',[]) if a['passed'] is False};unchanged+=len(old&new)
+            summary=dict(new_assertion_failures=sum(f['finding_type']=='new_assertion_failure' for f in changes),resolved_assertion_failures=sum(f['finding_type']=='resolved_assertion_failure' for f in changes),unchanged_assertion_failures=unchanged,findings=len(changes))
+            if not findings or any(r['comparison_status']!='verified' for r in findings):
+                for k in ['new_assertion_failures','resolved_assertion_failures','unchanged_assertion_failures']:summary[k]=None
+            context=dict(profile='single canonical private evidence pair; finite cases, not automatic baseline promotion',baseline_report_digest=digest(baseline_report),candidate_report_digest=digest(candidate_report),compatibility=[row['comparison_status'] for row in findings],baseline=run_contexts[0],candidate=run_contexts[1])
             fields=json.loads(db.execute('SELECT redact FROM projects WHERE id=?',(project,)).fetchone()[0])
             presentation=redact(dict(view=dict(decision=decision.model_dump(mode='json'),findings=findings,
-                baseline=baseline_job,candidate=candidate_job,recomputable=False,assurance='customer-runner-reported comparison; not release approval'),source=[baseline_report,candidate_report]),fields)['view']
+                baseline=baseline_job,candidate=candidate_job,summary=summary,comparison_context=context,recomputable=False,assurance='customer-runner-reported comparison; not release approval'),source=[baseline_report,candidate_report]),fields)['view']
             result=self._put(db,project,'comparison',presentation)
             self.event(db,actor['workspace'],project,actor['user'],'run.compare',result['id']);return result
 

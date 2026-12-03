@@ -41,6 +41,16 @@ def dispatch(service,method,path,token,data,query):
     project=parts[2];tail=parts[3:]
     offset=int(query.get('offset',['0'])[0]);limit=int(query.get('limit',['50'])[0])
     if method=='GET':
+        if tail==['execution-catalogue']:
+            if set(query)-{'limit','cursor','q','kind','state'} or any(len(v)!=1 for v in query.values()):raise AccessError('INVALID_EXECUTION_QUERY',400)
+            args={k:v[0] for k,v in query.items()}
+            if 'limit' in args:
+                if not args['limit'].isascii() or not args['limit'].isdigit() or len(args['limit'])>3:raise AccessError('INVALID_EXECUTION_QUERY',400)
+                args['limit']=int(args['limit'])
+            return service.execution_catalogue(token,project,**args)
+        if len(tail)==3 and tail[0]=='runs' and tail[2]=='report':
+            if query:raise AccessError('INVALID_EXECUTION_QUERY',400)
+            return service.execution_report(token,project,tail[1])
         if tail==['scenario-catalogue']:
             allowed={'limit','cursor','q','sort','connection','artifact_digest','revision','category','risk','severity','ready','status','generation','origin','active'}
             if set(query)-allowed or any(len(v)!=1 for v in query.values()):raise AccessError('INVALID_SCENARIO_QUERY',400)
@@ -171,12 +181,13 @@ def make_server(service,host='127.0.0.1',port=0,*,tls_context=None,public_origin
                 query=parse_qs(parsed.query,keep_blank_values=True,max_num_fields=18)
                 allowed_query={'offset','limit','after','grant'}
                 if parsed.path.endswith('/scenario-catalogue'):allowed_query={'limit','cursor','q','sort','connection','artifact_digest','revision','category','risk','severity','ready','status','generation','origin','active'}
+                if parsed.path.endswith('/execution-catalogue'):allowed_query={'limit','cursor','q','kind','state'}
                 if any(len(v)!=1 for v in query.values()) or set(query)-allowed_query:raise AccessError('INVALID_QUERY',400)
                 path=parsed.path
-                if self.command=='GET' and path in {'/','/app.js','/app.css','/authoring.js'}:
-                    filename={'/':'index.html','/app.js':'app.js','/app.css':'app.css','/authoring.js':'authoring.js'}[path]
+                if self.command=='GET' and path in {'/','/app.js','/app.css','/authoring.js','/reports.js'}:
+                    filename={'/':'index.html','/app.js':'app.js','/app.css':'app.css','/authoring.js':'authoring.js','/reports.js':'reports.js'}[path]
                     body=resources.files('agentguard.management.web').joinpath(filename).read_bytes()
-                    mime={'/':'text/html; charset=utf-8','/app.js':'text/javascript; charset=utf-8','/app.css':'text/css; charset=utf-8','/authoring.js':'text/javascript; charset=utf-8'}[path]
+                    mime={'/':'text/html; charset=utf-8','/app.js':'text/javascript; charset=utf-8','/app.css':'text/css; charset=utf-8','/authoring.js':'text/javascript; charset=utf-8','/reports.js':'text/javascript; charset=utf-8'}[path]
                     self.respond(200,body,content_type=mime);return
                 auth=self.headers.get_all('Authorization',[])
                 if len(auth)>1:raise AccessError('UNAUTHENTICATED',401)

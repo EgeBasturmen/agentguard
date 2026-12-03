@@ -77,7 +77,10 @@ def verify(output,operations=False):
                 expect(page.locator('#runs')).to_contain_text('completed',timeout=90000)
                 page.locator('#run').click()
                 expect(page.locator('#runs')).to_contain_text('ALLOW',timeout=120000)
-                page.locator('#runs article').first.get_by_role('button',name='Raporu görüntüle / indir').click()
+                eligible_runs=service.execution_catalogue(owner['token'],project,kind='behavioral')['items']
+                assert len(eligible_runs)==1 and eligible_runs[0]['gate_decision']=='ALLOW'
+                actual=eligible_runs[0]
+                page.locator('#runs article[data-run="'+actual['id']+'"]').get_by_role('button',name='Raporu görüntüle / indir').click()
                 expect(page.locator('#evidence')).to_contain_text('PASS')
                 expect(page.locator('#evidence')).to_contain_text('verified')
                 assert page.evaluate('globalThis.agentguardInjected===undefined')
@@ -91,7 +94,6 @@ def verify(output,operations=False):
                 service.create_project(other['token'],'Second fixture project')
                 # Hold a real private file read across credential replacement. An old
                 # action must not upload its evidence using the new session's key.
-                actual=next(row for row in service.jobs(owner['token'],project) if row['gate_decision']=='ALLOW')
                 private_report=root/'private-evidence'/project/(actual['id']+'.json')
                 # Only the comparison form's immediate disclosure, not its workspace ancestor.
                 page.locator('details:has(> #compare) > summary').click()
@@ -119,13 +121,14 @@ def verify(output,operations=False):
                     if delay[0] and '/'+project+'/' in route.request.url:
                         delay[0]=False;held.append((route,route.fetch()));return
                     route.continue_()
-                page.route('**/api/projects/*/runs',delayed_runs)
+                page.route('**/api/projects/*/execution-catalogue?*',delayed_runs)
                 page.locator('#refresh').click()
                 for _ in range(50):
                     if held:break
                     page.wait_for_timeout(100)
                 assert held
-                assert held[0][1].json(),'Expected real prior-project run data in delayed HTTP response'
+                delayed_page=held[0][1].json()
+                assert delayed_page['schema_version']==1 and any(row['id']==actual['id'] and row['project']==project for row in delayed_page['items']),'Expected exact prior-project run in delayed catalogue response'
                 page.locator('#token').fill(other['token']);page.locator('#login button').click()
                 expect(page.locator('#projects option')).to_have_text('Second fixture project')
                 expect(page.locator('#pilot')).to_contain_text('PENDING_EXTERNAL_VALIDATION')
