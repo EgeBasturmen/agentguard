@@ -6,6 +6,52 @@ import tempfile
 from importlib import resources
 
 
+from agentguard.management.client import Client
+
+_SAFE_STATES={'queued','leased','running','completed','cancelled','error'}
+_SAFE_CODES={'RPC_TRANSPORT_UNVERIFIED','RPC_PROTOCOL_UNVERIFIED','RPC_RESPONSE_UNVERIFIED','RPC_IDENTITY_CHANGED','UNAUTHENTICATED','FORBIDDEN','INVALID_LEASE','LEASE_EXPIRED','JOB_DEADLINE_CLEANUP_UNVERIFIED'}
+
+def _safe_events(events):
+    result=[]
+    for item in events[-64:]:
+        if not isinstance(item,dict):continue
+        row={key:value for key,value in item.items() if
+            key=='stage' and isinstance(value,str) and value in {'claim','heartbeat','finish','other'} or
+            key=='outcome' and isinstance(value,str) and value in {'response_received','error'} or
+            key=='state' and isinstance(value,str) and value in _SAFE_STATES or
+            key=='cancel' and type(value) is bool or
+            key=='exception_class' and isinstance(value,str) and value in {'AccessError','RPCTransportError','RPCRemoteError','TimeoutError','OSError','PermissionError','unexpected'} or
+            key=='code' and isinstance(value,str) and value in _SAFE_CODES or
+            key in {'http_status','classified_status'} and type(value) is int and 100<=value<=599}
+        result.append(row)
+    return result
+
+class ProbeClient(Client):
+    """Only fixed technical metadata; request/response bodies and credentials omitted."""
+    def __init__(self,*args,**kwargs):
+        super().__init__(*args,**kwargs);self.probe_events=[]
+    def request(self,path,body=None,**kwargs):
+        stage={'/api/runner/claim':'claim','/api/runner/heartbeat':'heartbeat','/api/runner/finish':'finish'}.get(path,'other')
+        try:reply=super().request(path,body,**kwargs)
+        except Exception as error:
+            name=type(error).__name__;row=dict(stage=stage,outcome='error',exception_class=name if name in {'AccessError','RPCTransportError','RPCRemoteError','TimeoutError','OSError','PermissionError'} else 'unexpected')
+            if getattr(error,'code',None) in _SAFE_CODES:row['code']=error.code
+            if type(getattr(error,'status',None)) is int and 100<=error.status<=599:row['http_status' if name=='RPCRemoteError' else 'classified_status']=error.status
+            self.probe_events.append(row);self.probe_events[:]=self.probe_events[-64:];raise
+        row=dict(stage=stage,outcome='response_received')
+        if isinstance(reply,dict):
+            if isinstance(reply.get('state'),str) and reply.get('state') in _SAFE_STATES:row['state']=reply['state']
+            if type(reply.get('cancel')) is bool:row['cancel']=reply['cancel']
+        self.probe_events.append(row);self.probe_events[:]=self.probe_events[-64:];return reply
+
+def require_preflight(reply,expected,rpc):
+    valid=isinstance(reply,dict) and reply.get('id')==expected['id'] and reply.get('project')==expected['project'] and reply.get('state')=='completed' and reply.get('gate_decision')=='BLOCK' and reply.get('cleanup_status')=='not_required' and reply.get('authorizes_release') is False and reply.get('delivery_accepted') is True
+    if not valid:
+        safe=dict(code='PREFLIGHT_RECEIPT_UNVERIFIED',verified=False,identity_matches=isinstance(reply,dict) and reply.get('id')==expected['id'] and reply.get('project')==expected['project'],state=reply.get('state') if isinstance(reply,dict) and isinstance(reply.get('state'),str) and reply.get('state') in _SAFE_STATES else 'unknown',rpc=_safe_events(rpc))
+        raise RuntimeError(json.dumps(safe)) from None
+    return reply
+
+
 def verify(docker=False):
     from agentguard.management.service import ControlPlane, AccessError
     from agentguard.management.client import Client
@@ -38,10 +84,10 @@ def verify(docker=False):
             suite=client.request(base+'/suites',dict(name='Reviewed',cases=[case_id]))
             enrollment=client.request(base+'/runner-enrollment',dict(name='Synthetic wheel runner'))
             worker=Client(url).request('/api/runner/exchange',dict(enrollment_token=enrollment['enrollment_token']))
-            runner=PrivateRunner(Client(url,worker['runner_token']),source_root=source,cache_root=root/'private-cache')
-            client.request(base+'/runs',dict(suite=suite['id'],idempotency_key='wheel-preflight',kind='preflight'))
+            runner=PrivateRunner(ProbeClient(url,worker['runner_token']),source_root=source,cache_root=root/'private-cache')
+            expected_preflight=client.request(base+'/runs',dict(suite=suite['id'],idempotency_key='wheel-preflight',kind='preflight'))
             preflight=runner.run_once()
-            assert preflight['state']=='completed' and preflight['gate_decision']!='ALLOW'
+            require_preflight(preflight,expected_preflight,runner.client.probe_events)
             if docker:
                 client.request(base+'/runs',dict(suite=suite['id'],idempotency_key='wheel-execution'))
                 executed=runner.run_once()
