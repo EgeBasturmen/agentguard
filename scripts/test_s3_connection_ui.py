@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'tests'))
 import pytest
+from scripts.workspace_ui_support import connection, access
 from test_phase7_workflow import setup_project
 from scripts.sprint1_verification_support import secure_fixture_directory
 
@@ -23,6 +24,7 @@ def ui(tmp_path):
             page=browser.new_page();page.goto(url)
             page.locator('#token').fill(owner);page.locator('#login button').click()
             expect(page.locator('#projects')).to_have_value(project)
+            connection(page)
             yield page,service,owner,project,tmp_path
         finally:browser.close()
 
@@ -147,7 +149,7 @@ def test_real_stored_name_escaped_and_same_project_refresh_fenced(ui):
     page.locator('#connection-new').click();fill_profile(page,'python');pending=[]
     page.route('**/api/projects/'+project+'/connections',lambda route:pending.append(route) if route.request.method=='POST' else route.continue_())
     page.locator('#connection-save').click();expect(page.locator('#connection-save')).to_be_disabled()
-    page.locator('#test-workspace > summary').click();page.locator('#refresh').click()
+    view(page,'runs');page.locator('#refresh').click()
     expect(page.locator('#connection-save')).to_be_disabled()
     pending[0].fulfill(status=500,json={'error':'OPERATION_FAILED_NO_RESULT_VERIFIED'})
     assert len(service.objects(owner,project,'connection'))==1
@@ -166,3 +168,5 @@ def test_accepted_but_response_lost_does_not_resubmit(ui):
     expect(page.locator('#connection-save')).to_be_disabled()
     page.locator('#connect').evaluate('(f)=>f.requestSubmit()')
     assert len(service.objects(owner,project,'connection'))==1
+
+from scripts.workspace_ui_support import view

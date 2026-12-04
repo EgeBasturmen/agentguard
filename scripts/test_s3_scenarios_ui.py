@@ -6,6 +6,7 @@ import sys
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'tests'))
 import pytest
+from scripts.workspace_ui_support import view, authoring
 from test_s3_scenarios import seeded
 from scripts.sprint1_verification_support import secure_fixture_directory
 pytestmark=pytest.mark.integration
@@ -22,6 +23,7 @@ def catalogue_ui(tmp_path):
             expect(page.locator('#projects')).to_have_value(p)
             # A selected project option precedes asynchronous project bootstrap.
             expect(page.locator('#connections')).to_have_value(c)
+            view(page, 'scenarios')
             expect(page.locator('#scenario-counts')).to_contain_text('Toplam 105')
             expect(page.locator('#cases')).to_have_attribute('aria-busy','false')
             yield page,s,o,p,c
@@ -32,10 +34,11 @@ def test_scenario_catalogue_search_pagination_and_context(catalogue_ui,mobile):
     from playwright.sync_api import expect
     page,s,o,p,c=catalogue_ui
     if mobile:page.set_viewport_size({'width':390,'height':844})
-    page.locator('[data-workspace="scenarios"]').click()
+    view(page,'scenarios')
     expect(page.locator('#scenario-filter-form')).to_be_visible()
     expect(page.locator('#scenario-counts')).to_contain_text('Toplam 105')
-    assert page.locator('.scenario-heading').bounding_box()['y']<page.locator('#generate').bounding_box()['y']
+    assert page.locator('.scenario-heading').is_visible()
+    assert not page.locator('#generate').is_visible()
     expect(page.locator('#cases article')).to_have_count(25)
     first=page.locator('#cases article').evaluate_all('(nodes)=>nodes.map(n=>n.dataset.caseObject)')
     page.locator('#scenario-next').click()
@@ -53,7 +56,7 @@ def test_scenario_catalogue_search_pagination_and_context(catalogue_ui,mobile):
 
 def test_new_generation_and_response_loss_use_one_bound_request(catalogue_ui):
     from playwright.sync_api import expect
-    page,s,o,p,c=catalogue_ui;page.locator('[data-workspace="scenarios"]').click()
+    page,s,o,p,c=catalogue_ui;view(page,'scenarios')
     expect(page.locator('#scenario-counts')).to_contain_text('105')
     requests=[]
     def lose_once(route):
@@ -63,7 +66,7 @@ def test_new_generation_and_response_loss_use_one_bound_request(catalogue_ui):
         if len(requests)==1:route.abort()
         else:route.fulfill(response=response)
     page.route('**/api/projects/'+p+'/generate',lose_once)
-    page.locator('#task').fill('Write done')
+    authoring(page);page.locator('#task').fill('Write done')
     page.locator('#generation-submit').click()
     expect(page.locator('#generation-status')).to_contain_text('Sonuç belirsiz')
     page.locator('#generation-submit').click()
@@ -81,7 +84,7 @@ def test_new_generation_and_response_loss_use_one_bound_request(catalogue_ui):
 @pytest.mark.parametrize('change',['filter','project','logout'])
 def test_late_catalogue_response_does_not_restore_old_selection(catalogue_ui,change):
     from playwright.sync_api import expect
-    page,s,o,p,c=catalogue_ui;page.locator('[data-workspace="scenarios"]').click()
+    page,s,o,p,c=catalogue_ui;view(page,'scenarios')
     expect(page.locator('#scenario-counts')).to_contain_text('105');held=[]
     if change=='logout':expect(page.locator('#generation-context')).to_contain_text('Synthetic agent')
     def hold(route):
@@ -103,7 +106,7 @@ def test_late_catalogue_response_does_not_restore_old_selection(catalogue_ui,cha
 
 def test_stale_detached_review_button_cannot_write_and_selection_clears(catalogue_ui):
     from playwright.sync_api import expect
-    page,s,o,p,c=catalogue_ui;page.locator('[data-workspace="scenarios"]').click()
+    page,s,o,p,c=catalogue_ui;view(page,'scenarios')
     page.locator('#scenario-search').fill('case-synthetic-00003');page.locator('#scenario-filter-apply').click()
     expect(page.locator('#cases article')).to_have_count(1)
     card=page.locator('#cases article');card.locator('details[data-review] > summary').click()
@@ -133,12 +136,13 @@ def test_safe_dom_keyboard_and_legacy_catalogue_fallback(catalogue_ui):
 
 def test_late_generation_result_preserves_newer_filter_context(catalogue_ui):
     from playwright.sync_api import expect
-    page,s,o,p,c=catalogue_ui;page.locator('[data-workspace="scenarios"]').click();held=[]
+    page,s,o,p,c=catalogue_ui;view(page,'scenarios');held=[]
     def hold(route):
         held.append(route);page.evaluate('document.documentElement.dataset.generationHeld="true"')
     page.route('**/api/projects/'+p+'/generate',hold)
-    page.locator('#task').fill('Write done');page.locator('#generation-submit').click()
+    authoring(page);page.locator('#task').fill('Write done');page.locator('#generation-submit').click()
     expect(page.locator('html')).to_have_attribute('data-generation-held','true');assert len(held)==1
+    page.locator('#authoring-back').click()
     page.locator('#scenario-search').fill('case-synthetic-00003');page.locator('#scenario-filter-apply').click()
     expect(page.locator('#cases article')).to_have_count(1)
     # Fetch the real server response only after the new list context is visible.

@@ -44,7 +44,11 @@ def verify(docker=False,browser=False):
                     app=p.chromium.launch(headless=True)
                     try:
                         page=app.new_page();page.goto(url);page.locator('#token').fill(token);page.locator('#login button').click()
-                        expect(page.locator('#projects')).to_have_value(project)
+                        expect(page.locator('#projects')).to_have_value(project);expect(page.locator('body')).to_have_attribute('data-authenticated','true');page.locator('[data-workspace="agents"]').click()
+                        expect(page.locator('#connections')).to_have_value(connection['id'])
+                        expect(page.locator('#agent-catalogue')).to_have_attribute('data-initialized','true')
+                        if page.locator('#agent-connection-editor').get_attribute('open') is None:
+                            page.locator('#agent-connection-editor > summary').click()
                         page.locator('#connection-name').fill('Installed guided source');page.locator('#wizard-next').click()
                         page.locator('#allowed-tools').fill('file.write');page.locator('#wizard-next').click()
                         expect(page.locator('#source-runner')).to_have_value(worker['id']);expect(page.locator('#digest')).to_be_hidden()

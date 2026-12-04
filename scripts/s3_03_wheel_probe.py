@@ -40,7 +40,7 @@ def verify(browser=False):
                     app=pw.chromium.launch(headless=True)
                     try:
                         page=app.new_page();page.goto(url);page.locator('#token').fill(token);page.locator('#login button').click()
-                        expect(page.locator('#projects')).to_have_value(p);page.locator('[data-workspace="scenarios"]').click()
+                        expect(page.locator('#projects')).to_have_value(p);expect(page.locator('body')).to_have_attribute('data-authenticated','true');page.locator('[data-workspace="scenarios"]').click()
                         expect(page.locator('#scenario-counts')).to_contain_text('Toplam '+str(expected))
                         page.locator('#scenario-search').fill('case-wheel-scenario-0003');page.locator('#scenario-filter-apply').click()
                         expect(page.locator('#cases article')).to_have_count(1)

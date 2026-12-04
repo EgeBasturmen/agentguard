@@ -3,6 +3,7 @@ import sys,os,json
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'tests'))
 import pytest
+from scripts.workspace_ui_support import comparison
 from test_s3_reports import observed_job
 pytestmark=pytest.mark.integration
 
@@ -21,7 +22,7 @@ def reports_ui(tmp_path):
         browser=pw.chromium.launch(headless=True);context=browser.new_context();page=context.new_page();page_errors=[];page.on('pageerror',lambda error:page_errors.append(type(error).__name__))
         try:
             page.goto(url);page.locator('#token').fill(o);page.locator('#login button').click();expect(page.locator('#projects')).to_have_value(p);expect(page.locator('#connections')).to_have_value(connection_id)
-            page.locator('[data-workspace="runs"]').click();expect(page.locator('#runs article')).to_have_count(2)
+            view(page,'runs');expect(page.locator('#runs article')).to_have_count(2)
             yield page,s,o,p,job,pre,url
             assert not page_errors,page_errors
         finally:context.close();browser.close()
@@ -50,7 +51,7 @@ def test_late_report_response_cannot_replace_new_selection(reports_ui):
 def test_canonical_comparison_upload_preserves_decimal_and_identity(reports_ui):
     from playwright.sync_api import expect
     page,s,o,p,job,pre,url=reports_ui
-    page.locator('[data-workspace="regression"]').click()
+    comparison(page)
     page.locator('#baseline-id').fill(job['id']);page.locator('#candidate-id').fill(job['id'])
     payload=dict(name='canonical.json',mimeType='application/json',buffer=json.dumps(s._synthetic_private_report).encode())
     page.locator('#baseline-file').set_input_files(payload);page.locator('#candidate-file').set_input_files(payload)
@@ -112,12 +113,12 @@ def test_report_accessibility_safe_dom_and_screenshots(reports_ui,mobile):
 def test_legacy_report_api_has_explicit_fallback_and_identity(reports_ui):
     from playwright.sync_api import expect
     page,s,o,p,job,pre,url=reports_ui
-    connection=page.locator('#connections').input_value();page.route('**/execution-catalogue*',lambda route:route.fulfill(status=404,json={'error':'NOT_FOUND'}));page.reload();page.locator('#token').fill(o);page.locator('#login button').click();expect(page.locator('#connections')).to_have_value(connection);page.locator('[data-workspace="runs"]').click();expect(page.locator('#run-list-status')).to_contain_text('Legacy')
+    connection=page.locator('#connections').input_value();page.route('**/execution-catalogue*',lambda route:route.fulfill(status=404,json={'error':'NOT_FOUND'}));page.reload();page.locator('#token').fill(o);page.locator('#login button').click();expect(page.locator('#connections')).to_have_value(connection);view(page,'runs');expect(page.locator('#run-list-status')).to_contain_text('Legacy')
     page.locator('#runs article[data-run="'+job['id']+'"]').get_by_role('button',name='Raporu görüntüle / indir',exact=True).click();expect(page.locator('#report-status')).to_contain_text('Legacy redacted');expect(page.locator('#selected-run')).to_contain_text(job['id'])
 
 def test_redacted_export_is_rejected_as_canonical_comparison_input(reports_ui):
     from playwright.sync_api import expect
-    page,s,o,p,job,pre,url=reports_ui;page.locator('[data-workspace="regression"]').click();page.locator('#baseline-id').fill(job['id']);page.locator('#candidate-id').fill(job['id'])
+    page,s,o,p,job,pre,url=reports_ui;comparison(page);page.locator('#baseline-id').fill(job['id']);page.locator('#candidate-id').fill(job['id'])
     data=dict(name='redacted.json',mimeType='application/json',buffer=json.dumps(dict(kind='agentguard.private-runner-presentation',recomputable=False,evidence=s._synthetic_private_report)).encode())
     for identity in ['baseline-file','candidate-file']:page.locator('#'+identity).set_input_files(data)
     uploads=[];page.route('**/compare',lambda route:(uploads.append(1),route.continue_()))
@@ -127,7 +128,7 @@ def test_double_execution_click_is_one_pending_intent(reports_ui):
     page,s,o,p,job,pre,url=reports_ui;held=[]
     def hold(route):held.append(route);page.evaluate('(count)=>{globalThis.submitHeld=count;}',len(held))
     page.route('**/api/projects/'+p+'/runs',hold)
-    page.locator('[data-workspace="scenarios"]').click();page.evaluate('()=>{const button=document.querySelector("#run");button.click();button.click();}')
+    view(page,'scenarios');page.evaluate('()=>{const button=document.querySelector("#run");button.click();button.click();}')
     page.wait_for_function('()=>globalThis.submitHeld>=1');page.evaluate('()=>new Promise(resolve=>requestAnimationFrame(resolve))')
     assert len(held)==1
     held[0].fulfill(response=held[0].fetch())
@@ -152,7 +153,7 @@ def test_late_poll_query_cannot_replace_new_filtered_list(reports_ui):
 
 def test_private_file_read_cannot_upload_after_logout(reports_ui):
     from playwright.sync_api import expect
-    page,s,o,p,job,pre,url=reports_ui;page.locator('[data-workspace="regression"]').click();page.locator('#baseline-id').fill(job['id']);page.locator('#candidate-id').fill(job['id'])
+    page,s,o,p,job,pre,url=reports_ui;comparison(page);page.locator('#baseline-id').fill(job['id']);page.locator('#candidate-id').fill(job['id'])
     data=dict(name='canonical.json',mimeType='application/json',buffer=json.dumps(s._synthetic_private_report).encode())
     for identity in ['baseline-file','candidate-file']:page.locator('#'+identity).set_input_files(data)
     uploads=[];page.route('**/compare',lambda route:(uploads.append(1),route.continue_()))
@@ -176,7 +177,7 @@ def test_run_pagination_search_and_scope_do_not_imply_coverage(reports_ui):
 
 def test_malformed_private_json_error_does_not_echo_file_contents(reports_ui):
     from playwright.sync_api import expect
-    page,s,o,p,job,pre,url=reports_ui;page.locator('[data-workspace="regression"]').click();page.locator('#baseline-id').fill(job['id']);page.locator('#candidate-id').fill(job['id'])
+    page,s,o,p,job,pre,url=reports_ui;comparison(page);page.locator('#baseline-id').fill(job['id']);page.locator('#candidate-id').fill(job['id'])
     secret='private-record-details';data=dict(name='bad.json',mimeType='application/json',buffer=secret.encode())
     for identity in ['baseline-file','candidate-file']:page.locator('#'+identity).set_input_files(data)
     page.locator('#compare button').click();expect(page.locator('#comparison')).to_contain_text('CANONICAL_JSON_INVALID')
@@ -194,3 +195,5 @@ def test_late_report_error_cannot_pollute_new_context(reports_ui,transition):
         page.locator('#runs article[data-run="'+pre['id']+'"]').get_by_role('button',name='Raporu görüntüle / indir',exact=True).click();expect(page.locator('#evidence')).to_contain_text('Preflight')
     with page.expect_event('requestfailed',predicate=lambda request:request.url.endswith('/runs/'+job['id']+'/report')):held[0].abort()
     page.evaluate('()=>new Promise(resolve=>requestAnimationFrame(resolve))');expect(page.locator('#status')).to_have_text('')
+
+from scripts.workspace_ui_support import view

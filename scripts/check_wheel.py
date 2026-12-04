@@ -34,7 +34,7 @@ def check_wheel(wheel: Path, wheelhouse: Path | None = None, *, docker: bool = F
                 assert any(name.endswith('/'+support) for name in names), f"sdist misses {support}"
             for support in ('scripts/s3_04_wheel_probe.py','scripts/test_s3_review_ui.py','scripts/s3_05_wheel_probe.py','scripts/test_s3_reports_ui.py'):
                 assert any(name.endswith('/'+support) for name in names), f"sdist misses {support}"
-            for support in ('scripts/s3_03_wheel_probe.py','scripts/test_s3_scenarios_ui.py'):
+            for support in ('scripts/s3_03_wheel_probe.py','scripts/test_s3_scenarios_ui.py','scripts/workspace_ui_support.py','scripts/test_s3_workspace_ui.py','scripts/check_s3_product_ui.py','scripts/s3_06_wheel_probe.py'):
                 assert any(name.endswith('/'+support) for name in names), f"sdist misses {support}"
     with tempfile.TemporaryDirectory(prefix="agentguard-wheel-") as directory:
         work = Path(directory).resolve()
@@ -273,6 +273,10 @@ print(json.dumps({"version": distribution.version, "python": sys.version.split()
         report_probe=work/'s3_05_wheel_probe.py'
         report_probe.write_bytes(Path(__file__).with_name('s3_05_wheel_probe.py').read_bytes())
         details.update(json.loads(run([python,'-I',report_probe]+(['--docker'] if docker else [])+(['--browser'] if browser else []))))
+        workspace_probe=work/'s3_06_wheel_probe.py'
+        workspace_probe.write_bytes(Path(__file__).with_name('s3_06_wheel_probe.py').read_bytes())
+        (work/'check_s3_product_ui.py').write_bytes(Path(__file__).with_name('check_s3_product_ui.py').read_bytes())
+        details.update(json.loads(run([python,'-I',workspace_probe]+(['--docker'] if docker else [])+(['--browser'] if browser else []))))
         details.update({"wheel": wheel.name, "runtime_only": True, "outside_checkout": True,
                         "console_cli": True, "verdict_parity": True, "status": "passed"})
         return details

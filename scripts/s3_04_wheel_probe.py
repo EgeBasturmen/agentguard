@@ -31,8 +31,8 @@ def verify(browser=False):
                 with sync_playwright() as pw:
                     app=pw.chromium.launch(headless=True)
                     try:
-                        page=app.new_page();page.goto(url);page.locator('#token').fill(token);page.locator('#login button').click();expect(page.locator('#connections')).to_have_value(connection['id']);expect(page.locator('#scenario-counts')).to_contain_text('Toplam')
-                        page.locator('[data-workspace="scenarios"]').click();page.locator('#authoring-open').click();expect(page.locator('#authoring-controls')).to_be_visible()
+                        page=app.new_page();page.goto(url);page.locator('#token').fill(token);page.locator('#login button').click();expect(page.locator('body')).to_have_attribute('data-authenticated','true');page.locator('[data-workspace="scenarios"]').click();expect(page.locator('#connections')).to_have_value(connection['id']);expect(page.locator('#scenario-counts')).to_contain_text('Toplam')
+                        page.locator('[data-workspace="scenarios"]').click();page.locator('#scenario-create').click();page.locator('#authoring-open').click();expect(page.locator('#authoring-controls')).to_be_visible()
                         page.locator('#authoring-back').click();expect(page.locator('#scenario-search')).to_be_visible()
                         page.locator('#scenario-search').fill(case['case']['id']);page.locator('#scenario-filter-apply').click();card=page.locator('#cases article');expect(card).to_have_count(1);card.locator('details[data-review] > summary').click()
                         expect(card.get_by_role('button',name='İncelemeyi kaydet',exact=True)).to_be_enabled();expect(card.get_by_role('button',name='Bu sürümü onayla',exact=True)).to_be_disabled()

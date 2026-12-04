@@ -26,7 +26,7 @@ def verify(browser=False):
                 try:
                     page=app.new_page();page.goto(url)
                     page.locator('#token').fill(owner['token']);page.locator('#login button').click()
-                    expect(page.locator('#projects')).to_have_value(project)
+                    expect(page.locator('#projects')).to_have_value(project);expect(page.locator('body')).to_have_attribute('data-authenticated','true');page.locator('[data-workspace="agents"]').click()
                     for profile in ['python','http','container']:
                         page.locator('#connection-name').fill('Installed '+profile)
                         page.locator('#agent-transport').select_option(profile)

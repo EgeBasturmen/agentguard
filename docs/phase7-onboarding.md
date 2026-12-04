@@ -307,3 +307,12 @@ azaltır. İki runner cache canonical JSON dosyası hâlâ kullanıcı tarafınd
 seçilir ve mevcut controller doğrulama endpoint'ine yüklenir. Redacted indirme
 canonical evidence değildir. Bu işlem otomatik baseline promotion veya yeni
 execution başlatmaz. Kapsam ve sınırlar: [S3-05 raporlama sözleşmesi](s3-05-execution-reporting.md).
+
+
+## Birleşik çalışma alanı (S3-06)
+
+Genel bakış, Agent’lar, Senaryolar, Test koşuları, Regresyon, Runner’lar ve
+Ayarlar/destek ayrı görev ekranlarıdır. Güncel kullanıcı yolu ve güven sınırları
+[s3-06-product-experience.md](s3-06-product-experience.md) içinde açıklanır.
+Kaynak inceleme, configuration kaydı, preflight, gerçek davranış testi ve release
+yetkisi ayrı durumlardır. Bu arayüz bağımsız dış pilot veya public signup kanıtı değildir.

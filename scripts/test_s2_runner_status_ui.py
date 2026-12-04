@@ -5,6 +5,7 @@ import sys
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"tests"))
 import pytest
+from scripts.workspace_ui_support import view
 from test_phase7_workflow import setup_project
 from test_phase7_queue import runner
 from scripts.sprint1_verification_support import secure_fixture_directory
@@ -27,7 +28,7 @@ def test_real_chromium_runner_status_readonly_and_legacy(tmp_path,legacy):
         browser=p.chromium.launch(headless=True)
         try:
             page=browser.new_page();page.on('request',lambda r:requests.append((r.method,r.url)))
-            page.goto(url);page.locator('#token').fill(owner);page.locator('#login button').click()
+            page.goto(url);page.locator('#token').fill(owner);page.locator('#login button').click();view(page,'runners')
             card=page.locator('[data-runner="'+worker['id']+'"]')
             expect(card).to_contain_text('Legacy server' if legacy else 'connection: unverified')
             requests.clear()
@@ -59,7 +60,7 @@ def test_project_switch_discards_delayed_runner_response_and_escapes_dom(tmp_pat
         browser=p.chromium.launch(headless=True)
         try:
             page=browser.new_page();page.goto(url)
-            page.locator('#token').fill(owner);page.locator('#login button').click()
+            page.locator('#token').fill(owner);page.locator('#login button').click();view(page,'runners')
             page.locator('#projects').select_option(first)
             expect(page.locator('[data-runner="'+a['id']+'"]')).to_be_visible()
             assert page.locator('#runner-status img').count()==0

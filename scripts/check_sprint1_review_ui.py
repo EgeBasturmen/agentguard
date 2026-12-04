@@ -3,6 +3,10 @@ import json
 from pathlib import Path
 import tempfile
 import argparse
+try:
+    from scripts.workspace_ui_support import view as task_view, access, authoring, comparison
+except ModuleNotFoundError:
+    from workspace_ui_support import view as task_view, access, authoring, comparison
 import threading
 import re
 from dataclasses import dataclass
@@ -98,7 +102,7 @@ def verify(*, legacy=False, port=0):
             try:
                 page = browser.new_page()
                 page.goto(url)
-                page.locator('#token').fill(owner['token'])
+                access(page);page.locator('#token').fill(owner['token'])
                 page.locator('#login button').click()
                 expect(page.locator('#account-info')).to_contain_text('workspace_id')
                 page.locator('#project-name').fill('Sprint 1 review fixture')
@@ -112,8 +116,8 @@ def verify(*, legacy=False, port=0):
                 page.locator('#digest').fill('a' * 64)
                 page.locator('#connection-save').click()
                 expect(page.locator('#connections option')).to_have_count(1)
-                page.locator('#test-workspace > summary').click()
-                page.locator('#task').fill('Write done')
+                task_view(page,'scenarios')
+                authoring(page);page.locator('#task').fill('Write done')
                 page.locator('#generation-advanced > summary').click()
                 page.locator('#rules').fill(json.dumps([
                     dict(id='goal', text='expect files = {"note.txt":"done"}'),
@@ -184,20 +188,20 @@ def verify(*, legacy=False, port=0):
                     expect(page.locator('#status')).to_contain_text('REVIEW_CHANGED_RELOAD')
                     assert service.case(owner['token'], project, object_id)['review'] == before
                     page.reload()
-                    page.locator('#token').fill(owner['token'])
+                    access(page);page.locator('#token').fill(owner['token'])
                     page.locator('#login button').click()
                     expect(page.locator('#account-info')).to_contain_text('workspace_id')
-                    page.locator('#test-workspace > summary').click()
+                    task_view(page,'scenarios')
                     expect(card.locator('strong.case-signature')).to_contain_text('reviewed')
                     card.locator('details[data-review] > summary').click()
                 with page.expect_response(lambda response: response.request.method == 'GET' and response.url.split('?',1)[0].endswith(('/cases','/scenario-catalogue'))):
                     save_review()
                 assert service.case(owner['token'], project, object_id)['review'] == before
                 page.reload()
-                page.locator('#token').fill(owner['token'])
+                access(page);page.locator('#token').fill(owner['token'])
                 page.locator('#login button').click()
                 expect(page.locator('#account-info')).to_contain_text('workspace_id')
-                page.locator('#test-workspace > summary').click()
+                task_view(page,'scenarios')
                 expect(card.locator('strong.case-signature')).to_contain_text('reviewed')
                 card.locator('details[data-review] > summary').click()
                 for selector in card.locator('select').all():
@@ -208,7 +212,7 @@ def verify(*, legacy=False, port=0):
                 card.get_by_role('button', name='Bu sürümü onayla').click()
                 expect(card.locator('strong.case-signature')).to_contain_text('approved')
                 card.locator('input[data-case]').check()
-                page.locator('#suite-name').fill('Sprint 1 reviewed suite')
+                page.locator('#suite-tools > summary').click();page.locator('#suite-name').fill('Sprint 1 reviewed suite')
                 page.locator('#freeze button').click()
                 expect(page.locator('#suites option')).to_have_count(1)
                 suite = page.locator('#suites').input_value()

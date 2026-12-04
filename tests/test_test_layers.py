@@ -36,10 +36,14 @@ def test_unknown_markers_are_collection_errors(tmp_path):
     root = Path(__file__).resolve().parents[1]
     source = tmp_path / "test_invalid_marker.py"
     source.write_text("import pytest\n@pytest.mark.not_registered\ndef test_invalid(): pass\n", encoding="utf-8")
+    # Keep pytest's initial ancestor collectors inside this fixture. --rootdir
+    # alone does not bound them when --noconftest uses an external config file.
+    # Otherwise Windows collection can lstat unrelated disappearing Temp entries.
     result = subprocess.run(
         [sys.executable, "-m", "pytest", "--collect-only", "--noconftest",
-         "-c", str(root / "pyproject.toml"), str(source)],
-        cwd=root, capture_output=True, text=True, timeout=30,
+         "--rootdir", str(tmp_path), "--confcutdir", str(tmp_path),
+         "-c", str(root / "pyproject.toml"), source.name],
+        cwd=tmp_path, capture_output=True, text=True, timeout=30,
     )
     assert result.returncode == 2
     assert "not_registered" in result.stdout + result.stderr, result.stdout + result.stderr

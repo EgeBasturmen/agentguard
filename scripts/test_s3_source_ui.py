@@ -8,11 +8,26 @@ import sys
 import threading
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'tests'))
 import pytest
+from scripts.workspace_ui_support import connection, view
 from test_phase7_workflow import setup_project
 from test_phase7_queue import runner
 from scripts.sprint1_verification_support import secure_fixture_directory
 
 pytestmark=pytest.mark.integration
+
+
+def test_new_connection_reloads_runner_choices_without_automatic_inspection(source_ui):
+    from playwright.sync_api import expect
+    page,s,o,p,w,source,done=source_ui
+    page.locator('#source-inspect').click()
+    expect(page.locator('#source-status')).to_contain_text('Kaynak incelemesi tamamlandı',timeout=30000)
+    page.locator('#connection-save').click()
+    expect(page.locator('#connection-new')).to_be_visible()
+    requests=[]
+    page.on('request',lambda request:requests.append((request.method,request.url)))
+    page.locator('#connection-new').click()
+    expect(page.locator('#source-runner')).to_have_value(w['id'])
+    assert not any(method=='POST' and '/source-inspections' in url for method,url in requests)
 
 @pytest.fixture
 def source_ui(tmp_path):
@@ -39,6 +54,7 @@ def source_ui(tmp_path):
         try:
             page=browser.new_page();page.goto(url);page.locator('#token').fill(owner);page.locator('#login button').click()
             expect(page.locator('#projects')).to_have_value(project)
+            connection(page)
             page.locator('#connection-name').fill('Inspected Python')
             page.locator('#wizard-next').click();page.locator('#allowed-tools').fill('file.write');page.locator('#wizard-next').click()
             expect(page.locator('#source-runner')).to_have_value(worker['id'])
@@ -105,7 +121,7 @@ def test_late_inspection_result_cannot_cross_configuration_context(source_ui,cha
 def test_setup_commands_have_no_tokens_and_are_user_initiated(source_ui):
     from playwright.sync_api import expect
     page,s,o,p,w,source,done=source_ui
-    page.locator('details:has(> #runner-os) > summary').click()
+    view(page,'runners');page.locator('details:has(> #runner-os) > summary').click()
     for platform in ['windows','posix']:
         page.locator('#runner-os').select_option(platform)
         commands=page.locator('#runner-setup-commands').text_content()
@@ -118,4 +134,6 @@ def test_setup_commands_have_no_tokens_and_are_user_initiated(source_ui):
     copied=page.evaluate('navigator.clipboard.readText()');expected=page.locator('#runner-setup-commands').text_content()
     assert copied.replace('\r\n','\n')==expected.replace('\r\n','\n')
     assert not done.is_set()
-    page.locator('#source-manual').check();expect(page.locator('#digest')).to_be_visible()
+    view(page,'agents');page.locator('#source-manual').check();expect(page.locator('#digest')).to_be_visible()
+
+from scripts.workspace_ui_support import view

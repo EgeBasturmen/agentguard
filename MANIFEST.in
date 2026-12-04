@@ -34,3 +34,7 @@ include scripts/test_s3_review_ui.py
 
 include scripts/s3_05_wheel_probe.py
 include scripts/test_s3_reports_ui.py
+include scripts/workspace_ui_support.py
+include scripts/test_s3_workspace_ui.py
+include scripts/check_s3_product_ui.py
+include scripts/s3_06_wheel_probe.py

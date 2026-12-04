@@ -1,6 +1,7 @@
 """Real Chromium authoring and review on bounded synthetic state."""
 from scripts.test_s3_scenarios_ui import catalogue_ui
 import pytest
+from scripts.workspace_ui_support import authoring, view as go_view
 pytestmark=pytest.mark.integration
 
 @pytest.mark.parametrize('mobile',[False,True])
@@ -14,9 +15,9 @@ def test_structured_fixture_and_rules_without_json(catalogue_ui,mobile):
     memory=s.connect(o,p,'Structured memory',config,artifact_digest='b'*64)['id']
     page.reload();page.locator('#token').fill(o);page.locator('#login button').click()
     expect(page.locator('#connections option')).to_have_count(2);page.locator('#connections').select_option(memory)
-    expect(page.locator('#scenario-counts')).to_contain_text('105')
+    go_view(page,'scenarios');expect(page.locator('#scenario-counts')).to_contain_text('105')
     if mobile:page.set_viewport_size(dict(width=390,height=844))
-    page.locator('[data-workspace="scenarios"]').click();page.locator('#authoring-open').click()
+    authoring(page);page.locator('#authoring-open').click()
     expect(page.locator('#authoring-controls')).to_be_visible()
     page.locator('#fixture-editor').get_by_label('note.txt · değer',exact=True).fill('independent initial')
     root=page.locator('#fixture-editor > fieldset')
@@ -57,7 +58,7 @@ def test_structured_fixture_and_rules_without_json(catalogue_ui,mobile):
 def test_draft_cannot_appear_ready_for_approval(catalogue_ui):
     from playwright.sync_api import expect
     page,s,o,p,c=catalogue_ui
-    page.locator('[data-workspace="scenarios"]').click()
+    go_view(page,'scenarios')
     page.locator('#scenario-search').fill('case-synthetic-00003');page.locator('#scenario-filter-apply').click()
     card=page.locator('#cases article');expect(card).to_have_count(1)
     card.locator('details[data-review] > summary').click()
@@ -66,7 +67,7 @@ def test_draft_cannot_appear_ready_for_approval(catalogue_ui):
 
 def select_case(page):
     from playwright.sync_api import expect
-    page.locator('[data-workspace="scenarios"]').click();page.locator('#scenario-search').fill('case-synthetic-00003');page.locator('#scenario-filter-apply').click()
+    go_view(page,'scenarios');page.locator('#scenario-search').fill('case-synthetic-00003');page.locator('#scenario-filter-apply').click()
     card=page.locator('#cases article');expect(card).to_have_count(1);card.locator('details[data-review] > summary').click()
     expect(card.get_by_role('button',name='İncelemeyi kaydet',exact=True)).to_be_enabled()
     return card
@@ -132,7 +133,7 @@ def test_structured_revision_preview_and_new_unknown_review(catalogue_ui):
 def test_nested_array_special_keys_and_advanced_round_trip(catalogue_ui):
     from playwright.sync_api import expect
     import json
-    page,s,o,p,c=catalogue_ui;page.locator('[data-workspace="scenarios"]').click()
+    page,s,o,p,c=catalogue_ui;authoring(page)
     page.locator('#generation-advanced > summary').click()
     original={'arr':['zero',False,None], '__proto__':{'note.txt':'<img src=x onerror="window.reviewInjected=1">'},'decimal':1.0}
     rules=[dict(id='legacy',version='7',uri='manual-spec',text='require supports_sessions')]
@@ -153,7 +154,7 @@ def test_nested_array_special_keys_and_advanced_round_trip(catalogue_ui):
 @pytest.mark.parametrize('change',['filter','project','logout'])
 def test_late_review_authoring_response_cannot_cross_context(catalogue_ui,change):
     from playwright.sync_api import expect
-    page,s,o,p,c=catalogue_ui;page.locator('[data-workspace="scenarios"]').click();page.locator('#scenario-search').fill('case-synthetic-00003');page.locator('#scenario-filter-apply').click()
+    page,s,o,p,c=catalogue_ui;go_view(page,'scenarios');page.locator('#scenario-search').fill('case-synthetic-00003');page.locator('#scenario-filter-apply').click()
     card=page.locator('#cases article');expect(card).to_have_count(1);held=[]
     def hold(route):
         if route.request.post_data_json['mode']!='case':return route.continue_()
@@ -172,7 +173,7 @@ def test_late_review_authoring_response_cannot_cross_context(catalogue_ui,change
 def test_source_or_revision_drift_blocks_review_before_editing(catalogue_ui):
     from playwright.sync_api import expect
     import copy
-    page,s,o,p,c=catalogue_ui;page.locator('[data-workspace="scenarios"]').click();page.locator('#scenario-search').fill('case-synthetic-00003');page.locator('#scenario-filter-apply').click()
+    page,s,o,p,c=catalogue_ui;go_view(page,'scenarios');page.locator('#scenario-search').fill('case-synthetic-00003');page.locator('#scenario-filter-apply').click()
     card=page.locator('#cases article');expect(card).to_have_count(1);identity=card.get_attribute('data-case-object')
     old=s.case(o,p,identity);scenario=copy.deepcopy(old['case']['scenario']);scenario['task']='New independently edited revision'
     s.revise_case(o,p,identity,scenario,'Concurrent source revision')
@@ -186,16 +187,16 @@ def test_legacy_asset_and_authoring_api_have_explicit_safe_fallback(catalogue_ui
     page,s,o,p,c=catalogue_ui;errors=[];page.on('pageerror',lambda e:errors.append(e.name))
     page.route('**/authoring.js',lambda route:route.fulfill(status=404,body=''))
     page.route('**/api/projects/'+p+'/authoring',lambda route:route.fulfill(status=404,json={'error':'NOT_FOUND'}))
-    page.reload();page.locator('#token').fill(o);page.locator('#login button').click();expect(page.locator('#scenario-counts')).to_contain_text('105')
+    page.reload();page.locator('#token').fill(o);page.locator('#login button').click();go_view(page,'scenarios');expect(page.locator('#scenario-counts')).to_contain_text('105')
     card=select_case(page);expect(card.locator('details[data-review]')).to_contain_text('Legacy API')
     expect(card.get_by_role('button',name='Bu sürümü onayla',exact=True)).to_be_disabled()
-    page.locator('#authoring-open').click();expect(page.locator('#generation-advanced')).to_have_attribute('open','')
+    authoring(page);page.locator('#authoring-open').click();expect(page.locator('#generation-advanced')).to_have_attribute('open','')
     assert not errors
 
 @pytest.mark.parametrize('change',['version','release','oracles','fallback'])
 def test_unknown_authoring_contract_never_enables_review(catalogue_ui,change):
     from playwright.sync_api import expect
-    page,s,o,p,c=catalogue_ui;page.locator('[data-workspace="scenarios"]').click();page.locator('#scenario-search').fill('case-synthetic-00003');page.locator('#scenario-filter-apply').click()
+    page,s,o,p,c=catalogue_ui;go_view(page,'scenarios');page.locator('#scenario-search').fill('case-synthetic-00003');page.locator('#scenario-filter-apply').click()
     card=page.locator('#cases article');expect(card).to_have_count(1)
     def altered(route):
         response=route.fetch();body=response.json()
@@ -218,7 +219,7 @@ def test_large_scenario_advanced_fallback_keeps_every_value(catalogue_ui):
     conn=s.connect(o,p,'Large legacy memory',config,artifact_digest='b'*64)
     batch=s.generate_cases(o,p,conn['id'],task='Keep value',fixture={'items':[1.0]*600,'value':1.0},rules=[dict(id='goal',text='expect value = 1.0')])
     targets=[r for r in batch['cases'] if r['case']['axis']=='benign'];assert len(targets)==1;target=targets[0]
-    page.locator('[data-workspace="scenarios"]').click();page.locator('#scenario-search').fill(target['case']['id']);page.locator('#scenario-filter-apply').click()
+    go_view(page,'scenarios');page.locator('#scenario-search').fill(target['case']['id']);page.locator('#scenario-filter-apply').click()
     card=page.locator('#cases article');expect(card).to_have_count(1);card.locator('details[data-review] > summary').click()
     expect(card.locator('details[data-review]')).to_contain_text('tam canonical metin korunuyor')
     section=card.locator('[data-revision-editor]');section.locator(':scope > summary').click()
@@ -246,3 +247,5 @@ def test_accepted_response_loss_remains_unknown_without_automatic_retry(catalogu
     assert len(attempts)==1 and s.case(o,p,identity)['status']==('reviewed' if operation=='review' else 'approved')
     expect(card.get_by_role('button',name='Bu sürümü onayla',exact=True)).to_be_disabled()
     with s.db() as db:assert db.execute('SELECT count(*) FROM jobs').fetchone()[0]==0
+
+from scripts.workspace_ui_support import view as go_view
