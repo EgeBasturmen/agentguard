@@ -2,6 +2,7 @@
 if(!window.AGWorkspace)throw Error('WORKSPACE_ASSET_UNVERIFIED');
 AGWorkspace.prepareShell();
 let workspaceData=null,overviewVersion=0,settingsVersion=0;
+let discoveryVersion=0;
 let projectIntent={version:0,busy:false,unknown:false,checked:false};
 let enrollmentIntent={version:0,busy:false,unknown:false,timer:null};
 let versionBinding={version:0,busy:false,unknown:false,checked:false};
@@ -19,8 +20,24 @@ const downloadUrls=new Set();
 const el=id=>document.getElementById(id);
 const text=(node,value)=>{node.textContent=typeof value==='string'?value:JSON.stringify(value,null,2);};
 function node(tag,value){const n=document.createElement(tag);if(value!==undefined)text(n,value);return n;}
-function clearPrivate(resetForms=false){viewEpoch++;resetWorkspace(resetForms);resetRunState(resetForms);resetAuthoring(resetForms);resetScenarioState(resetForms);resetConnectionWizard(resetForms);for(const id of ['runner-status','cases','runs','evidence','enrollment','comparison','usage','pilot','connections','suites','funnel','operations','account-info'])el(id).replaceChildren();el('delete-account').querySelector('button').disabled=true;renderGenerationContext();currentCases=[];updateExecutionButtons();for(const url of downloadUrls)URL.revokeObjectURL(url);downloadUrls.clear();if(resetForms){delete document.body.dataset.workspaceView;delete document.body.dataset.scenarioMode;for(const form of document.querySelectorAll('form'))if(form.id!=='login')form.reset();}}
+function clearPrivate(resetForms=false){viewEpoch++;resetDiscovery();resetWorkspace(resetForms);resetRunState(resetForms);resetAuthoring(resetForms);resetScenarioState(resetForms);resetConnectionWizard(resetForms);for(const id of ['runner-status','cases','runs','evidence','enrollment','comparison','usage','pilot','connections','suites','funnel','operations','account-info'])el(id).replaceChildren();el('delete-account').querySelector('button').disabled=true;renderGenerationContext();currentCases=[];updateExecutionButtons();for(const url of downloadUrls)URL.revokeObjectURL(url);downloadUrls.clear();if(resetForms){delete document.body.dataset.workspaceView;delete document.body.dataset.scenarioMode;for(const form of document.querySelectorAll('form'))if(form.id!=='login')form.reset();}}
 function staleView(){const error=Error('STALE_VIEW_DISCARDED');error.stale=true;return error;}
+function resetDiscovery(){discoveryVersion++;el('discovery-rows').replaceChildren();text(el('discovery-state'),'Henüz kontrol edilmedi; keşif kullanılabilirliği bilinmiyor.');el('discovery-refresh').disabled=false;}
+async function loadDiscovery(){
+ const version=++discoveryVersion,epoch=viewEpoch,scope=project;if(!scope)return;
+ const current=()=>version===discoveryVersion&&epoch===viewEpoch&&scope===project;
+ el('discovery-refresh').disabled=true;el('discovery-rows').replaceChildren();text(el('discovery-state'),'Keşif işlemleri kontrol ediliyor…');
+ try{
+  const page=await api('projects/'+scope+'/discoveries?limit=25');if(!current())return;
+  if(!Array.isArray(page.items)||typeof page.has_more!=='boolean')throw Error('DISCOVERY_RESPONSE_UNVERIFIED');
+  const states={queued:'Bekliyor',inspecting:'İnceleniyor',completed:'Metadata işlemi tamamlandı',failed:'Başarısız',cancelled:'İptal edildi',expired:'Süresi doldu'};
+  const validity={current:'Kayıt bağları güncel; gerçek kaynak dosyaları ayrıca doğrulanmalıdır',stale:'Tarihsel / kaynak bağı eski',invalidated:'Yetki veya runner oturumu geçersiz',unknown:'Güncellik doğrulanamadı'};
+  const rows=[];for(const row of page.items){if(!states[row.state]||!validity[row.validity]||row.authorizes_release!==false||row.behavioral_evidence!==false||row.coverage_complete!==false)throw Error('DISCOVERY_RESPONSE_UNVERIFIED');const card=node('article');card.append(node('strong',states[row.state]),node('p',validity[row.validity]),node('p','Kapsam eksiksizliği doğrulanmadı; davranış veya release kanıtı yok.'));rows.push(card);}
+  el('discovery-rows').replaceChildren(...rows);text(el('discovery-state'),page.items.length?(page.has_more?'İlk 25 işlem gösteriliyor; liste sınırlıdır.':'Bu sayfadaki keşif işlemleri gösteriliyor.'):'Kayıtlı keşif işlemi yok. Otomatik analiz üreticisi henüz mevcut değil.');
+ }catch(error){if(!current())return;el('discovery-rows').replaceChildren();text(el('discovery-state'),error.message==='NOT_FOUND'?'Bu sunucu discovery API’sini desteklemiyor. Mevcut kaynak incelemesi ve manuel bağlantı yolunu kullanın.':'Keşif durumu doğrulanamadı; boş veya başarılı sayılmadı.');}
+ finally{if(current())el('discovery-refresh').disabled=false;}
+}
+el('discovery-refresh').addEventListener('click',()=>{loadDiscovery();});
 async function api(path,body,wire){const epoch=viewEpoch;let response;try{response=await fetch('/api/'+path,{method:body===undefined?'GET':'POST',headers:{Authorization:'Bearer '+credential,...(body===undefined?{}:{'Content-Type':'application/json'})},body:wire===undefined?(body===undefined?undefined:JSON.stringify(body)):wire,cache:'no-store',redirect:'error'});}catch{if(epoch!==viewEpoch)throw staleView();throw new TypeError('RPC_TRANSPORT_UNVERIFIED');}if(epoch!==viewEpoch)throw staleView();let value;try{value=await response.json();}catch{if(epoch!==viewEpoch)throw staleView();throw new SyntaxError('RESPONSE_JSON_UNVERIFIED');}if(epoch!==viewEpoch)throw staleView();if(!response.ok){if(response.status===401){credential='';project='';clearPrivate(true);el('projects').replaceChildren();if(timer)clearInterval(timer);}throw Error(value.error||'İstek doğrulanamadı');}return value;}
 const path=suffix=>'projects/'+project+'/'+suffix;
 const recoveryHints={RATE_LIMITED:'Bir dakika sonra yeniden deneyin.',QUOTA_LEDGER_UNVERIFIED:'Yeni koşu başlatmayın; operatör ledger/backup kanıtını uzlaştırsın.',VERIFIED_QUIESCENCE_REQUIRED:'Queued koşuları iptal edin; çalışan/unknown cleanup için operatör recovery kanıtı gerekir.',PLAN_CANCELLATION_REQUIRED:'Önce plan iptalini isteyin; operatör harici iptali teyit etmelidir.',CONFIRM_PROJECT_NAME:'Proje adını aynen yazın.',DELETION_JOURNAL_UNVERIFIED:'İşlemi durdurun; güncel imzalı silme günlüğünü operatör geri yüklemeli.'};

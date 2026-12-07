@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "algorithm_output_used_as_oracle": false,
+  "scope": "Core data/lifecycle ground truth only; framework quality not measured",
+  "cases": [
+    {"id":"single-definition","expected_agents":["agent-main"],"expected_edges":[]},
+    {"id":"definition-instance","expected_agents":["definition-main","instance-main"],"expected_definition":{"instance-main":"definition-main"}},
+    {"id":"declared-handoff","expected_edges":[{"source":"agent-a","target":"agent-b","kind":"handoff","status":"declared"}]},
+    {"id":"blackbox-unknown","expected_coverage":{"topology":"unknown"}},
+    {"id":"potential-write","expected_capabilities":[{"kind":"side_effect","dimension":"potential"}]},
+    {"id":"unobserved-tool","expected_coverage":{"tool_execution":"unobserved"}}
+  ]
+}

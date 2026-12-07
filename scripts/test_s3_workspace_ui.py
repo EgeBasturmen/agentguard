@@ -18,6 +18,10 @@ def workspace_ui(tmp_path):
   browser=pw.chromium.launch(headless=True);page=browser.new_page(viewport=dict(width=1440,height=1000));errors=[];page.on('pageerror',lambda e:errors.append(type(e).__name__))
   try:
    page.goto(url);page.locator('#token').fill(o);page.locator('#login button').click();expect(page.locator('#projects')).to_have_value(p);expect(page.locator('#connections option')).to_have_count(1)
+   # Options load before source-runner bootstrap and initial navigation finish.
+   # Yield only after that navigation, so mobile-menu assertions exercise a ready
+   # workspace rather than racing the legitimate bootstrap menu close.
+   expect(page.locator('body')).to_have_attribute('data-workspace-view','overview')
    yield page,s,o,p,j,raw,url
    assert not errors,errors
   finally:page.close();browser.close()

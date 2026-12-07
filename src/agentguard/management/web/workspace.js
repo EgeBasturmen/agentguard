@@ -17,6 +17,11 @@ window.AGWorkspace=(()=>{
   const overview=n('section');overview.id='workspace-overview';overview.dataset.workspacePanel='overview';overview.setAttribute('aria-label','Proje özeti');main.append(overview);
   const agents=el('connect').closest('section');agents.id='agents-view';agents.dataset.workspacePanel='agents';agents.querySelector('h2').textContent='Bağlantılar ve çalışma profilleri';
   const inventory=n('div');inventory.id='agent-catalogue';agents.insertBefore(inventory,el('connect'));
+  const discovery=n('details');discovery.id='discovery-operations';discovery.append(n('summary','Kaynak keşfi · işlem durumu'));
+  discovery.append(n('p','Discovery çekirdeği hazır; bu sürümde otomatik framework analiz üreticisi yoktur. Kaynak incelemesi ayrı bir işlemdir. Tamamlanan metadata kaydı eksiksiz kapsam, davranış PASS veya yayın yetkisi değildir.'));
+  const discoveryRefresh=n('button','Keşif işlemlerini kontrol et');discoveryRefresh.id='discovery-refresh';discoveryRefresh.type='button';discovery.append(discoveryRefresh);
+  const discoveryState=n('p','Henüz kontrol edilmedi; keşif kullanılabilirliği bilinmiyor.');discoveryState.id='discovery-state';discoveryState.setAttribute('role','status');discovery.append(discoveryState);
+  const discoveryRows=n('div');discoveryRows.id='discovery-rows';discovery.append(discoveryRows);inventory.after(discovery);
   const runner=n('section');runner.id='runners-view';runner.dataset.workspacePanel='runners';runner.append(n('h2','Kurulum ve bağlantı'));
   const setup=el('runner-setup-commands').closest('details');setup.classList.add('runner-installation');runner.append(setup);
   const sourceLink=n('button','Runner kurulumu ve güvenli komutlar');sourceLink.type='button';sourceLink.dataset.go='runners';el('source-runner-guidance').after(sourceLink);

@@ -15,9 +15,13 @@ CSP="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'
 
 def dispatch(service,method,path,token,data,query):
     parts=path.strip('/').split('/')
+    if path.startswith('/api/runner/discovery') and query:raise AccessError('DISCOVERY_INVALID_QUERY',400)
     if method=='GET' and path=='/api/account':return service.account_info(token)
     if method=='POST' and path=='/api/account/delete':return service.delete_workspace(token,**data)
     if method=='POST' and path=='/api/runner/exchange':return service.exchange_enrollment(**data)
+    if method=='POST' and path=='/api/runner/discovery-capabilities':return service.discovery_capabilities(token,**data)
+    if method=='POST' and path=='/api/runner/discovery/claim':return service.claim_discovery(token,**data)
+    if method=='POST' and path=='/api/runner/discovery/finish':return service.finish_discovery(token,**data)
     if method=='GET' and path=='/api/runner/status':return service.runner_status(token)
     if method=='POST' and path=='/api/runner/source-capabilities':return service.source_capabilities(token,**data)
     if method=='POST' and path=='/api/runner/source-inspection/claim':return service.claim_source_inspection(token,**data)
@@ -41,6 +45,12 @@ def dispatch(service,method,path,token,data,query):
     project=parts[2];tail=parts[3:]
     offset=int(query.get('offset',['0'])[0]);limit=int(query.get('limit',['50'])[0])
     if method=='GET':
+        if tail==['discoveries']:
+            if set(query)-{'offset','limit'}:raise AccessError('DISCOVERY_INVALID_PAGE',400)
+            return service.discovery_operations(token,project,offset=offset,limit=limit)
+        if len(tail)==2 and tail[0] in {'discoveries','discovery-revisions'}:
+            if query:raise AccessError('DISCOVERY_INVALID_QUERY',400)
+            return (service.discovery_operation if tail[0]=='discoveries' else service.discovery_revision)(token,project,tail[1])
         if tail==['workspace-overview']:
             if query:raise AccessError('INVALID_WORKSPACE_QUERY',400)
             return service.workspace_overview(token,project)
@@ -85,6 +95,12 @@ def dispatch(service,method,path,token,data,query):
         if tail[0]=='artifacts' and len(tail)==2:return service.artifact(token,project,tail[1],query.get('grant',[''])[0])
         if tail[0]=='feedback' and len(tail)==2:return service.feedback_item(token,project,tail[1])
     if method=='POST':
+        if tail==['discoveries']:
+            if query:raise AccessError('DISCOVERY_INVALID_QUERY',400)
+            return service.request_discovery(token,project,**data)
+        if len(tail)==3 and tail[0]=='discoveries' and tail[2]=='cancel':
+            if data or query:raise AccessError('UNKNOWN_FIELDS',400)
+            return service.cancel_discovery(token,project,tail[1])
         if tail==['authoring']:return service.authoring(token,project,**data)
         if tail==['source-inspections']:return service.request_source_inspection(token,project,**data)
         if len(tail)==3 and tail[0]=='source-inspections' and tail[2]=='cancel':

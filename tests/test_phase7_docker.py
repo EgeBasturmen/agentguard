@@ -92,22 +92,42 @@ def test_private_runner_api_cancellation_stops_real_container_and_verifies_clean
     service,token,project=setup_project(tmp_path);source=tmp_path/'source';source.mkdir()
     (source/'agent.py').write_text("import time\nclass Agent:\n    def run(self,task,sandbox):\n        time.sleep(20)\n        sandbox.call('file.write',{'filename':'note.txt','content':'done'})\n")
     _,suite=prepare(service,token,project,source);worker=runner(service,token,project)
-    def containers():return set(subprocess.check_output(['docker','ps','--filter','name=agentguard-run-','--format','{{.ID}}'],text=True).split())
-    before=containers();results=[];errors=[]
+    results=[];errors=[]
     with running_server(service) as url:
         private=PrivateRunner(Client(url,worker['runner_token']),source_root=source,cache_root=tmp_path/'cache')
         job=service.enqueue(token,project,suite['id'],'cancel')
+        def containers(include_stopped=False):
+            # A foreign runner's container must never prove this job started or
+            # failed cleanup. Read only this fixture's authenticated job intent.
+            from agentguard.management.operator_recovery import INTENT,record,verify
+            with service.status_db() as db:
+                if not db.execute('SELECT 1 FROM recovery_receipts WHERE job=? AND kind=? AND project=?',(job['id'],INTENT,project)).fetchone():return set()
+                binding=verify(service,record(db,job['id'],INTENT,project),INTENT)
+            assert binding['job']==job['id'] and binding['project']==project and binding['runner']==worker['id']
+            assert len(binding['cases'])==len(suite['snapshot']['cases'])
+            found=set()
+            for case in binding['cases']:
+                command=['docker','ps']+(['--all'] if include_stopped else [])
+                command+=['--filter','label=io.agentguard.run_id='+case['run_id'],'--format','{{.ID}}']
+                found.update(subprocess.check_output(command,text=True).split())
+            return found
         def run():
             try:results.append(private.run_once())
             except Exception as error:errors.append(type(error).__name__)
         thread=threading.Thread(target=run,daemon=True);thread.start();deadline=time.monotonic()+20
-        while time.monotonic()<deadline and not (containers()-before):time.sleep(.1)
-        assert containers()-before,'Expected an actually running Docker container before cancellation'
-        Client(url,token).request('/api/projects/'+project+'/runs/'+job['id']+'/cancel',{})
-        thread.join(timeout=20)
-        assert not thread.is_alive() and not errors
-        assert results[0]['gate_decision']=='BLOCK' and results[0]['cleanup_status']=='verified'
-        assert not (containers()-before)
+        try:
+            while time.monotonic()<deadline and not containers():time.sleep(.1)
+            assert containers(),'Expected this job execution to have an actually running Docker container before cancellation'
+            Client(url,token).request('/api/projects/'+project+'/runs/'+job['id']+'/cancel',{})
+            thread.join(timeout=20)
+            assert not thread.is_alive() and not errors
+            assert results[0]['gate_decision']=='BLOCK' and results[0]['cleanup_status']=='verified'
+            assert not containers(include_stopped=True)
+        finally:
+            # Teardown is scoped to this test job, never a global Docker cleanup.
+            if thread.is_alive():
+                Client(url,token).request('/api/projects/'+project+'/runs/'+job['id']+'/cancel',{})
+                thread.join(timeout=20)
 
 def test_private_runner_management_key_never_enters_agent_environment(tmp_path,monkeypatch):
     from agentguard.management.http import running_server
