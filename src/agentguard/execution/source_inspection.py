@@ -99,7 +99,17 @@ def read_python_snapshot(workspace,reference,source_dir='.',include_files=(),*,b
                 if (before.st_dev,before.st_ino)!=(info.st_dev,info.st_ino) or stat.S_ISLNK(info.st_mode) or getattr(info,'st_file_attributes',0)&0x400:raise SourceInspectionError('SOURCE_CHANGED')
             for name,(fd,before,parent,leaf) in opened.items():
                 if _identity(os.fstat(fd))!=before:raise SourceInspectionError('SOURCE_CHANGED')
-                info=os.stat(root.joinpath(*(source_parts+_parts(name))),follow_symlinks=False) if os.name=='nt' else os.stat(leaf,dir_fd=parent,follow_symlinks=False)
+                if os.name=='nt':
+                    # Windows stat(path).ctime can mean creation time while
+                    # fstat(fd).ctime means change time (CPython #157671).
+                    # Reopen the pathname without following reparse points and
+                    # compare all six fields through the same handle API. Keep
+                    # the original write/delete-denying handle open throughout.
+                    current=_windows_open(root.joinpath(*(source_parts+_parts(name))),directory=False)
+                    try:info=os.fstat(current)
+                    finally:os.close(current)
+                    if not stat.S_ISREG(info.st_mode) or getattr(info,'st_file_attributes',0)&0x400:raise SourceInspectionError('SOURCE_UNSAFE')
+                else:info=os.stat(leaf,dir_fd=parent,follow_symlinks=False)
                 if _identity(info)!=before:raise SourceInspectionError('SOURCE_CHANGED')
             for name in absent:
                 parts=source_parts+_parts(name);parent=open_directory(parts[:-1])

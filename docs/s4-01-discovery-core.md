@@ -176,3 +176,39 @@ observed effect, unknown classification, semantic determinism, p50/p95 latency,
 peak memory, bytes/nodes, manual-field count and human corrections. Static and
 dynamic recall use separate scopes. Any future AI stage must be compared with the
 deterministic baseline for both quality and cost; no model is called here.
+
+## Windows metadata compatibility follow-up
+
+Windows CPython can give pathname `stat().st_ctime_ns` and descriptor
+`fstat().st_ctime_ns` different meanings. Native synthetic measurements with
+3.11.9, 3.12.10, 3.13.17 and the failing CI patch version 3.14.10 found only
+`st_ctime_ns` differed: pathname ctime matched native CreationTime, while handle
+ctime matched native ChangeTime on affected versions. Completed writes or metadata
+changes before inspection can therefore trigger a false SOURCE_CHANGED despite
+stable file content. This is documented in
+[CPython issue 157671](https://github.com/python/cpython/issues/157671) and the
+[Windows timestamp documentation](https://docs.python.org/3.14/library/os.html).
+Microsoft distinguishes creation, data-write and metadata-change times in
+[FILE_BASIC_INFO](https://learn.microsoft.com/en-us/windows/win32/api/winbase/ns-winbase-file_basic_info).
+
+The original Windows 2022 CI failure recorded no differing-field values. Its
+specific historical cause remains unproven; the API-semantic mismatch is now
+independently reproduced with the same Python patch version. No extra diagnostic
+CI run is necessary for this reproduction, and none has been triggered.
+
+Windows snapshot verification now reopens each pathname with the existing
+reparse-point-aware, write/delete-denying open function and compares fstat against
+fstat. The original handle remains open throughout. All six identity fields
+(device, inode, size, mtime_ns, ctime_ns, link count) are retained, as are regular
+file/reparse checks, repeated byte reads, workspace/directory checks and the
+five-second budget. Each temporary verification handle closes even on failure.
+POSIX verification, source_digest, runtime fingerprints, discovery schema and
+publication/authorization contracts are unchanged. No retry or field suppression
+is introduced. This remains finite consistency evidence, not remote attestation.
+
+The native regressions set a synthetic file's creation time before inspection,
+then verify unchanged snapshots and recovery-domain HMAC rejection. Event-bound
+real filesystem mutations exercise content writes, pathname replacement, hardlink
+creation and workspace replacement. A kernel-denied mutation must leave the
+original snapshot intact; a completed mutation must prevent acceptance. Existing
+symlink/junction/reparse, alias, permission and source-pin regressions remain.
