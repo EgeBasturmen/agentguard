@@ -58,11 +58,13 @@ def execute_spec(spec,source_root,*,cancel_event=None,allow_external=False,allow
 
 
 class PrivateRunner:
-    def __init__(self,client,*,source_root,cache_root,allow_external=False,allow_live_models=False,recovery_policy=None,inspect_sources=False):
+    def __init__(self,client,*,source_root,cache_root,allow_external=False,allow_live_models=False,recovery_policy=None,inspect_sources=False,discover_sources=False):
         from agentguard.management.delivery import RecoveryPolicy
         if recovery_policy is not None and not isinstance(recovery_policy,RecoveryPolicy):raise ValueError('Explicit recovery policy required')
         self.recovery_policy=recovery_policy
         if type(inspect_sources) is not bool:raise ValueError('Explicit source inspection grant required')
+        if type(discover_sources) is not bool or discover_sources and not inspect_sources:raise ValueError('Discovery requires explicit source inspection grant')
+        self.discover_sources=discover_sources
         from agentguard.management.store import identity
         self.inspect_sources=inspect_sources;self.inspection_root=Path(source_root).absolute();self.inspection_session=identity();self.inspection_supported=False;self.inspection_workspace=None
         self.client=client;self.source_root=Path(source_root).resolve(strict=True);self.cache=Path(cache_root).absolute();self.allow_external=allow_external;self.allow_live_models=allow_live_models
@@ -143,7 +145,7 @@ class PrivateRunner:
             raise
         self.inspection_workspace=workspace;self.inspection_supported=True
         claim=self.client.request('/api/runner/source-inspection/claim',dict(workspace_id=workspace,session=self.inspection_session))
-        if claim is None:return None
+        if claim is None:return self._discover_once(workspace) if self.discover_sources else None
         error_code=None;result=None
         try:
             if claim['workspace_id']!=workspace or claim['session']!=self.inspection_session:raise SourceInspectionError('SOURCE_UNSAFE')
@@ -155,3 +157,22 @@ class PrivateRunner:
         except Exception:error_code='INSPECTION_FAILED'
         reply=self.client.request('/api/runner/source-inspection/finish',dict(inspection_id=claim['id'],lease=claim['lease'],result=result if error_code is None else None,error_code=error_code))
         return dict(kind='source_inspection',id=claim['id'],state=reply['state'],agent_invoked=False,behavioral_evidence=False,authorizes_release=False)
+
+    def _discover_once(self,workspace):
+        from agentguard.discovery.producer import inspect_claim
+        from agentguard.discovery.static_python import StaticLimitError
+        try:
+            self.client.request('/api/runner/discovery-capabilities',dict(workspace_id=workspace,session=self.inspection_session,adapters=[dict(id='agentguard.static_python',version='1.0.0')]))
+        except AccessError as error:
+            if error.status==404:return None
+            raise
+        claim=self.client.request('/api/runner/discovery/claim',dict(workspace_id=workspace,session=self.inspection_session))
+        if claim is None:return None
+        result=None;code=None
+        try:
+            if claim['binding']['workspace_id']!=workspace or claim['binding']['session']!=self.inspection_session:raise ValueError('SOURCE_CHANGED')
+            result=inspect_claim(self.inspection_root,claim)
+        except StaticLimitError:code='DISCOVERY_BUDGET'
+        except Exception as error:code='SOURCE_CHANGED' if str(error)=='SOURCE_CHANGED' else 'DISCOVERY_FAILED'
+        reply=self.client.request('/api/runner/discovery/finish',dict(operation=claim['id'],lease=claim['lease'],result=result if code is None else None,error_code=code))
+        return dict(kind='static_discovery',id=claim['id'],accepted=reply.get('accepted',False),agent_invoked=False,behavioral_evidence=False,authorizes_release=False)

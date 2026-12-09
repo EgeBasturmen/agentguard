@@ -21,10 +21,50 @@ def open_status(page):
 def test_core_ui_is_explicitly_unavailable_not_zero_config(workspace_ui):
     from playwright.sync_api import expect
     page,*_=workspace_ui;open_status(page)
-    expect(page.locator('#discovery-operations')).to_contain_text('otomatik framework analiz üreticisi yoktur')
+    expect(page.locator('#discovery-operations')).to_contain_text('runner --inspect-sources --discover-sources')
     page.locator('#discovery-refresh').click()
     expect(page.locator('#discovery-state')).to_contain_text('Kayıtlı keşif işlemi yok')
     assert page.locator('#discovery-operations [data-discovery-start]').count()==0
+
+
+def test_static_request_requires_registered_source_and_explicit_action(workspace_ui):
+    from playwright.sync_api import expect
+    page,*_=workspace_ui;open_status(page)
+    # Existing fixture is a manual connection, not a runner-registered source.
+    page.locator('#discovery-analyze').click()
+    expect(page.locator('#discovery-state')).to_contain_text('DISCOVERY_SOURCE_REGISTRATION_REQUIRED')
+
+
+@pytest.mark.parametrize('viewport',[(1440,1000),(390,844)])
+def test_real_static_producer_request_and_findings(workspace_ui,tmp_path,viewport):
+    from playwright.sync_api import expect
+    from test_s4_static_python import production_claim
+    from scripts.sprint1_verification_support import secure_fixture_directory
+    from agentguard.management.http import running_server
+    from agentguard.management.client import Client
+    from agentguard.management.runner import PrivateRunner
+    page,*_=workspace_ui
+    state=tmp_path/'static';state.mkdir();secure_fixture_directory(state)
+    s,owner,project,runner,root,_,_=production_claim(state,queue=False)
+    with running_server(s) as url:
+        page.set_viewport_size(dict(width=viewport[0],height=viewport[1]))
+        page.goto(url);page.locator('#token').fill(owner);page.locator('#login button').click()
+        expect(page.locator('#projects')).to_have_value(project)
+        open_status(page)
+        page.locator('#discovery-analyze').click()
+        expect(page.locator('#discovery-rows')).to_contain_text('Bekliyor')
+        worker=PrivateRunner(Client(url,runner['runner_token']),source_root=root,cache_root=state/'cache',inspect_sources=True,discover_sources=True)
+        worker.inspection_session='b'*32
+        assert worker.run_once()['accepted'] is True
+        page.locator('#discovery-refresh').click()
+        page.get_by_role('button',name='Statik analiz bulgularını göster').click()
+        expect(page.locator('#discovery-rows')).to_contain_text('python.construction')
+        expect(page.locator('#discovery-rows')).to_contain_text('agentguard.static_python')
+        expect(page.locator('#discovery-rows')).to_contain_text('runtime_behavior_unobserved')
+        assert page.evaluate('localStorage.length+sessionStorage.length')==0
+        assert not page.evaluate('document.documentElement.scrollWidth>innerWidth')
+        screenshots=Path('artifacts/s4-02-screenshots');screenshots.mkdir(parents=True,exist_ok=True)
+        page.screenshot(path=str(screenshots/('static-desktop.png' if viewport[0]>600 else 'static-mobile.png')),full_page=True)
 
 
 @pytest.mark.parametrize('viewport',[(1440,1000),(390,844)])

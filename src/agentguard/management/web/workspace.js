@@ -18,8 +18,10 @@ window.AGWorkspace=(()=>{
   const agents=el('connect').closest('section');agents.id='agents-view';agents.dataset.workspacePanel='agents';agents.querySelector('h2').textContent='Bağlantılar ve çalışma profilleri';
   const inventory=n('div');inventory.id='agent-catalogue';agents.insertBefore(inventory,el('connect'));
   const discovery=n('details');discovery.id='discovery-operations';discovery.append(n('summary','Kaynak keşfi · işlem durumu'));
-  discovery.append(n('p','Discovery çekirdeği hazır; bu sürümde otomatik framework analiz üreticisi yoktur. Kaynak incelemesi ayrı bir işlemdir. Tamamlanan metadata kaydı eksiksiz kapsam, davranış PASS veya yayın yetkisi değildir.'));
+  discovery.append(n('p','Sınırlı statik Python analizi desteklenir; native framework execution veya sıfır yapılandırmalı keşif değildir. Kaynak incelemesi ayrı bir işlemdir. Tamamlanan metadata kaydı eksiksiz kapsam, davranış PASS veya yayın yetkisi değildir.'));
   const discoveryRefresh=n('button','Keşif işlemlerini kontrol et');discoveryRefresh.id='discovery-refresh';discoveryRefresh.type='button';discovery.append(discoveryRefresh);
+  const analyze=n('button','Seçili Python kaynağını statik analiz et');analyze.id='discovery-analyze';analyze.type='button';discovery.append(analyze);
+  discovery.append(n('p','Statik Python analizi için runner --inspect-sources --discover-sources izinleriyle başlatılmalıdır. Yalnız kayıtlı kaynak kapsamı incelenir; framework execution veya davranış kanıtı oluşmaz.'));
   const discoveryState=n('p','Henüz kontrol edilmedi; keşif kullanılabilirliği bilinmiyor.');discoveryState.id='discovery-state';discoveryState.setAttribute('role','status');discovery.append(discoveryState);
   const discoveryRows=n('div');discoveryRows.id='discovery-rows';discovery.append(discoveryRows);inventory.after(discovery);
   const runner=n('section');runner.id='runners-view';runner.dataset.workspacePanel='runners';runner.append(n('h2','Kurulum ve bağlantı'));

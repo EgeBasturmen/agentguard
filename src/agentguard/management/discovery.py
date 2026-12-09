@@ -1,7 +1,7 @@
 """Bounded discovery operations, separate from behavioral jobs and approval.
 
-Only authenticated customer-runner reports are accepted. There is deliberately
-no production inventory producer in core v1. Immutable revisions use the existing
+Only authenticated customer-runner reports are accepted. The optional static
+Python producer is separately negotiated. Immutable revisions use the existing
 objects store; result parts and publication are committed in one transaction.
 """
 import hashlib
@@ -75,7 +75,8 @@ class Discoveries:
             # One bounded mutable advertisement per runner; repeated negotiation
             # returns the same object. Session change is separately fenced below.
             old=self._discovery_cap(db,runner)
-            if old and all(old[k]==v for k,v in cap.items()):return dict(enabled=True,protocol=1,producer_available=False)
+            available=any(a['id']=='agentguard.static_python' for a in adapters)
+            if old and all(old[k]==v for k,v in cap.items()):return dict(enabled=True,protocol=1,producer_available=available)
             if old:
                 rows=db.execute("SELECT id FROM objects WHERE project=? AND kind='discovery_capabilities'",(runner['project'],)).fetchall()
                 for row in rows:
@@ -89,9 +90,9 @@ class Discoveries:
                         plan=PLANS[db.execute('SELECT plan FROM projects WHERE id=?',(runner['project'],)).fetchone()[0]]
                         if len(payload.encode())>128*1024 or logical_storage(db,runner['project'])-len(old_payload.encode())+len(payload.encode())>plan['storage']:raise AccessError('STORAGE_QUOTA',409)
                         db.execute('UPDATE objects SET payload=? WHERE id=?',(payload,row['id']))
-                        return dict(enabled=True,protocol=1,producer_available=False)
+                        return dict(enabled=True,protocol=1,producer_available=available)
             self._discovery_put(db,runner['project'],'capabilities',cap)
-            return dict(enabled=True,protocol=1,producer_available=False)
+            return dict(enabled=True,protocol=1,producer_available=available)
 
     def _discovery_binding_current(self,db,value):
         b=value['binding'];project=b['project']
@@ -192,7 +193,11 @@ class Discoveries:
                 lease=secrets.token_urlsafe(32);value.update(state='inspecting',expires=self.clock()+15,lease_hash=token_hash(lease))
                 self._discovery_update(db,row['id'],value)
                 self._discovery_event(db,runner,'discovery.claim',row['id'])
-                return dict(id=row['id'],lease=lease,binding=value['binding'],config=value['config'],budget_seconds=5,parser_budget_seconds=5)
+                claim=dict(id=row['id'],lease=lease,binding=value['binding'],config=value['config'],budget_seconds=5,parser_budget_seconds=5)
+                if any(a['id']=='agentguard.static_python' for a in value['binding']['adapters']):
+                    connection=json.loads(self._object(db,runner['project'],value['binding']['connection'],'connection')['payload'])
+                    claim['runtime']=connection['runtime']
+                return claim
             return None
 
     def _discovery_event(self,db,runner,action,object_id):
@@ -213,6 +218,7 @@ class Discoveries:
             if canonical_payload is not None and lease in canonical_payload:raise AccessError('DISCOVERY_SENSITIVE_CONTENT_REJECTED',400)
             if report is not None:
                 inv=report.inventory
+                if any(a.id=='agentguard.static_python' for a in inv.adapters) and any(a.kind=='instance' for a in inv.agents):raise AccessError('DISCOVERY_AUTHORITY_UNSUPPORTED',400)
                 if digest(inv.config)!=digest(value['config']):raise AccessError('DISCOVERY_CONFIG_CHANGED',409)
                 if any(e.authority!='customer_reported' or e.origin not in {'declared','static','contract'} for e in inv.evidence) or any(f.verification not in {'unverified','structurally_validated','conflicting'} or f.authority!='customer_reported' or f.origin not in {'declared','static','contract'} for f in inv.findings):raise AccessError('DISCOVERY_AUTHORITY_UNSUPPORTED',400)
                 if any(c.dimension in {'enforced_permission','observed_behavior'} for c in inv.capabilities) or any(e.status=='observed' for e in inv.edges):raise AccessError('DISCOVERY_AUTHORITY_UNSUPPORTED',400)

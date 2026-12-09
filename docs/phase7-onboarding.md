@@ -3,7 +3,7 @@
 Bu rehber tek controller ve müşterinin kendi makinesi/CI runner’ı içindir.
 AG-075 dış ekip doğrulaması bekliyor; self-service başarı kanıtı değildir.
 Sunucu agent kodunu import etmez veya shared-hostile execution sunmaz.
-Public signup, e-posta/parola, SSO ve otomatik framework keşfi yoktur.
+Public signup, e-posta/parola, SSO ve sıfır yapılandırmalı/runtime framework keşfi yoktur.
 
 Kaynak incelemesinin izinleri, sınırları, manuel fallback ve sürüm uyumluluğu:
 [S3-02 kaynak inceleme profili](s3-02-source-inspection.md).
@@ -316,3 +316,12 @@ Ayarlar/destek ayrı görev ekranlarıdır. Güncel kullanıcı yolu ve güven s
 [s3-06-product-experience.md](s3-06-product-experience.md) içinde açıklanır.
 Kaynak inceleme, configuration kaydı, preflight, gerçek davranış testi ve release
 yetkisi ayrı durumlardır. Bu arayüz bağımsız dış pilot veya public signup kanıtı değildir.
+## Optional static Python source discovery
+
+Registered Python source can be analyzed without importing or executing it when
+the private runner is explicitly started with both `--inspect-sources` and
+`--discover-sources`. See [the static discovery profile](s4-02-static-python.md)
+for the narrow framework patterns, local resource limits and unresolved cases.
+The Agents view starts analysis only for the selected registered connection.
+Source metadata is not runtime verification, behavioral PASS or release authority;
+HTTP/container identities and existing manual integration paths are unchanged.

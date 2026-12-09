@@ -10,7 +10,7 @@ Authority=Literal['customer_reported','instrumented','controller_observed']
 Verification=Literal['unverified','structurally_validated','human_confirmed','conflicting']
 Refs=Annotated[list[ID],Field(max_length=1000)]
 RESULT_LIMIT=256*1024
-ADAPTERS={'agentguard.inventory':'1.0.0'}
+ADAPTERS={'agentguard.inventory':'1.0.0','agentguard.static_python':'1.0.0'}
 
 
 def bounded_json(value,limit=RESULT_LIMIT):

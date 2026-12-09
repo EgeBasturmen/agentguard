@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "method": "manually-labelled-qualified-construction-sites",
+  "fixtures": [
+    {"id":"lg-build","framework":"langgraph","source":"from langgraph.graph import StateGraph\ngraph = StateGraph(dict)","expected":true},
+    {"id":"lg-import","framework":"langgraph","source":"import langgraph.graph","expected":false},
+    {"id":"lg-unrelated","framework":"langgraph","source":"class StateGraph: pass\ngraph = StateGraph()","expected":false},
+    {"id":"lc-build","framework":"langchain","source":"from langchain.agents import create_agent as create\nagent = create(model='redacted')","expected":true},
+    {"id":"lc-import","framework":"langchain","source":"from langchain.agents import create_agent","expected":false},
+    {"id":"lc-shadow","framework":"langchain","source":"from langchain.agents import create_agent\ndef create_agent(): pass\nagent = create_agent()","expected":false},
+    {"id":"oa-build","framework":"openai_agents","source":"import agents as sdk\nassistant = sdk.Agent(name='redacted')","expected":true},
+    {"id":"oa-import","framework":"openai_agents","source":"from agents import Agent as Assistant","expected":false},
+    {"id":"oa-factory","framework":"openai_agents","source":"from agents import Agent\ndef factory(): return Agent()\nassistant = factory()","expected":true,"unresolved":true},
+    {"id":"crew-build","framework":"crewai","source":"from crewai import Agent\nassistant = Agent(role='redacted')","expected":true},
+    {"id":"crew-import","framework":"crewai","source":"import crewai","expected":false},
+    {"id":"crew-unrelated","framework":"crewai","source":"class Agent: pass\nassistant = Agent()","expected":false},
+    {"id":"ag-build","framework":"autogen","source":"from autogen_agentchat.agents import AssistantAgent as Assistant\nassistant = Assistant(name='redacted')","expected":true},
+    {"id":"ag-import","framework":"autogen","source":"import autogen_agentchat.agents","expected":false},
+    {"id":"ag-shadow","framework":"autogen","source":"from autogen_agentchat.agents import AssistantAgent\nAssistantAgent = object\nassistant = AssistantAgent()","expected":false},
+    {"id":"adk-build","framework":"google_adk","source":"from google.adk.agents import Agent\nassistant = Agent(name='redacted')","expected":true},
+    {"id":"adk-import","framework":"google_adk","source":"import google.adk.agents","expected":false},
+    {"id":"adk-unrelated","framework":"google_adk","source":"class Agent: pass\nassistant = Agent()","expected":false}
+  ]
+}

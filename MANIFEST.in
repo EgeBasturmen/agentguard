@@ -41,3 +41,7 @@ include scripts/s3_06_wheel_probe.py
 include scripts/s4_01_wheel_probe.py
 include scripts/test_s4_discovery_ui.py
 recursive-include tests/fixtures/discovery *.json
+include tests/test_s4_static_python.py
+include tests/test_s4_static_benchmark.py
+include tests/fixtures/s4_static_python_benchmark.json
+include scripts/s4_02_wheel_probe.py
