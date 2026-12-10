@@ -325,3 +325,13 @@ for the narrow framework patterns, local resource limits and unresolved cases.
 The Agents view starts analysis only for the selected registered connection.
 Source metadata is not runtime verification, behavioral PASS or release authority;
 HTTP/container identities and existing manual integration paths are unchanged.
+
+
+## Static tool and capability metadata (S4-03)
+
+The existing explicit `runner --inspect-sources --discover-sources` grant also
+produces supported static tool definitions, registration signals and potential
+API effects. It never invokes these tools. Registered OpenAPI metadata is parsed
+offline; MCP routes without a stored contract remain unknown. This is separate
+from runtime enforcement, observed actions, human approval and behavioral PASS.
+See [the supported profiles and trust boundaries](s4-03-tool-capability.md).

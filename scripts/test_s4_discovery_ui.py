@@ -103,3 +103,32 @@ def test_late_discovery_response_cannot_survive_logout(workspace_ui):
     held[0].fulfill(json={'items':[dict(state='completed',validity='current',authorizes_release=False,behavioral_evidence=False,coverage_complete=False)],'has_more':False})
     expect(page.locator('#discovery-rows article')).to_have_count(0)
     assert page.evaluate('localStorage.length+sessionStorage.length')==0
+
+
+@pytest.mark.parametrize('viewport',[(1440,1000),(390,844)])
+def test_real_tool_inventory_and_potential_effects_are_not_runtime_proof(workspace_ui,tmp_path,viewport):
+    from playwright.sync_api import expect
+    from test_s4_tools import tool_claim
+    from scripts.sprint1_verification_support import secure_fixture_directory
+    from agentguard.discovery.producer import inspect_claim
+    from agentguard.management.http import running_server
+    page,*_=workspace_ui
+    root=tmp_path/'tools';root.mkdir();secure_fixture_directory(root)
+    s,owner,project,runner,source,operation,claim=tool_claim(root)
+    result=inspect_claim(source,claim)
+    s.finish_discovery(runner['runner_token'],operation=operation['id'],lease=claim['lease'],result=result)
+    with running_server(s) as url:
+        page.set_viewport_size(dict(width=viewport[0],height=viewport[1]))
+        page.goto(url);page.locator('#token').fill(owner);page.locator('#login button').click()
+        expect(page.locator('#projects')).to_have_value(project);open_status(page)
+        page.locator('#discovery-refresh').click()
+        page.locator('#discovery-rows button').click()
+        expect(page.locator('#discovery-rows')).to_contain_text('Tool envanteri')
+        expect(page.locator('#discovery-rows')).to_contain_text('filesystem.delete')
+        expect(page.locator('#discovery-rows')).to_contain_text('runtime gozlemi')
+        assert 'SECRET_CANARY' not in page.locator('#discovery-rows').inner_text()
+        assert 'PRIVATE_SOURCE_PATH' not in page.locator('#discovery-rows').inner_text()
+        assert page.evaluate('localStorage.length+sessionStorage.length')==0
+        assert not page.evaluate('document.documentElement.scrollWidth>innerWidth')
+        images=Path('artifacts/s4-03-screenshots');images.mkdir(parents=True,exist_ok=True)
+        page.screenshot(path=str(images/('tools-desktop.png' if viewport[0]>600 else 'tools-mobile.png')),full_page=True)

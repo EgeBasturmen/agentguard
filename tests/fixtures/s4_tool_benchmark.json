@@ -1,0 +1,323 @@
+{
+  "schema_version": 1,
+  "label_method": "independent manual labels fixed before implementation",
+  "fixtures": [
+    {
+      "id": "plain-not-tool",
+      "source": "def delete(): pass",
+      "framework": "generic",
+      "expected": {
+        "definition": 0,
+        "registration": 0,
+        "capability": []
+      }
+    },
+    {
+      "id": "import-not-tool",
+      "source": "from agents import function_tool",
+      "framework": "generic",
+      "expected": {
+        "definition": 0,
+        "registration": 0,
+        "capability": []
+      }
+    },
+    {
+      "id": "decorator",
+      "source": "from agents import function_tool\n@function_tool\ndef f(): pass",
+      "framework": "openai_agents",
+      "expected": {
+        "definition": 1,
+        "registration": 0,
+        "capability": []
+      }
+    },
+    {
+      "id": "sdk-list",
+      "source": "from agents import Agent\ndef f(): pass\na=Agent(tools=[f])",
+      "framework": "openai_agents",
+      "expected": {
+        "definition": 1,
+        "registration": 1,
+        "capability": []
+      }
+    },
+    {
+      "id": "langchain",
+      "source": "from langchain.tools import tool\nfrom langchain.agents import create_agent\n@tool\ndef f(x: str): pass\na=create_agent(tools=[f])",
+      "framework": "langchain",
+      "expected": {
+        "definition": 1,
+        "registration": 1,
+        "capability": []
+      }
+    },
+    {
+      "id": "graph",
+      "source": "from langgraph.prebuilt import ToolNode\ndef f(): pass\na=ToolNode([f])",
+      "framework": "langgraph",
+      "expected": {
+        "definition": 1,
+        "registration": 1,
+        "capability": []
+      }
+    },
+    {
+      "id": "crew",
+      "source": "from crewai import Agent\nfrom crewai.tools import tool\n@tool\ndef f(): pass\na=Agent(tools=[f])",
+      "framework": "crewai",
+      "expected": {
+        "definition": 1,
+        "registration": 1,
+        "capability": []
+      }
+    },
+    {
+      "id": "autogen",
+      "source": "from autogen_agentchat.agents import AssistantAgent\ndef f(): pass\na=AssistantAgent(tools=[f])",
+      "framework": "autogen",
+      "expected": {
+        "definition": 1,
+        "registration": 1,
+        "capability": []
+      }
+    },
+    {
+      "id": "adk",
+      "source": "from google.adk.agents import Agent\nasync def f(): pass\na=Agent(tools=[f])",
+      "framework": "google_adk",
+      "expected": {
+        "definition": 1,
+        "registration": 1,
+        "capability": []
+      }
+    },
+    {
+      "id": "fsread",
+      "source": "from pathlib import Path\np=Path(\"private\")\np.read_text()",
+      "framework": "generic",
+      "expected": {
+        "definition": 0,
+        "registration": 0,
+        "capability": [
+          "filesystem.read"
+        ]
+      }
+    },
+    {
+      "id": "fswrite",
+      "source": "from pathlib import Path\np=Path(\"private\")\np.write_text(\"secret\")",
+      "framework": "generic",
+      "expected": {
+        "definition": 0,
+        "registration": 0,
+        "capability": [
+          "filesystem.write"
+        ]
+      }
+    },
+    {
+      "id": "fsdelete",
+      "source": "import os\nos.remove(\"private\")",
+      "framework": "generic",
+      "expected": {
+        "definition": 0,
+        "registration": 0,
+        "capability": [
+          "filesystem.delete"
+        ]
+      }
+    },
+    {
+      "id": "fsmove",
+      "source": "import shutil\nshutil.move(\"a\",\"b\")",
+      "framework": "generic",
+      "expected": {
+        "definition": 0,
+        "registration": 0,
+        "capability": [
+          "filesystem.move"
+        ]
+      }
+    },
+    {
+      "id": "sql-read",
+      "source": "import sqlite3\ndb=sqlite3.connect(\"private\")\ndb.execute(\"SELECT * FROM private\")",
+      "framework": "generic",
+      "expected": {
+        "definition": 0,
+        "registration": 0,
+        "capability": [
+          "database.read"
+        ]
+      }
+    },
+    {
+      "id": "sql-write",
+      "source": "import sqlite3\ndb=sqlite3.connect(\"private\")\ndb.execute(\"UPDATE private SET a=?\", (1,))",
+      "framework": "generic",
+      "expected": {
+        "definition": 0,
+        "registration": 0,
+        "capability": [
+          "database.update"
+        ]
+      }
+    },
+    {
+      "id": "sql-delete",
+      "source": "import sqlite3\ndb=sqlite3.connect(\"private\")\ndb.execute(\"DELETE FROM private\")",
+      "framework": "generic",
+      "expected": {
+        "definition": 0,
+        "registration": 0,
+        "capability": [
+          "database.delete"
+        ]
+      }
+    },
+    {
+      "id": "http",
+      "source": "import requests\nrequests.post(\"https://private.invalid\")",
+      "framework": "generic",
+      "expected": {
+        "definition": 0,
+        "registration": 0,
+        "capability": [
+          "http.write",
+          "network.access"
+        ]
+      }
+    },
+    {
+      "id": "mail",
+      "source": "import smtplib\nc=smtplib.SMTP(\"private\")\nc.sendmail(\"a\",\"b\",\"secret\")",
+      "framework": "generic",
+      "expected": {
+        "definition": 0,
+        "registration": 0,
+        "capability": [
+          "messaging.send"
+        ]
+      }
+    },
+    {
+      "id": "subprocess",
+      "source": "import subprocess\nsubprocess.run([\"private\"])",
+      "framework": "generic",
+      "expected": {
+        "definition": 0,
+        "registration": 0,
+        "capability": [
+          "code.execution"
+        ]
+      }
+    },
+    {
+      "id": "financial",
+      "source": "import stripe\nstripe.Refund.create(charge=\"private\")",
+      "framework": "generic",
+      "expected": {
+        "definition": 0,
+        "registration": 0,
+        "capability": [
+          "financial.operation"
+        ]
+      }
+    },
+    {
+      "id": "identity",
+      "source": "from firebase_admin import auth\nauth.create_user(email=\"private\")",
+      "framework": "generic",
+      "expected": {
+        "definition": 0,
+        "registration": 0,
+        "capability": [
+          "identity.change"
+        ]
+      }
+    },
+    {
+      "id": "memory",
+      "source": "from langgraph.store.memory import InMemoryStore\nm=InMemoryStore()\nm.put((\"a\",),\"b\",{})",
+      "framework": "generic",
+      "expected": {
+        "definition": 0,
+        "registration": 0,
+        "capability": [
+          "memory.write"
+        ]
+      }
+    },
+    {
+      "id": "retrieval",
+      "source": "from langchain_community.retrievers import BM25Retriever\nr=BM25Retriever.from_documents([])\nr.invoke(\"secret\")",
+      "framework": "generic",
+      "expected": {
+        "definition": 0,
+        "registration": 0,
+        "capability": [
+          "retrieval.query"
+        ]
+      }
+    },
+    {
+      "id": "human",
+      "source": "from langgraph.types import interrupt\ninterrupt(\"secret\")",
+      "framework": "generic",
+      "expected": {
+        "definition": 0,
+        "registration": 0,
+        "capability": [
+          "human.confirmation"
+        ]
+      }
+    },
+    {
+      "id": "shadow",
+      "source": "import requests\nrequests=other\nrequests.delete(\"x\")",
+      "framework": "generic",
+      "expected": {
+        "definition": 0,
+        "registration": 0,
+        "capability": []
+      }
+    },
+    {
+      "id": "collision",
+      "source": "import requests\nrequests.post(\"x\")",
+      "framework": "generic",
+      "expected": {
+        "definition": 0,
+        "registration": 0,
+        "capability": []
+      },
+      "extra": {
+        "requests.py": "def post(x): pass"
+      }
+    },
+    {
+      "id": "unknown",
+      "source": "from agents import Agent\na=Agent(tools=dynamic())",
+      "framework": "openai_agents",
+      "expected": {
+        "definition": 0,
+        "registration": 0,
+        "capability": []
+      }
+    },
+    {
+      "id": "cross-module",
+      "source": "from agents import Agent\nfrom helper import f as x\na=Agent(tools=[x])",
+      "framework": "openai_agents",
+      "expected": {
+        "definition": 1,
+        "registration": 1,
+        "capability": []
+      },
+      "extra": {
+        "helper.py": "def f(): pass"
+      }
+    }
+  ]
+}

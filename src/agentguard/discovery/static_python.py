@@ -50,8 +50,10 @@ def analyze_files(files, *, reference, budget_seconds=5):
         raise StaticLimitError()
     deadline = time.monotonic() + budget_seconds
     findings, coverage = [], []
+    content_digests = {opaque(name):hashlib.sha256(data).hexdigest() for name,data in files.items()}
     nodes = 0
     definitions = {}
+    trees = {}
     entry_targets = []
     local_modules = {name[:-3].replace('/', '.').removesuffix('.__init__') for name in files if name.endswith('.py')}
 
@@ -68,7 +70,7 @@ def analyze_files(files, *, reference, budget_seconds=5):
         check()
         if len(findings) >= 1000:
             raise StaticLimitError()
-        findings.append(dict(kind=kind, file_digest=file_id, line=node.lineno,
+        findings.append(dict(kind=kind, file_digest=file_id, content_digest=content_digests[file_id], line=node.lineno,
                              end_line=node.end_lineno, rule_version=ANALYZER_VERSION,
                              rule_id=value.pop('rule_id','python.'+kind),
                              **value))
@@ -87,6 +89,7 @@ def analyze_files(files, *, reference, budget_seconds=5):
         except (RecursionError, MemoryError):
             raise StaticLimitError() from None
         tree.lineno=1;tree.end_lineno=data.count(b'\n')+1
+        trees[name] = tree
         emit('module', file_id, tree, symbol_digest=opaque(name))
         pending = [(tree, 0)]
         while pending:
@@ -206,6 +209,8 @@ def analyze_files(files, *, reference, budget_seconds=5):
             emit('entrypoint',definition_file,node,**{'async':isinstance(node,ast.AsyncFunctionDef)})
         else:
             gap(file_id,'entrypoint_resolution_unverified')
+    from agentguard.discovery.tool_python import analyze_tools
+    analyze_tools(trees, emit, gap, check)
     result = dict(analyzer='agentguard.static_python', version=ANALYZER_VERSION,
                   findings=findings, coverage=coverage)
     from agentguard.discovery.models import bounded_json
@@ -213,7 +218,7 @@ def analyze_files(files, *, reference, budget_seconds=5):
     return result
 
 
-def build_inventory(files, *, reference, binding, config, isolated=False):
+def build_inventory(files, *, reference, binding, config, isolated=False, runtime=None):
     """Bind byte-derived facts to an existing operation; no authority escalation.
 
     Uses the existing inventory adapter envelope until analyzer negotiation is
@@ -225,10 +230,10 @@ def build_inventory(files, *, reference, binding, config, isolated=False):
         raise ValueError('SOURCE_CHANGED')
     if isolated:
         from agentguard.discovery.worker import bounded_analyze
-        analyzed = bounded_analyze(files, reference=reference)
+        analyzed = bounded_analyze(files, reference=reference, **({'runtime':runtime} if runtime is not None else {}))
     else:
         analyzed = analyze_files(files, reference=reference)
-    evidence, findings, agents = [], [], []
+    evidence, findings, agents, capabilities = [], [], [], []
     for index, row in enumerate(analyzed['findings']):
         key = 'static_' + str(index)
         ev = 'evidence_' + str(index)
@@ -244,6 +249,32 @@ def build_inventory(files, *, reference, binding, config, isolated=False):
         if row['kind'] == 'entrypoint':
             agents.append(dict(id='entrypoint_'+str(index), kind='definition',
                                integration_profile='python', evidence=[ev]))
+        if row['kind'] == 'tool_definition':
+            capabilities.append(dict(id='tool_'+row['tool_digest'],kind='tool',dimension='potential',evidence=[ev],
+                                     properties=dict(symbol_digest=row['tool_digest'],parameters=row['parameters'],
+                                                     definition=True,registration=False)))
+        if row['kind'] == 'capability':
+            category=row['category']; family=category.split('.')[0]
+            kind='memory' if family=='memory' else 'retrieval' if family in {'retrieval','vector','embedding'} else 'model' if family=='model' else 'side_effect' if family in {'filesystem','database','messaging','financial','identity','code','browser','http'} and not category.endswith('.read') else 'resource'
+            capabilities.append(dict(id='potential_'+str(index),kind=kind,dimension='potential',evidence=[ev],
+                properties=dict(category=category,tool_digest=row['tool_digest'],rule_id=row['rule_id'],rule_version=row['tool_rule_version'])))
+    registered={r['tool_digest'] for r in analyzed['findings'] if r['kind']=='tool_registration'}
+    for c in capabilities:
+        if c['kind']=='tool':c['properties']['registration']=c['properties']['symbol_digest'] in registered
+    if runtime is not None:
+        from agentguard.discovery.contracts import contract_inventory
+        projected=analyzed['contracts'] if isolated else contract_inventory(runtime)
+        for index,row in enumerate(projected['findings']):
+            ev='contract_evidence_'+str(index); cid='contract_tool_'+str(index)
+            evidence.append(dict(id=ev,source_fingerprint=binding['source_fingerprint'],scope_digest=binding['scope_digest'],origin='contract',authority='customer_reported'))
+            capabilities.append(dict(id=cid,kind='tool',dimension='potential',evidence=[ev],properties=row))
+            findings.append(dict(id='contract_finding_'+str(index),subject=cid,kind='contract.tool',origin='contract',verification='structurally_validated',authority='customer_reported',evidence=[ev],value=row))
+        for reason in projected['coverage']:analyzed['coverage'].append(dict(reason=reason))
+        from agentguard.discovery.contracts import opaque
+        for index,name in enumerate(runtime.get('policy',{}).get('allowed_tools',[])):
+            ev='permission_evidence_'+str(index)
+            evidence.append(dict(id=ev,source_fingerprint=binding['source_fingerprint'],scope_digest=binding['scope_digest'],origin='declared',authority='customer_reported'))
+            capabilities.append(dict(id='permission_'+str(index),kind='tool',dimension='declared_permission',evidence=[ev],properties=dict(tool_digest=opaque(name),enforcement_verified=False)))
     # Keep coverage bounded even for many files with identical unresolved classes.
     reasons = sorted({row['reason'] for row in analyzed['coverage']})
     coverage = [dict(id='boundary_'+str(index), area='static_python', status='unknown', reason=reason)
@@ -252,4 +283,4 @@ def build_inventory(files, *, reference, binding, config, isolated=False):
         coverage = [dict(id='boundary_empty', area='static_python', status='unknown', reason='no_python_source')]
     return Inventory.model_validate(dict(schema_version=1, source_fingerprint=binding['source_fingerprint'],
         manifest_digest=binding['manifest_digest'], adapters=binding['adapters'], config=config,
-        evidence=evidence, findings=findings, agents=agents, coverage=coverage)).canonical()
+        evidence=evidence, findings=findings, agents=agents, capabilities=capabilities, coverage=coverage)).canonical()

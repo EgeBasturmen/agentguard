@@ -27,7 +27,7 @@ def inspect_claim(workspace, claim):
                                 content_digest=hashlib.sha256(b).hexdigest(), bytes=len(b)) for n,b in files.items()])
     if digest(manifest) != binding['manifest_digest']:
         raise ValueError('SOURCE_CHANGED')
-    inventory = build_inventory(files, reference=agent.reference, binding=binding, config=claim['config'], isolated=True)
+    inventory = build_inventory(files, reference=agent.reference, binding=binding, config=claim['config'], isolated=True, runtime=claim['runtime'])
     # Revalidate after analysis. This is a finite check, not a filesystem snapshot
     # or a guarantee against changes after this final check.
     again, observed = read_python_snapshot(workspace, agent.reference, agent.source_dir, agent.include_files)
