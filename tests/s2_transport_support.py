@@ -88,6 +88,100 @@ class DeadlineControl:
     def expire(self,timer):
         self.now=timer.started+timer.interval+.000001;timer.callback()
 
+
+recovery_metric_sink=lambda value:None
+
+
+class FunctionalRecovery(DeadlineControl):
+    """Real HTTP/state, explicitly scheduled functional time, not deadline proof.
+
+    Production request/budget arguments are unchanged. A real-time watchdog
+    prevents a broken test server from hanging; actual deadline/TLS behavior is
+    tested separately with the unmodified production timers and transport.
+    """
+    def __init__(self,case):
+        super().__init__();self.case=case;self.cache_io=[];self.rpc=[];self.backoffs=[]
+        self.received=0;self.receipt_returns=0;self.server=[];self.acks=0;self.error=None;self.policy=None
+
+    def install(self,monkeypatch,consumer):
+        from agentguard.management import delivery,rpc_deadline
+        from agentguard.management.cache import EvidenceCache
+        super().install(monkeypatch)
+        control=self;base_timer=rpc_deadline.threading.Timer
+        class GuardedTimer(base_timer):
+            def start(self):
+                super().start()
+                self.guard=threading.Timer(15,lambda:control.expire(self) if not self.cancelled else None)
+                self.guard.daemon=True;self.guard.start()
+            def cancel(self):
+                super().cancel();self.guard.cancel()
+        rpc_deadline.threading.Timer=GuardedTimer
+        original=delivery.deliver_pending;read=EvidenceCache.delivery;ack=EvidenceCache.acknowledge_delivery;request=Client.request
+        def scheduled(*a,**kw):
+            from dataclasses import asdict
+            self.policy=asdict(kw['policy'])
+            return original(*a,**kw,clock=self.monotonic,sleep=self.backoff,jitter=lambda low,high:high)
+        def cache_read(obj,*a,**kw):
+            start=time.monotonic()
+            try:return read(obj,*a,**kw)
+            finally:self.cache_io.append(dict(phase='read',host_seconds=time.monotonic()-start));self.now+=.001
+        def acknowledged(obj,*a,**kw):
+            start=time.monotonic()
+            try:
+                result=ack(obj,*a,**kw);self.acks+=1;return result
+            finally:self.cache_io.append(dict(phase='ack',host_seconds=time.monotonic()-start))
+        def measured(obj,path,*a,**kw):
+            start=time.monotonic();code='HTTP_JSON_COMPLETE'
+            try:return request(obj,path,*a,**kw)
+            except AccessError as error:code=error.code;raise
+            finally:
+                if path=='/api/runner/finish':
+                    self.rpc.append(dict(host_seconds=time.monotonic()-start,deadline_seconds=kw.get('timeout'),code=code));self.now+=.01
+        monkeypatch.setattr(delivery,'deliver_pending',scheduled)
+        monkeypatch.setattr(consumer,'deliver_pending',scheduled,raising=False)
+        monkeypatch.setattr(EvidenceCache,'delivery',cache_read)
+        monkeypatch.setattr(EvidenceCache,'acknowledge_delivery',acknowledged)
+        monkeypatch.setattr(Client,'request',measured)
+
+    def backoff(self,delay):self.backoffs.append(delay);self.now+=delay
+
+    def observe(self,monkeypatch,service,job):
+        original=service.finish
+        def finish(*a,**kw):
+            self.received+=1;start=time.monotonic();returned=False
+            try:
+                reply=original(*a,**kw);returned=True
+                self.receipt_returns+=int(reply.get('delivery_accepted') is True)
+                return reply
+            finally:
+                # _job_event is before commit. Read through a fresh connection
+                # after finish returns/raises to distinguish commit from rollback.
+                with service.status_db() as db:
+                    row=db.execute('SELECT state,result_hash FROM jobs WHERE id=?',(job,)).fetchone()
+                    committed=row is not None and row['result_hash'] is not None
+                    artifacts=db.execute('SELECT count(*) FROM artifacts WHERE job=?',(job,)).fetchone()[0]
+                    events=db.execute("SELECT count(*) FROM events WHERE job=? AND kind='completed'",(job,)).fetchone()[0]
+                    usage=db.execute("SELECT count(*) FROM usage WHERE job=? AND kind='lease_wall_seconds'",(job,)).fetchone()[0]
+                self.server.append(dict(returned=returned,host_seconds=time.monotonic()-start,committed=committed,artifacts=artifacts,completion_events=events,lease_usage=usage))
+        monkeypatch.setattr(service,'finish',finish)
+
+    def checked(self,call):
+        try:return call()
+        except Exception as error:
+            code=getattr(error,'code',None)
+            self.error=dict(exception_class=type(error).__name__,code=code if isinstance(code,str) and code.isupper() else None,
+                            attempts=getattr(error,'attempts',None),category=getattr(error,'category',None))
+            self.record()
+            raise AssertionError(json.dumps(self.metrics(),sort_keys=True)) from None
+
+    def metrics(self):
+        return dict(case=self.case,client_attempts=len(self.rpc),server_received=self.received,
+                    receipt_returns=self.receipt_returns,local_acknowledgements=self.acks,
+                    logical_elapsed=self.now,cache_io=self.cache_io,rpc=self.rpc,server=self.server,
+                    backoff_seconds=self.backoffs,policy=self.policy,error=self.error)
+
+    def record(self):recovery_metric_sink(self.metrics())
+
 def tls_fixture(directory):
     """Ephemeral test-only certificate; no committed key, no raw tool errors."""
     executable=shutil.which('openssl')

@@ -48,3 +48,4 @@ include scripts/s4_02_wheel_probe.py
 include scripts/s4_03_wheel_probe.py
 include tests/test_s4_tools.py
 include tests/fixtures/s4_tool_benchmark.json
+include tests/test_recovery_schedule.py

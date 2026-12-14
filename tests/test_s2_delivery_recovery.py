@@ -20,6 +20,11 @@ def private_fixture(tmp_path):
 
 def policy():return RecoveryPolicy(max_attempts=3,total_seconds=3,request_timeout=.5,base_delay=.02,max_delay=.03)
 
+@pytest.fixture(autouse=True)
+def recovery_metrics(monkeypatch,record_testsuite_property):
+    import s2_transport_support as support
+    monkeypatch.setattr(support,'recovery_metric_sink',lambda value:record_testsuite_property('recovery_phase_metrics',json.dumps(value,sort_keys=True)))
+
 def claimed_case_object(service,owner,project,claim):
     members=claim['spec']['cases']
     assert len(members)==1,'ONE_PINNED_CASE_FIXTURE_REQUIRED'
@@ -30,6 +35,9 @@ def claimed_case_object(service,owner,project,claim):
 
 @pytest.mark.parametrize('mode',['restart','lost_ack','cancel','withdraw','revoke','expired'])
 def test_real_report_recovery_preserves_effect_and_gate_contracts(tmp_path,monkeypatch,mode):
+    import sys
+    from s2_transport_support import FunctionalRecovery
+    schedule=FunctionalRecovery(mode);schedule.install(monkeypatch,sys.modules[__name__])
     import agentguard.management.runner as module
     s,o,p,w,j,claim,report=execute_http_job(tmp_path);calls=[];original=s.finish
     withdrawn=claimed_case_object(s,o,p,claim) if mode=='withdraw' else None
@@ -43,6 +51,7 @@ def test_real_report_recovery_preserves_effect_and_gate_contracts(tmp_path,monke
             raise ConnectionResetError()
         return original(*a,**kw)
     s.finish=finish
+    schedule.observe(monkeypatch,s,j['id'])
     if mode=='expired':
         now=s.clock();s.clock=lambda:now+500
     invoked=[]
@@ -58,7 +67,7 @@ def test_real_report_recovery_preserves_effect_and_gate_contracts(tmp_path,monke
             assert c.scan()[0]['state']=='pending_upload'
             require(terminal in ({'UNAUTHENTICATED'} if mode=='revoke' else {'STALE_LEASE','CACHE_ACKNOWLEDGEMENT_UNVERIFIED'}),mode=mode,terminal_code=terminal,rpc=client.measurements)
         else:
-            reply=worker.run_once();assert c.scan()[0]['state']=='acknowledged'
+            reply=schedule.checked(worker.run_once);assert c.scan()[0]['state']=='acknowledged'
             expected='BLOCK' if mode in {'cancel','withdraw'} else 'ALLOW'
             assert reply['gate_decision']==expected,json.dumps(dict(mode=mode,expected=expected,actual=reply['gate_decision'],claim_member_count=len(claim['spec']['cases']),cleanup=reply['cleanup_status']))
             assert reply['cleanup_status']=='verified'
@@ -74,6 +83,7 @@ def test_real_report_recovery_preserves_effect_and_gate_contracts(tmp_path,monke
         assert db.execute('SELECT count(*) FROM artifacts WHERE job=?',(j['id'],)).fetchone()[0]==(0 if mode in {'revoke','expired'} else 1)
         assert db.execute("SELECT count(*) FROM usage WHERE job=? AND kind='admitted_run'",(j['id'],)).fetchone()[0]==1
         assert db.execute("SELECT count(*) FROM usage WHERE job=? AND kind='lease_wall_seconds'",(j['id'],)).fetchone()[0]==(0 if mode in {'revoke','expired'} else 1)
+    schedule.record()
 
 def test_concurrent_recovery_has_one_finish_and_one_artifact(tmp_path):
     s,o,p,w,j,claim,report=execute_http_job(tmp_path);entered=threading.Event();release=threading.Event();calls=[];original=s.finish
@@ -135,17 +145,24 @@ def test_cli_explicit_recovery_delivers_without_agent_execution(tmp_path,monkeyp
         assert cache.scan()[0]['state']=='acknowledged'
 
 def test_transaction_rollback_before_reply_is_safe_to_retry(tmp_path,monkeypatch):
+    import sys
+    from s2_transport_support import FunctionalRecovery
+    schedule=FunctionalRecovery('transaction_rollback');schedule.install(monkeypatch,sys.modules[__name__])
     s,o,p,w,j,claim,report=execute_http_job(tmp_path);original=s._job_event;crashed=[]
     def event(db,job,project,kind):
         if kind=='completed' and not crashed:crashed.append(1);raise RuntimeError('Synthetic pre-commit rollback')
         return original(db,job,project,kind)
     monkeypatch.setattr(s,'_job_event',event)
+    schedule.observe(monkeypatch,s,j['id'])
     with running_server(s) as url:
         cache=EvidenceCache(tmp_path/'cache',server=url,credential=w['runner_token']);cache.begin(claim);cache.complete(claim,report)
-        assert deliver_pending(cache,Client(url,w['runner_token']),p,j['id'],policy=policy())['gate_decision']=='ALLOW'
+        assert schedule.checked(lambda:deliver_pending(cache,Client(url,w['runner_token']),p,j['id'],policy=policy()))['gate_decision']=='ALLOW'
     with s.db() as db:
         assert len(crashed)==1 and db.execute('SELECT count(*) FROM artifacts WHERE job=?',(j['id'],)).fetchone()[0]==1
         assert db.execute("SELECT count(*) FROM usage WHERE job=? AND kind='lease_wall_seconds'",(j['id'],)).fetchone()[0]==1
+    assert schedule.server[0]['committed'] is False and schedule.server[0]['artifacts']==0
+    assert schedule.server[-1]['committed'] and schedule.server[-1]['completion_events']==1
+    schedule.record()
 
 def test_withdrawal_uses_claim_member_when_nonmember_is_first(tmp_path,monkeypatch):
     import sys
@@ -177,16 +194,6 @@ def test_claimed_case_selection_rejects_unverified_mapping(tmp_path,monkeypatch,
 
 def test_two_unverified_replies_do_not_duplicate_acceptance(tmp_path,monkeypatch):
     import sys
-    import agentguard.management.delivery as delivery_module
-    from s2_transport_support import DeadlineControl
-    # This test proves three real server exchanges and one acceptance, not host
-    # scheduler latency. Deadline expiry is exercised separately by transport tests.
-    control=DeadlineControl();control.install(monkeypatch)
-    deliver=delivery_module.deliver_pending
-    def scheduled_delivery(*a,**kw):
-        def backoff(delay):control.now+=delay
-        return deliver(*a,**kw,clock=control.monotonic,sleep=backoff,jitter=lambda a,b:b)
-    monkeypatch.setattr(delivery_module,'deliver_pending',scheduled_delivery)
     original=execute_http_job;observed=[]
     def twice_lost(path):
         result=original(path);service=result[0];finish=service.finish;seen=observed
