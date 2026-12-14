@@ -22,6 +22,7 @@ window.AGWorkspace=(()=>{
   const discoveryRefresh=n('button','Keşif işlemlerini kontrol et');discoveryRefresh.id='discovery-refresh';discoveryRefresh.type='button';discovery.append(discoveryRefresh);
   const analyze=n('button','Seçili Python kaynağını statik analiz et');analyze.id='discovery-analyze';analyze.type='button';discovery.append(analyze);
   discovery.append(n('p','Statik Python analizi için runner --inspect-sources --discover-sources izinleriyle başlatılmalıdır. Yalnız kayıtlı kaynak kapsamı incelenir; framework execution veya davranış kanıtı oluşmaz.'));
+  discovery.append(n('p','Statik topoloji için güncel runner ve server ile ek --discover-topology izni gerekir. Eski runner sonuçları eksiksiz topoloji kabul edilmez.'));
   const discoveryState=n('p','Henüz kontrol edilmedi; keşif kullanılabilirliği bilinmiyor.');discoveryState.id='discovery-state';discoveryState.setAttribute('role','status');discovery.append(discoveryState);
   const discoveryRows=n('div');discoveryRows.id='discovery-rows';discovery.append(discoveryRows);inventory.after(discovery);
   const runner=n('section');runner.id='runners-view';runner.dataset.workspacePanel='runners';runner.append(n('h2','Kurulum ve bağlantı'));

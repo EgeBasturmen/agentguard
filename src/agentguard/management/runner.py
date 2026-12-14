@@ -58,13 +58,15 @@ def execute_spec(spec,source_root,*,cancel_event=None,allow_external=False,allow
 
 
 class PrivateRunner:
-    def __init__(self,client,*,source_root,cache_root,allow_external=False,allow_live_models=False,recovery_policy=None,inspect_sources=False,discover_sources=False):
+    def __init__(self,client,*,source_root,cache_root,allow_external=False,allow_live_models=False,recovery_policy=None,inspect_sources=False,discover_sources=False,discover_topology=False):
         from agentguard.management.delivery import RecoveryPolicy
         if recovery_policy is not None and not isinstance(recovery_policy,RecoveryPolicy):raise ValueError('Explicit recovery policy required')
         self.recovery_policy=recovery_policy
         if type(inspect_sources) is not bool:raise ValueError('Explicit source inspection grant required')
         if type(discover_sources) is not bool or discover_sources and not inspect_sources:raise ValueError('Discovery requires explicit source inspection grant')
         self.discover_sources=discover_sources
+        if type(discover_topology) is not bool or discover_topology and not discover_sources:raise ValueError('Topology requires explicit static discovery grant')
+        self.discover_topology=discover_topology
         from agentguard.management.store import identity
         self.inspect_sources=inspect_sources;self.inspection_root=Path(source_root).absolute();self.inspection_session=identity();self.inspection_supported=False;self.inspection_workspace=None
         self.client=client;self.source_root=Path(source_root).resolve(strict=True);self.cache=Path(cache_root).absolute();self.allow_external=allow_external;self.allow_live_models=allow_live_models
@@ -162,7 +164,9 @@ class PrivateRunner:
         from agentguard.discovery.producer import inspect_claim
         from agentguard.discovery.static_python import StaticLimitError
         try:
-            self.client.request('/api/runner/discovery-capabilities',dict(workspace_id=workspace,session=self.inspection_session,adapters=[dict(id='agentguard.static_python',version='1.0.0')]))
+            adapters=[dict(id='agentguard.static_python',version='1.0.0')]
+            if self.discover_topology:adapters.append(dict(id='agentguard.python_topology',version='1.0.0'))
+            self.client.request('/api/runner/discovery-capabilities',dict(workspace_id=workspace,session=self.inspection_session,adapters=adapters))
         except AccessError as error:
             if error.status==404:return None
             raise

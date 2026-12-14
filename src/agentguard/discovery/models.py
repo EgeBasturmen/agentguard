@@ -10,7 +10,7 @@ Authority=Literal['customer_reported','instrumented','controller_observed']
 Verification=Literal['unverified','structurally_validated','human_confirmed','conflicting']
 Refs=Annotated[list[ID],Field(max_length=1000)]
 RESULT_LIMIT=256*1024
-ADAPTERS={'agentguard.inventory':'1.0.0','agentguard.static_python':'1.0.0'}
+ADAPTERS={'agentguard.inventory':'1.0.0','agentguard.static_python':'1.0.0','agentguard.python_topology':'1.0.0'}
 
 
 def bounded_json(value,limit=RESULT_LIMIT):
@@ -55,7 +55,7 @@ class Entity(Model):
 
 
 class AgentNode(Entity):
-    kind:Literal['definition','instance']
+    kind:Literal['definition','construction','instance']
     definition:ID|None=None
     integration_profile:Literal['python','http','container','unknown']='unknown'
 
@@ -63,7 +63,7 @@ class AgentNode(Entity):
 class WorkflowEdge(Entity):
     source:ID
     target:ID
-    kind:Literal['handoff','delegation','message','shared_state','conditional','sequence']
+    kind:Literal['handoff','delegation','message','shared_state','conditional','sequence','parallel','membership']
     status:Literal['declared','observed','potential']='declared'
 
 
@@ -116,6 +116,7 @@ class Inventory(Model):
         if len(set(all_ids))!=len(all_ids):raise ValueError('DISCOVERY_DUPLICATE_ID')
         adapters=[a.id for a in self.adapters]
         if len(set(adapters))!=len(adapters):raise ValueError('DISCOVERY_DUPLICATE_ADAPTER')
+        if 'agentguard.python_topology' in adapters and 'agentguard.static_python' not in adapters:raise ValueError('DISCOVERY_TOPOLOGY_ADAPTER_REQUIRED')
         if len(self.findings)+len(self.agents)+len(self.edges)+len(self.capabilities)>1000:raise ValueError('DISCOVERY_ENTITY_LIMIT')
         evidence={e.id:e for e in self.evidence};agents={a.id:a for a in self.agents}
         subjects=set(agents)|{c.id for c in self.capabilities}|{e.id for e in self.edges}
@@ -126,11 +127,13 @@ class Inventory(Model):
                 if len(set(entity.evidence))!=len(entity.evidence) or set(entity.evidence)-evidence.keys():raise ValueError('DISCOVERY_DANGLING_EVIDENCE')
                 if not entity.evidence and not (isinstance(entity,Finding) and entity.status!='supported'):raise ValueError('DISCOVERY_EVIDENCE_REQUIRED')
         for a in self.agents:
-            if a.kind=='instance':
+            if a.kind in {'instance','construction'}:
                 if a.definition not in agents or agents[a.definition].kind!='definition':raise ValueError('DISCOVERY_DEFINITION_REQUIRED')
             elif a.definition is not None:raise ValueError('DISCOVERY_DEFINITION_RELATION')
         for edge in self.edges:
             if edge.source not in agents or edge.target not in agents:raise ValueError('DISCOVERY_INVALID_EDGE')
+        if any(a.kind=='construction' for a in self.agents) or any(e.kind in {'parallel','membership'} for e in self.edges):
+            if not any(a.id=='agentguard.python_topology' and a.version=='1.0.0' for a in self.adapters):raise ValueError('DISCOVERY_TOPOLOGY_ADAPTER_REQUIRED')
         for capability in self.capabilities:
             if capability.agent is not None and capability.agent not in agents:raise ValueError('DISCOVERY_INVALID_AGENT')
         for f in self.findings:

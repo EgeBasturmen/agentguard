@@ -49,3 +49,8 @@ include scripts/s4_03_wheel_probe.py
 include tests/test_s4_tools.py
 include tests/fixtures/s4_tool_benchmark.json
 include tests/test_recovery_schedule.py
+include scripts/s4_04_wheel_probe.py
+include scripts/test_s4_topology_ui.py
+include tests/test_s4_topology.py
+include tests/test_s4_topology_docker.py
+include tests/fixtures/s4_topology_benchmark.json

@@ -58,7 +58,8 @@ def main():
         data = json.loads(payload)
         files = {name: base64.b64decode(content, validate=True) for name, content in data['files'].items()}
         from agentguard.discovery.static_python import analyze_files
-        result = analyze_files(files, reference=data['reference'])
+        if type(data.get('topology',True)) is not bool:raise StaticLimitError()
+        result = analyze_files(files, reference=data['reference'],topology=data.get('topology',True))
         if data.get('contracts') is not None:
             from agentguard.discovery.contracts import contract_inventory
             result['contracts']=contract_inventory({'tools':data['contracts']})
@@ -70,13 +71,14 @@ def main():
     sys.stdout.write(json.dumps(result)); sys.stdout.flush()
 
 
-def bounded_analyze(files, *, reference, runtime=None):
+def bounded_analyze(files, *, reference, runtime=None, topology=True):
     contracts=None
     if runtime is not None:
         from agentguard.discovery.models import bounded_json
         contracts=[{k:v for k,v in row.items() if k in {'connector','contract','document'}} for row in runtime.get('tools',[])]
         bounded_json(contracts,128*1024)
-    payload = json.dumps(dict(files={k: base64.b64encode(v).decode('ascii') for k,v in files.items()}, reference=reference, contracts=contracts)).encode()
+    if type(topology) is not bool:raise StaticLimitError()
+    payload = json.dumps(dict(files={k: base64.b64encode(v).decode('ascii') for k,v in files.items()}, reference=reference, contracts=contracts,topology=topology)).encode()
     if len(payload) > 12*1024*1024:
         raise StaticLimitError()
     bootstrap = 'import sys;sys.path.insert(0,' + repr(str(Path(__file__).resolve().parents[2])) + ');from agentguard.discovery.worker import main;main()'

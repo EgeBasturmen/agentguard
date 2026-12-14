@@ -125,11 +125,11 @@ def enroll(server:str=typer.Option(...,'--server'),credential_file:Path=typer.Op
 
 @app.command('runner')
 def runner(server:str=typer.Option(...,'--server'),credential_file:Path=typer.Option(...,'--credential-file'),
-    workspace:Path=typer.Option(...,'--workspace'),cache:Path=typer.Option(...,'--cache'),once:bool=False,allow_external:bool=False,allow_live_models:bool=False,recover_pending:bool=False,inspect_sources:bool=False,discover_sources:bool=False):
+    workspace:Path=typer.Option(...,'--workspace'),cache:Path=typer.Option(...,'--cache'),once:bool=False,allow_external:bool=False,allow_live_models:bool=False,recover_pending:bool=False,inspect_sources:bool=False,discover_sources:bool=False,discover_topology:bool=False):
     from agentguard.management.runner import PrivateRunner
     def execute():
         from agentguard.management.delivery import RecoveryPolicy
-        worker=PrivateRunner(Client(server,credential(credential_file)),source_root=workspace,cache_root=cache,allow_external=allow_external,allow_live_models=allow_live_models,recovery_policy=RecoveryPolicy() if recover_pending else None,inspect_sources=inspect_sources,discover_sources=discover_sources)
+        worker=PrivateRunner(Client(server,credential(credential_file)),source_root=workspace,cache_root=cache,allow_external=allow_external,allow_live_models=allow_live_models,recovery_policy=RecoveryPolicy() if recover_pending else None,inspect_sources=inspect_sources,discover_sources=discover_sources,discover_topology=discover_topology)
         while True:
             result=worker.run_once()
             if result is not None:

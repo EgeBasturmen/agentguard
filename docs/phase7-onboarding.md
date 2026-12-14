@@ -335,3 +335,12 @@ API effects. It never invokes these tools. Registered OpenAPI metadata is parsed
 offline; MCP routes without a stored contract remain unknown. This is separate
 from runtime enforcement, observed actions, human approval and behavioral PASS.
 See [the supported profiles and trust boundaries](s4-03-tool-capability.md).
+
+## Optional static topology
+
+An upgraded private runner can explicitly opt in with `--inspect-sources
+--discover-sources --discover-topology`. This reads only the registered,
+hash-verified Python source scope; it does not execute agents, invoke tools or
+verify live communication. Existing static-only runners remain supported.
+Missing topology support means unknown coverage, not that no agents exist.
+See [S4-04 contracts and limitations](s4-04-topology.md).

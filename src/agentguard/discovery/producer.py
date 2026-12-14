@@ -8,7 +8,8 @@ from agentguard.management.objects import safe_runtime
 
 def inspect_claim(workspace, claim):
     binding = Binding.model_validate(claim['binding']).model_dump(mode='json')
-    if binding['adapters'] != [dict(id='agentguard.static_python', version='1.0.0')]:
+    if binding['adapters'] not in ([dict(id='agentguard.static_python', version='1.0.0')],
+        [dict(id='agentguard.python_topology',version='1.0.0'),dict(id='agentguard.static_python',version='1.0.0')]):
         raise ValueError('DISCOVERY_ADAPTER_UNSUPPORTED')
     if workspace_identity(workspace) != binding['workspace_id']:
         raise ValueError('SOURCE_CHANGED')

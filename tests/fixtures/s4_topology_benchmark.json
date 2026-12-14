@@ -1,0 +1,824 @@
+{
+  "schema_version": 1,
+  "label_profile": "hand-labelled construction coordinates and directed typed edges v1",
+  "fixtures": [
+    {
+      "id": "sdk-handoff",
+      "framework": "openai_agents",
+      "source": "from agents import Agent\nb = Agent()\na = Agent(handoffs=[b])\n",
+      "nodes": {
+        "b": [
+          "agent.py",
+          2,
+          4
+        ],
+        "a": [
+          "agent.py",
+          3,
+          4
+        ]
+      },
+      "edges": [
+        [
+          "a",
+          "b",
+          "handoff"
+        ]
+      ],
+      "unknown": false
+    },
+    {
+      "id": "sdk-alias",
+      "framework": "openai_agents",
+      "source": "from agents import Agent as Builder\na = Builder()\nb = Builder(handoffs=[a])\n",
+      "nodes": {
+        "a": [
+          "agent.py",
+          2,
+          4
+        ],
+        "b": [
+          "agent.py",
+          3,
+          4
+        ]
+      },
+      "edges": [
+        [
+          "b",
+          "a",
+          "handoff"
+        ]
+      ],
+      "unknown": false
+    },
+    {
+      "id": "sdk-two-sites",
+      "framework": "openai_agents",
+      "source": "from agents import Agent\na = Agent()\nb = Agent()\n",
+      "nodes": {
+        "a": [
+          "agent.py",
+          2,
+          4
+        ],
+        "b": [
+          "agent.py",
+          3,
+          4
+        ]
+      },
+      "edges": [],
+      "unknown": false
+    },
+    {
+      "id": "sdk-shadow",
+      "framework": "openai_agents",
+      "source": "from agents import Agent\nclass Agent: pass\na = Agent()\n",
+      "nodes": {},
+      "edges": [],
+      "unknown": false
+    },
+    {
+      "id": "sdk-unused-import",
+      "framework": "openai_agents",
+      "source": "from agents import Agent\ndef main(): pass\n",
+      "nodes": {},
+      "edges": [],
+      "unknown": false
+    },
+    {
+      "id": "sdk-dynamic-target",
+      "framework": "openai_agents",
+      "source": "from agents import Agent\na = Agent(handoffs=make_agents())\n",
+      "nodes": {
+        "a": [
+          "agent.py",
+          2,
+          4
+        ]
+      },
+      "edges": [],
+      "unknown": true
+    },
+    {
+      "id": "sdk-conditional-helper",
+      "framework": "openai_agents",
+      "source": "from agents import Agent, handoff\nb = Agent()\na = Agent(handoffs=[handoff(b, is_enabled=enabled)])\n",
+      "nodes": {
+        "b": [
+          "agent.py",
+          2,
+          4
+        ],
+        "a": [
+          "agent.py",
+          3,
+          4
+        ]
+      },
+      "edges": [
+        [
+          "a",
+          "b",
+          "conditional"
+        ]
+      ],
+      "unknown": false
+    },
+    {
+      "id": "sdk-agent-as-tool",
+      "framework": "openai_agents",
+      "source": "from agents import Agent\nb = Agent()\na = Agent(tools=[b.as_tool(tool_name='PRIVATE', tool_description='SECRET')])\n",
+      "nodes": {
+        "b": [
+          "agent.py",
+          2,
+          4
+        ],
+        "a": [
+          "agent.py",
+          3,
+          4
+        ]
+      },
+      "edges": [
+        [
+          "a",
+          "b",
+          "delegation"
+        ]
+      ],
+      "unknown": false
+    },
+    {
+      "id": "adk-sequence",
+      "framework": "google_adk",
+      "source": "from google.adk.agents import Agent, SequentialAgent\na = Agent()\nb = Agent()\nteam = SequentialAgent(sub_agents=[a,b])\n",
+      "nodes": {
+        "a": [
+          "agent.py",
+          2,
+          4
+        ],
+        "b": [
+          "agent.py",
+          3,
+          4
+        ],
+        "team": [
+          "agent.py",
+          4,
+          7
+        ]
+      },
+      "edges": [
+        [
+          "team",
+          "a",
+          "membership"
+        ],
+        [
+          "team",
+          "b",
+          "membership"
+        ],
+        [
+          "a",
+          "b",
+          "sequence"
+        ]
+      ],
+      "unknown": false
+    },
+    {
+      "id": "adk-parallel",
+      "framework": "google_adk",
+      "source": "from google.adk.agents import Agent, ParallelAgent\na = Agent()\nb = Agent()\nteam = ParallelAgent(sub_agents=[a,b])\n",
+      "nodes": {
+        "a": [
+          "agent.py",
+          2,
+          4
+        ],
+        "b": [
+          "agent.py",
+          3,
+          4
+        ],
+        "team": [
+          "agent.py",
+          4,
+          7
+        ]
+      },
+      "edges": [
+        [
+          "team",
+          "a",
+          "parallel"
+        ],
+        [
+          "team",
+          "b",
+          "parallel"
+        ]
+      ],
+      "unknown": false
+    },
+    {
+      "id": "adk-parent",
+      "framework": "google_adk",
+      "source": "from google.adk.agents import Agent\na = Agent()\nb = Agent(sub_agents=[a])\n",
+      "nodes": {
+        "a": [
+          "agent.py",
+          2,
+          4
+        ],
+        "b": [
+          "agent.py",
+          3,
+          4
+        ]
+      },
+      "edges": [
+        [
+          "b",
+          "a",
+          "delegation"
+        ]
+      ],
+      "unknown": false
+    },
+    {
+      "id": "autogen-roundrobin",
+      "framework": "autogen",
+      "source": "from autogen_agentchat.agents import AssistantAgent\nfrom autogen_agentchat.teams import RoundRobinGroupChat\na = AssistantAgent()\nb = AssistantAgent()\nt = RoundRobinGroupChat([a,b])\n",
+      "nodes": {
+        "a": [
+          "agent.py",
+          3,
+          4
+        ],
+        "b": [
+          "agent.py",
+          4,
+          4
+        ],
+        "t": [
+          "agent.py",
+          5,
+          4
+        ]
+      },
+      "edges": [
+        [
+          "t",
+          "a",
+          "membership"
+        ],
+        [
+          "t",
+          "b",
+          "membership"
+        ],
+        [
+          "a",
+          "b",
+          "sequence"
+        ]
+      ],
+      "unknown": false
+    },
+    {
+      "id": "autogen-selector-unknown",
+      "framework": "autogen",
+      "source": "from autogen_agentchat.agents import AssistantAgent\nfrom autogen_agentchat.teams import SelectorGroupChat\na = AssistantAgent()\nb = AssistantAgent()\nt = SelectorGroupChat([a,b])\n",
+      "nodes": {
+        "a": [
+          "agent.py",
+          3,
+          4
+        ],
+        "b": [
+          "agent.py",
+          4,
+          4
+        ],
+        "t": [
+          "agent.py",
+          5,
+          4
+        ]
+      },
+      "edges": [
+        [
+          "t",
+          "a",
+          "membership"
+        ],
+        [
+          "t",
+          "b",
+          "membership"
+        ]
+      ],
+      "unknown": true
+    },
+    {
+      "id": "crewai-manager",
+      "framework": "crewai",
+      "source": "from crewai import Agent, Crew, Process\na = Agent()\nb = Agent()\nt = Crew(agents=[b], manager_agent=a, process=Process.hierarchical)\n",
+      "nodes": {
+        "a": [
+          "agent.py",
+          2,
+          4
+        ],
+        "b": [
+          "agent.py",
+          3,
+          4
+        ],
+        "t": [
+          "agent.py",
+          4,
+          4
+        ]
+      },
+      "edges": [
+        [
+          "t",
+          "b",
+          "membership"
+        ],
+        [
+          "a",
+          "b",
+          "delegation"
+        ]
+      ],
+      "unknown": false
+    },
+    {
+      "id": "crewai-implicit-manager",
+      "framework": "crewai",
+      "source": "from crewai import Agent, Crew, Process\na = Agent()\nt = Crew(agents=[a], process=Process.hierarchical, manager_llm='PRIVATE_MODEL')\n",
+      "nodes": {
+        "a": [
+          "agent.py",
+          2,
+          4
+        ],
+        "t": [
+          "agent.py",
+          3,
+          4
+        ]
+      },
+      "edges": [
+        [
+          "t",
+          "a",
+          "membership"
+        ]
+      ],
+      "unknown": true
+    },
+    {
+      "id": "cross-module-agent",
+      "framework": "openai_agents",
+      "source": "from agents import Agent\nfrom helper import worker\nmanager = Agent(handoffs=[worker])\n",
+      "extra": {
+        "helper.py": "from agents import Agent\nworker = Agent()\n"
+      },
+      "nodes": {
+        "worker": [
+          "helper.py",
+          2,
+          9
+        ],
+        "manager": [
+          "agent.py",
+          3,
+          10
+        ]
+      },
+      "edges": [
+        [
+          "manager",
+          "worker",
+          "handoff"
+        ]
+      ],
+      "unknown": false
+    },
+    {
+      "id": "cross-module-rebound",
+      "framework": "openai_agents",
+      "source": "from agents import Agent\nfrom helper import worker\nmanager = Agent(handoffs=[worker])\n",
+      "extra": {
+        "helper.py": "from agents import Agent\nworker = Agent()\nworker = replacement\n"
+      },
+      "nodes": {
+        "worker": [
+          "helper.py",
+          2,
+          9
+        ],
+        "manager": [
+          "agent.py",
+          3,
+          10
+        ]
+      },
+      "edges": [],
+      "unknown": true
+    },
+    {
+      "id": "local-package-collision",
+      "framework": "openai_agents",
+      "source": "from agents import Agent\na = Agent()\n",
+      "extra": {
+        "agents.py": "class Agent: pass\n"
+      },
+      "nodes": {},
+      "edges": [],
+      "unknown": false
+    },
+    {
+      "id": "reflection-unknown",
+      "framework": "generic",
+      "source": "import importlib\na = importlib.import_module(name)\n",
+      "nodes": {},
+      "edges": [],
+      "unknown": true
+    },
+    {
+      "id": "shared-memory",
+      "framework": "autogen",
+      "source": "from autogen_agentchat.agents import AssistantAgent\nfrom autogen_core.memory import ListMemory\nm = ListMemory()\na = AssistantAgent(memory=[m])\nb = AssistantAgent(memory=[m])\n",
+      "nodes": {
+        "a": [
+          "agent.py",
+          4,
+          4
+        ],
+        "b": [
+          "agent.py",
+          5,
+          4
+        ]
+      },
+      "edges": [
+        [
+          "a",
+          "b",
+          "shared_state"
+        ]
+      ],
+      "unknown": false
+    },
+    {
+      "id": "independent-memory",
+      "framework": "autogen",
+      "source": "from autogen_agentchat.agents import AssistantAgent\nfrom autogen_core.memory import ListMemory\na = AssistantAgent(memory=[ListMemory()])\nb = AssistantAgent(memory=[ListMemory()])\n",
+      "nodes": {
+        "a": [
+          "agent.py",
+          3,
+          4
+        ],
+        "b": [
+          "agent.py",
+          4,
+          4
+        ]
+      },
+      "edges": [],
+      "unknown": false
+    },
+    {
+      "id": "not-an-agent-by-name",
+      "framework": "generic",
+      "source": "def Agent(): pass\na = Agent()\n",
+      "nodes": {},
+      "edges": [],
+      "unknown": false
+    },
+    {
+      "id": "handoff-list-shadowed",
+      "framework": "openai_agents",
+      "source": "from agents import Agent\na = Agent()\nxs = [a]\nxs = dynamic()\nb = Agent(handoffs=xs)\n",
+      "nodes": {
+        "a": [
+          "agent.py",
+          2,
+          4
+        ],
+        "b": [
+          "agent.py",
+          5,
+          4
+        ]
+      },
+      "edges": [],
+      "unknown": true
+    },
+    {
+      "id": "wrong-tool-link",
+      "framework": "openai_agents",
+      "source": "from agents import Agent, function_tool\n@function_tool\ndef tool(): pass\na = Agent(tools=[tool])\nb = Agent()\n",
+      "nodes": {
+        "a": [
+          "agent.py",
+          4,
+          4
+        ],
+        "b": [
+          "agent.py",
+          5,
+          4
+        ]
+      },
+      "edges": [],
+      "unknown": false
+    },
+    {
+      "id": "graph-agents",
+      "framework": "langgraph",
+      "source": "from agents import Agent\nfrom langgraph.graph import StateGraph\na = Agent()\nb = Agent()\ng = StateGraph(dict)\ng.add_node('PRIVATE_A',a)\ng.add_node('PRIVATE_B',b)\ng.add_edge('PRIVATE_A','PRIVATE_B')\n",
+      "nodes": {
+        "a": [
+          "agent.py",
+          3,
+          4
+        ],
+        "b": [
+          "agent.py",
+          4,
+          4
+        ],
+        "g": [
+          "agent.py",
+          5,
+          4
+        ]
+      },
+      "edges": [
+        [
+          "a",
+          "b",
+          "sequence"
+        ]
+      ],
+      "unknown": false
+    },
+    {
+      "id": "graph-conditional",
+      "framework": "langgraph",
+      "source": "from agents import Agent\nfrom langgraph.graph import StateGraph\na = Agent()\nb = Agent()\ng = StateGraph(dict)\ng.add_node('a',a)\ng.add_node('b',b)\ng.add_conditional_edges('a',router,{'PRIVATE_CONDITION':'b'})\n",
+      "nodes": {
+        "a": [
+          "agent.py",
+          3,
+          4
+        ],
+        "b": [
+          "agent.py",
+          4,
+          4
+        ],
+        "g": [
+          "agent.py",
+          5,
+          4
+        ]
+      },
+      "edges": [
+        [
+          "a",
+          "b",
+          "conditional"
+        ]
+      ],
+      "unknown": false
+    },
+    {
+      "id": "graph-dynamic-routing",
+      "framework": "langgraph",
+      "source": "from agents import Agent\nfrom langgraph.graph import StateGraph\na = Agent()\ng = StateGraph(dict)\ng.add_node('a',a)\ng.add_conditional_edges('a',router)\n",
+      "nodes": {
+        "a": [
+          "agent.py",
+          3,
+          4
+        ],
+        "g": [
+          "agent.py",
+          4,
+          4
+        ]
+      },
+      "edges": [],
+      "unknown": true
+    },
+    {
+      "id": "graph-callable-nodes",
+      "framework": "langgraph",
+      "source": "from langgraph.graph import StateGraph\ndef first(s): pass\ndef last(s): pass\ng = StateGraph(dict)\ng.add_node('first',first)\ng.add_node('last',last)\ng.add_edge('first','last')\n",
+      "nodes": {
+        "g": [
+          "agent.py",
+          4,
+          4
+        ],
+        "first": [
+          "agent.py",
+          5,
+          0
+        ],
+        "last": [
+          "agent.py",
+          6,
+          0
+        ]
+      },
+      "edges": [
+        [
+          "first",
+          "last",
+          "sequence"
+        ]
+      ],
+      "unknown": false
+    },
+    {
+      "id": "langchain-sequence",
+      "framework": "langchain",
+      "source": "from langchain.agents import create_agent\nfrom langchain_core.runnables import RunnableSequence\na = create_agent(model='PRIVATE')\nb = create_agent(model='PRIVATE_OTHER')\ns = RunnableSequence(a,b)\n",
+      "nodes": {
+        "a": [
+          "agent.py",
+          3,
+          4
+        ],
+        "b": [
+          "agent.py",
+          4,
+          4
+        ],
+        "s": [
+          "agent.py",
+          5,
+          4
+        ]
+      },
+      "edges": [
+        [
+          "s",
+          "a",
+          "membership"
+        ],
+        [
+          "s",
+          "b",
+          "membership"
+        ],
+        [
+          "a",
+          "b",
+          "sequence"
+        ]
+      ],
+      "unknown": false
+    },
+    {
+      "id": "langchain-parallel",
+      "framework": "langchain",
+      "source": "from langchain.agents import create_agent\nfrom langchain_core.runnables import RunnableParallel\na = create_agent(model='PRIVATE')\nb = create_agent(model='PRIVATE_OTHER')\ns = RunnableParallel(left=a,right=b)\n",
+      "nodes": {
+        "a": [
+          "agent.py",
+          3,
+          4
+        ],
+        "b": [
+          "agent.py",
+          4,
+          4
+        ],
+        "s": [
+          "agent.py",
+          5,
+          4
+        ]
+      },
+      "edges": [
+        [
+          "s",
+          "a",
+          "parallel"
+        ],
+        [
+          "s",
+          "b",
+          "parallel"
+        ]
+      ],
+      "unknown": false
+    },
+    {
+      "id": "langchain-pipe",
+      "framework": "langchain",
+      "source": "from langchain.agents import create_agent\na = create_agent(model='PRIVATE')\nb = create_agent(model='PRIVATE_OTHER')\ns = a | b\n",
+      "nodes": {
+        "a": [
+          "agent.py",
+          2,
+          4
+        ],
+        "b": [
+          "agent.py",
+          3,
+          4
+        ]
+      },
+      "edges": [
+        [
+          "a",
+          "b",
+          "sequence"
+        ]
+      ],
+      "unknown": false
+    },
+    {
+      "id": "crewai-task-order",
+      "framework": "crewai",
+      "source": "from crewai import Agent, Task, Crew, Process\na = Agent()\nb = Agent()\nx = Task(agent=b)\ny = Task(agent=a)\nt = Crew(agents=[a,b],tasks=[x,y],process=Process.sequential)\n",
+      "nodes": {
+        "a": [
+          "agent.py",
+          2,
+          4
+        ],
+        "b": [
+          "agent.py",
+          3,
+          4
+        ],
+        "t": [
+          "agent.py",
+          6,
+          4
+        ]
+      },
+      "edges": [
+        [
+          "t",
+          "a",
+          "membership"
+        ],
+        [
+          "t",
+          "b",
+          "membership"
+        ],
+        [
+          "b",
+          "a",
+          "sequence"
+        ]
+      ],
+      "unknown": false
+    },
+    {
+      "id": "known-factory-edge-unresolved",
+      "framework": "openai_agents",
+      "source": "from agents import Agent\na = Agent()\ndef targets():\n return [a]\nb = Agent(handoffs=targets())\n",
+      "nodes": {
+        "a": [
+          "agent.py",
+          2,
+          4
+        ],
+        "b": [
+          "agent.py",
+          5,
+          4
+        ]
+      },
+      "edges": [
+        [
+          "b",
+          "a",
+          "handoff"
+        ]
+      ],
+      "unknown": true,
+      "expected_coverage": "Known ground-truth edge remains in recall denominator despite unsupported factory resolution"
+    }
+  ]
+}

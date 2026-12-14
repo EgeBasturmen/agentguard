@@ -21,6 +21,7 @@ MAX_OPERATIONS=100
 def checked_adapters(adapters):
     if not isinstance(adapters,list) or not 1<=len(adapters)<=16:raise AccessError('DISCOVERY_ADAPTER_UNSUPPORTED',400)
     rows=[Adapter.model_validate(a).model_dump() for a in adapters]
+    if any(a['id']=='agentguard.python_topology' for a in rows) and not any(a['id']=='agentguard.static_python' for a in rows):raise AccessError('DISCOVERY_ADAPTER_UNSUPPORTED',400)
     if len({a['id'] for a in rows})!=len(rows) or any(ADAPTERS.get(a['id'])!=a['version'] for a in rows):raise AccessError('DISCOVERY_ADAPTER_UNSUPPORTED',400)
     return sorted(rows,key=lambda a:a['id'])
 

@@ -38,7 +38,7 @@ def opaque(value):
     return hashlib.sha256(value.encode('utf-8')).hexdigest()
 
 
-def analyze_files(files, *, reference, budget_seconds=5):
+def analyze_files(files, *, reference, budget_seconds=5, topology=True):
     """Analyze explicit files only. No path access, eval, or literal disclosure.
 
     Module-level bindings are interpreted in source order. Nested scopes are
@@ -211,6 +211,9 @@ def analyze_files(files, *, reference, budget_seconds=5):
             gap(file_id,'entrypoint_resolution_unverified')
     from agentguard.discovery.tool_python import analyze_tools
     analyze_tools(trees, emit, gap, check)
+    if topology:
+        from agentguard.discovery.topology_python import analyze_topology
+        analyze_topology(trees, emit, gap, check, reference)
     result = dict(analyzer='agentguard.static_python', version=ANALYZER_VERSION,
                   findings=findings, coverage=coverage)
     from agentguard.discovery.models import bounded_json
@@ -228,12 +231,16 @@ def build_inventory(files, *, reference, binding, config, isolated=False, runtim
     from agentguard.discovery.models import Inventory
     if source_digest(files) != binding['source_fingerprint']:
         raise ValueError('SOURCE_CHANGED')
+    topology=any(a['id']=='agentguard.python_topology' and a['version']=='1.0.0' for a in binding['adapters'])
     if isolated:
         from agentguard.discovery.worker import bounded_analyze
-        analyzed = bounded_analyze(files, reference=reference, **({'runtime':runtime} if runtime is not None else {}))
+        analyzed = bounded_analyze(files, reference=reference,topology=topology, **({'runtime':runtime} if runtime is not None else {}))
     else:
-        analyzed = analyze_files(files, reference=reference)
-    evidence, findings, agents, capabilities = [], [], [], []
+        analyzed = analyze_files(files, reference=reference,topology=topology)
+    evidence, findings, agents, capabilities, edges = [], [], [], [], []
+    topology_evidence={};bindings=[];resources=[]
+    def entity_budget():
+        if len(findings)+len(agents)+len(capabilities)+len(edges)>1000:raise StaticLimitError()
     for index, row in enumerate(analyzed['findings']):
         key = 'static_' + str(index)
         ev = 'evidence_' + str(index)
@@ -246,7 +253,7 @@ def build_inventory(files, *, reference, binding, config, isolated=False, runtim
                              evidence=[ev], value=dict(row, analyzer=analyzed['analyzer'])))
         # Only the registered entrypoint is identified as an agent definition.
         # Arbitrary Python definitions are never promoted into agents.
-        if row['kind'] == 'entrypoint':
+        if row['kind'] == 'entrypoint' and not topology:
             agents.append(dict(id='entrypoint_'+str(index), kind='definition',
                                integration_profile='python', evidence=[ev]))
         if row['kind'] == 'tool_definition':
@@ -258,9 +265,50 @@ def build_inventory(files, *, reference, binding, config, isolated=False, runtim
             kind='memory' if family=='memory' else 'retrieval' if family in {'retrieval','vector','embedding'} else 'model' if family=='model' else 'side_effect' if family in {'filesystem','database','messaging','financial','identity','code','browser','http'} and not category.endswith('.read') else 'resource'
             capabilities.append(dict(id='potential_'+str(index),kind=kind,dimension='potential',evidence=[ev],
                 properties=dict(category=category,tool_digest=row['tool_digest'],rule_id=row['rule_id'],rule_version=row['tool_rule_version'])))
+        if row['kind']=='topology_node':
+            identity='node_'+row['site_digest'];topology_evidence[identity]=ev
+            agents.append(dict(id=identity,kind=row['node_kind'],definition='node_'+row['definition_digest'] if row['definition_digest'] else None,integration_profile='python',evidence=[ev]))
+            findings[-1]['subject']=identity
+        elif row['kind']=='topology_edge':
+            eid='edge_'+str(index)
+            edges.append(dict(id=eid,source='node_'+row['source'],target='node_'+row['target'],kind=row['relation'],status='potential',evidence=[ev]))
+            findings[-1]['subject']=eid
+        elif row['kind']=='topology_tool':bindings.append((row,ev))
+        elif row['kind']=='topology_resource':resources.append((row,ev))
+        elif row['kind'] in {'topology_configuration','topology_intervention'}:findings[-1]['subject']='node_'+row['agent']
+        entity_budget()
     registered={r['tool_digest'] for r in analyzed['findings'] if r['kind']=='tool_registration'}
     for c in capabilities:
         if c['kind']=='tool':c['properties']['registration']=c['properties']['symbol_digest'] in registered
+    for edge in edges:
+        edge['evidence']=sorted(set(edge['evidence']+[topology_evidence[edge['source']],topology_evidence[edge['target']]]))
+    original=list(capabilities);seen=set()
+    for row,ev in bindings:
+        agent='node_'+row['agent'];tool=row['tool_digest']
+        for cap in original:
+            if (cap['properties'].get('symbol_digest') or cap['properties'].get('tool_digest'))!=tool:continue
+            cid='bound_'+opaque(cap['id']+':'+row['agent'])
+            if cid in seen:continue
+            seen.add(cid)
+            capabilities.append(dict(cap,id=cid,agent=agent,evidence=sorted(set(cap['evidence']+[ev,topology_evidence[agent]]))))
+            entity_budget()
+    for row,ev in resources:
+        cid='resource_'+opaque(row['resource_digest']+':'+row['agent'])
+        if cid in seen:continue
+        seen.add(cid)
+        capabilities.append(dict(id=cid,kind=row['resource_kind'],agent='node_'+row['agent'],dimension='potential',evidence=[ev],properties=dict(resource_digest=row['resource_digest'],rule_id=row['rule_id'])))
+        entity_budget()
+    # Exposure along a static relation is a potential destination capability,
+    # never a claimed observed transfer, escalation or policy violation.
+    for edge in edges:
+        if edge['kind'] not in {'handoff','delegation','sequence','conditional','parallel'}:continue
+        categories=sorted({c['properties'].get('category') for c in capabilities if c.get('agent')==edge['target'] and c['kind']=='side_effect' and c['properties'].get('category')})
+        for category in categories:
+            relevant=[c for c in capabilities if c.get('agent')==edge['target'] and c['properties'].get('category')==category]
+            refs=sorted(set(edge['evidence']+[e for c in relevant for e in c['evidence']]))
+            findings.append(dict(id='transition_'+str(len(findings)),kind='python.topology_effect_transfer',subject=edge['id'],origin='static',verification='structurally_validated',authority='customer_reported',evidence=refs,
+                value=dict(category=category,dimension='potential',effect_observed=False,transfer_observed=False,rule_version='1.0.0')))
+            entity_budget()
     if runtime is not None:
         from agentguard.discovery.contracts import contract_inventory
         projected=analyzed['contracts'] if isolated else contract_inventory(runtime)
@@ -270,11 +318,11 @@ def build_inventory(files, *, reference, binding, config, isolated=False, runtim
             capabilities.append(dict(id=cid,kind='tool',dimension='potential',evidence=[ev],properties=row))
             findings.append(dict(id='contract_finding_'+str(index),subject=cid,kind='contract.tool',origin='contract',verification='structurally_validated',authority='customer_reported',evidence=[ev],value=row))
         for reason in projected['coverage']:analyzed['coverage'].append(dict(reason=reason))
-        from agentguard.discovery.contracts import opaque
+        from agentguard.discovery.contracts import opaque as contract_opaque
         for index,name in enumerate(runtime.get('policy',{}).get('allowed_tools',[])):
             ev='permission_evidence_'+str(index)
             evidence.append(dict(id=ev,source_fingerprint=binding['source_fingerprint'],scope_digest=binding['scope_digest'],origin='declared',authority='customer_reported'))
-            capabilities.append(dict(id='permission_'+str(index),kind='tool',dimension='declared_permission',evidence=[ev],properties=dict(tool_digest=opaque(name),enforcement_verified=False)))
+            capabilities.append(dict(id='permission_'+str(index),kind='tool',dimension='declared_permission',evidence=[ev],properties=dict(tool_digest=contract_opaque(name),enforcement_verified=False)))
     # Keep coverage bounded even for many files with identical unresolved classes.
     reasons = sorted({row['reason'] for row in analyzed['coverage']})
     coverage = [dict(id='boundary_'+str(index), area='static_python', status='unknown', reason=reason)
@@ -283,4 +331,4 @@ def build_inventory(files, *, reference, binding, config, isolated=False, runtim
         coverage = [dict(id='boundary_empty', area='static_python', status='unknown', reason='no_python_source')]
     return Inventory.model_validate(dict(schema_version=1, source_fingerprint=binding['source_fingerprint'],
         manifest_digest=binding['manifest_digest'], adapters=binding['adapters'], config=config,
-        evidence=evidence, findings=findings, agents=agents, capabilities=capabilities, coverage=coverage)).canonical()
+        evidence=evidence, findings=findings, agents=agents,edges=edges, capabilities=capabilities, coverage=coverage)).canonical()
