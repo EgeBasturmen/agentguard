@@ -36,8 +36,9 @@ jobs:
   tests-and-wheel:
     needs: workflow-lint
     runs-on: ${{ matrix.os }}
-    # Measured Windows 3.11 integration alone took 19m29s; browser/wheel checks remain mandatory.
-    timeout-minutes: ${{ matrix.os == 'windows-2022' && matrix.python == '3.11' && 35 || 25 }}
+    # Windows 3.11 runs Chromium; Windows 3.12 hit 25m before ACL/build/wheel.
+    # Measured remaining work projects about 27m; reserve 35m for these profiles.
+    timeout-minutes: ${{ matrix.os == 'windows-2022' && (matrix.python == '3.11' || matrix.python == '3.12') && 35 || 25 }}
     strategy:
       fail-fast: false
       matrix:
