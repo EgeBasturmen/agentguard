@@ -1,4 +1,6 @@
-"""Synthetic core-status UI only; never a framework-discovery success demo."""
+"""Synthetic core-status UI only; never a framework-discovery success demo.
+PYTEST_DONT_REWRITE: synthetic credentials must not appear in assertion locals.
+"""
 import sys
 from pathlib import Path
 import pytest
@@ -116,13 +118,22 @@ def test_real_tool_inventory_and_potential_effects_are_not_runtime_proof(workspa
     root=tmp_path/'tools';root.mkdir();secure_fixture_directory(root)
     s,owner,project,runner,source,operation,claim=tool_claim(root)
     result=inspect_claim(source,claim)
-    s.finish_discovery(runner['runner_token'],operation=operation['id'],lease=claim['lease'],result=result)
+    receipt=s.finish_discovery(runner['runner_token'],operation=operation['id'],lease=claim['lease'],result=result)
     with running_server(s) as url:
         page.set_viewport_size(dict(width=viewport[0],height=viewport[1]))
         page.goto(url);page.locator('#token').fill(owner);page.locator('#login button').click()
         expect(page.locator('#projects')).to_have_value(project);open_status(page)
-        page.locator('#discovery-refresh').click()
-        page.locator('#discovery-rows button').click()
+        with page.expect_response(lambda response:response.request.method=='GET' and '/projects/'+project+'/' in response.url and response.url.endswith('/discoveries?limit=25')) as refreshed:
+            page.locator('#discovery-refresh').click()
+        listing=refreshed.value.json()
+        assert refreshed.value.ok and {row['id'] for row in listing['items']}=={operation['id']}
+        selected=next(row for row in listing['items'] if row['id']==operation['id'])
+        assert selected['state']=='completed' and selected['revision']==receipt['revision']
+        # Runtime upload adds another button inside discovery-rows. Wait until
+        # both tasks exist, then target the bound static action by exact name.
+        expect(page.locator('#runtime-observation-form')).to_be_attached()
+        expect(page.locator('#discovery-rows > article')).to_have_count(1)
+        page.get_by_role('button',exact=True,name='Statik analiz bulgularını göster').click()
         expect(page.locator('#discovery-rows')).to_contain_text('Tool envanteri')
         expect(page.locator('#discovery-rows')).to_contain_text('filesystem.delete')
         expect(page.locator('#discovery-rows')).to_contain_text('runtime gozlemi')
