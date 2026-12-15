@@ -12,6 +12,7 @@ from agentguard.management.operations import Operations
 from agentguard.management.source_inspection import SourceInspections
 from agentguard.management.scenarios import Scenarios
 from agentguard.management.discovery import Discoveries
+from agentguard.management.runtime_observation import RuntimeObservations
 
-class ControlPlane(Discoveries,WorkspaceOverview,ExecutionReports,Authoring,Scenarios,SourceInspections,Operations,Pilot,Results,Queue,Objects,Auth,Store):
+class ControlPlane(RuntimeObservations,Discoveries,WorkspaceOverview,ExecutionReports,Authoring,Scenarios,SourceInspections,Operations,Pilot,Results,Queue,Objects,Auth,Store):
     pass

@@ -54,3 +54,9 @@ include scripts/test_s4_topology_ui.py
 include tests/test_s4_topology.py
 include tests/test_s4_topology_docker.py
 include tests/fixtures/s4_topology_benchmark.json
+include docs/s4-05-runtime-observation.md
+include scripts/s4_05_wheel_probe.py
+include scripts/test_s4_runtime_ui.py
+include tests/test_s4_runtime_observation.py
+include tests/test_s4_runtime_docker.py
+include tests/fixtures/s4_runtime_benchmark.json

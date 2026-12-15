@@ -94,7 +94,7 @@ class CoverageBoundary(Model):
 class Inventory(Model):
     schema_version:int=Field(ge=1,le=1)
     source_fingerprint:Hash
-    manifest_digest:Hash
+    manifest_digest:Hash|None
     adapters:list[Adapter]=Field(min_length=1,max_length=16)
     config:dict[str,Any]=Field(default_factory=dict)
     evidence:list[Evidence]=Field(default_factory=list,max_length=1000)
@@ -115,6 +115,7 @@ class Inventory(Model):
         all_ids=[x.id for group in groups for x in group]
         if len(set(all_ids))!=len(all_ids):raise ValueError('DISCOVERY_DUPLICATE_ID')
         adapters=[a.id for a in self.adapters]
+        if self.manifest_digest is None and 'agentguard.runtime_observation' not in adapters:raise ValueError('DISCOVERY_MANIFEST_REQUIRED')
         if len(set(adapters))!=len(adapters):raise ValueError('DISCOVERY_DUPLICATE_ADAPTER')
         if 'agentguard.python_topology' in adapters and 'agentguard.static_python' not in adapters:raise ValueError('DISCOVERY_TOPOLOGY_ADAPTER_REQUIRED')
         if len(self.findings)+len(self.agents)+len(self.edges)+len(self.capabilities)>1000:raise ValueError('DISCOVERY_ENTITY_LIMIT')

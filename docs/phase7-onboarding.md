@@ -344,3 +344,12 @@ hash-verified Python source scope; it does not execute agents, invoke tools or
 verify live communication. Existing static-only runners remain supported.
 Missing topology support means unknown coverage, not that no agents exist.
 See [S4-04 contracts and limitations](s4-04-topology.md).
+
+# Runtime observation from an existing test
+
+The Agents discovery view can inspect a completed behavioral job using its
+matching canonical private report, with explicit disclosure to the controller.
+It stores bounded metadata and starts no second execution. Redacted downloads
+are not valid input. Static and runtime evidence, worker sessions and native
+agent instances remain separate. See [S4-05 runtime observation](s4-05-runtime-observation.md)
+for authorization, privacy, legacy-job and observability limits.

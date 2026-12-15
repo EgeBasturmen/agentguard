@@ -188,6 +188,7 @@ class Queue:
             role=self._current_role(db,dict(workspace=project['workspace'],project=None,user=job['creator']),job['project'])
             if 'run:write' not in ROLES.get(role,()):return 'DISPATCH_CREATOR_AUTHORITY_REVOKED'
             stored=json.loads(job['spec']);current=self._suite_spec(db,job['project'],stored['suite_id'])
+            if stored.get('connection_id') is not None and stored['connection_id']!=current['connection_id']:return 'DISPATCH_SPEC_CHANGED'
             if current['connection'].get('source_registration') and not self._source_connection_current(db,job['project'],current['connection']):return 'DISPATCH_SOURCE_REGISTRATION_UNVERIFIED'
             if any(digest(current[key])!=digest(stored[key]) for key in ('snapshot','cases','connection')):
                 return 'DISPATCH_SPEC_CHANGED'

@@ -210,7 +210,7 @@ class Objects:
         for pin in snapshot.cases:
             case,review=repo.admission(snapshot,pin);cases.append(dict(case=case.model_dump(mode='json'),review=review))
         connection=json.loads(self._object(db,project,value['connection'],'connection')['payload'])
-        return dict(snapshot=value['snapshot'],cases=cases,connection=connection)
+        return dict(snapshot=value['snapshot'],cases=cases,connection=connection,connection_id=value['connection'])
 
     def suite_spec(self,token,project,suite):
         with self.db() as db:

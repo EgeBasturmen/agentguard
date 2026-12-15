@@ -15,6 +15,7 @@ from agentguard.management.redaction import reject_credentials, redact
 from agentguard.management.limits import PLANS, logical_storage
 
 DOMAINS={kind:('agentguard.discovery.'+kind+'.v1\0').encode() for kind in ('operation','revision','part','capabilities')}
+DOMAINS.update({kind:('agentguard.discovery.'+kind+'.v1\0').encode() for kind in ('observation','observation_part')})
 MAX_OPERATIONS=100
 
 

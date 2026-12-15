@@ -45,6 +45,12 @@ def dispatch(service,method,path,token,data,query):
     project=parts[2];tail=parts[3:]
     offset=int(query.get('offset',['0'])[0]);limit=int(query.get('limit',['50'])[0])
     if method=='GET':
+        if tail==['runtime-observations']:
+            if set(query)-{'limit'} or any(len(v)!=1 for v in query.values()):raise AccessError('OBSERVATION_INVALID_QUERY',400)
+            return service.runtime_observations(token,project,limit=limit)
+        if len(tail)==2 and tail[0]=='runtime-observations':
+            if query:raise AccessError('OBSERVATION_INVALID_QUERY',400)
+            return service.runtime_observation(token,project,tail[1])
         if tail==['discoveries']:
             if set(query)-{'offset','limit'}:raise AccessError('DISCOVERY_INVALID_PAGE',400)
             return service.discovery_operations(token,project,offset=offset,limit=limit)
@@ -95,6 +101,9 @@ def dispatch(service,method,path,token,data,query):
         if tail[0]=='artifacts' and len(tail)==2:return service.artifact(token,project,tail[1],query.get('grant',[''])[0])
         if tail[0]=='feedback' and len(tail)==2:return service.feedback_item(token,project,tail[1])
     if method=='POST':
+        if tail==['runtime-observations']:
+            if query or set(data)!={'job_id','report','static_revision','request_key'}:raise AccessError('OBSERVATION_INVALID_REQUEST',400)
+            return service.create_runtime_observation(token,project,**data)
         if tail==['discoveries']:
             if query:raise AccessError('DISCOVERY_INVALID_QUERY',400)
             return service.request_discovery(token,project,**data)

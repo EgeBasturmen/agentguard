@@ -291,6 +291,9 @@ print(json.dumps({"version": distribution.version, "python": sys.version.split()
         topology_probe=work/'s4_04_wheel_probe.py'
         topology_probe.write_bytes(Path(__file__).with_name('s4_04_wheel_probe.py').read_bytes())
         details.update(json.loads(run([python,'-I',topology_probe])))
+        runtime_probe=work/'s4_05_wheel_probe.py'
+        runtime_probe.write_bytes(Path(__file__).with_name('s4_05_wheel_probe.py').read_bytes())
+        details.update(json.loads(run([python,'-I',runtime_probe])))
         details.update({"wheel": wheel.name, "runtime_only": True, "outside_checkout": True,
                         "console_cli": True, "verdict_parity": True, "status": "passed"})
         return details
