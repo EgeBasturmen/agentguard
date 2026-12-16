@@ -25,6 +25,7 @@ window.AGWorkspace=(()=>{
   discovery.append(n('p','Statik topoloji için güncel runner ve server ile ek --discover-topology izni gerekir. Eski runner sonuçları eksiksiz topoloji kabul edilmez.'));
   const discoveryState=n('p','Henüz kontrol edilmedi; keşif kullanılabilirliği bilinmiyor.');discoveryState.id='discovery-state';discoveryState.setAttribute('role','status');discovery.append(discoveryState);
   const discoveryRows=n('div');discoveryRows.id='discovery-rows';discovery.append(discoveryRows);inventory.after(discovery);
+  const unified=n('div');unified.id='discovery-dashboard-host';discovery.before(unified);
   const runner=n('section');runner.id='runners-view';runner.dataset.workspacePanel='runners';runner.append(n('h2','Kurulum ve bağlantı'));
   const setup=el('runner-setup-commands').closest('details');setup.classList.add('runner-installation');runner.append(setup);
   const sourceLink=n('button','Runner kurulumu ve güvenli komutlar');sourceLink.type='button';sourceLink.dataset.go='runners';el('source-runner-guidance').after(sourceLink);

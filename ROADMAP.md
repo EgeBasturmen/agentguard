@@ -387,3 +387,14 @@ Dashboard geliştirmesi çekirdeği geciktirir	Önce iki farklı capability ile 
 AgentGuard’ın tekrar kullanılabilir ürünü “her müşteri için tool yazan ekip” değildir. Ürün; agent, tool ve environment bağlantılarını ortak sözleşmeye taşıyan; senaryoları üreten/yöneten; kanıtları toplayan ve sürüm kararını açıklayan motordur.
 
 Birinci öncelik: doğru sonuç + güvenilir execution. İkinci: farklı agent/tool ortamlarına bağlanma. Üçüncü: senaryo üretimi ve güçlü evaluation. Dördüncü: CI ve kullanıcı deneyimi. Beşinci: sürdürülebilir hosted operasyon. Sektörel paketler opsiyonel genişlemedir; core mimari sektör bağımsız kalır.
+
+
+## S4-06 future product design inputs (not implemented)
+
+Runner onboarding simplification, a least-privilege GitHub App, PR regression,
+automatic configuration suggestions, runner-owned observation projection, native
+framework instrumentation and policy-based continuous testing require separate
+design and authorization. Current discovery remains bounded and evidence-bound.
+Independent customer pilots and paid-LLM validation are not synthetic acceptance.
+AI proposals must not replace human approval or deterministic release gates.
+See docs/runner-owned-observation-design.md for the unchanged disclosure boundary.

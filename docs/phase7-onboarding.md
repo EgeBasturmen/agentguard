@@ -353,3 +353,13 @@ It stores bounded metadata and starts no second execution. Redacted downloads
 are not valid input. Static and runtime evidence, worker sessions and native
 agent instances remain separate. See [S4-05 runtime observation](s4-05-runtime-observation.md)
 for authorization, privacy, legacy-job and observability limits.
+# Unified discovery workspace
+
+The Agents screen separates static architecture, tools/capabilities, runtime
+observations, evidence/coverage and history. Select the connection first. A sole
+verified compatible static revision can be selected automatically; ambiguous
+revisions require a choice. Runtime source jobs are connection-scoped and must
+still have valid retained evidence. Uploading a private canonical report remains
+explicit and requires unchecked-by-default consent. No dashboard navigation
+starts execution or grants release authority. See
+[S4-06](s4-06-discovery-experience.md) for limits and unknown/stale states.

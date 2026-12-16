@@ -101,6 +101,9 @@ jobs:
       - name: Verify existing-evidence runtime observation in real Windows Chromium
         if: runner.os == 'Windows' && matrix.python == '3.11'
         run: python -m pytest -q scripts/test_s4_runtime_ui.py --junitxml=artifacts/s4-05-runtime-ui.xml
+      - name: Verify unified discovery views and explicit disclosure in real Windows Chromium
+        if: matrix.os == 'windows-2022' && matrix.python == '3.11'
+        run: python -m pytest -q scripts/test_s4_dashboard_ui.py --junitxml=artifacts/s4-06-dashboard-ui.xml
       - name: Verify synthetic backup and restore with Windows private storage
         if: matrix.os == 'windows-2022' && matrix.python == '3.11'
         run: python scripts/check_sprint1_restore.py --result artifacts/sprint1-synthetic-restore-windows.json
@@ -183,6 +186,8 @@ jobs:
         run: python -m pytest -q scripts/test_s4_topology_ui.py --junitxml=artifacts/s4-04-topology-ui.xml
       - name: Verify existing-evidence runtime observation in real Chromium
         run: python -m pytest -q scripts/test_s4_runtime_ui.py --junitxml=artifacts/s4-05-runtime-ui.xml
+      - name: Verify unified discovery views and explicit disclosure in real Chromium
+        run: python -m pytest -q scripts/test_s4_dashboard_ui.py --junitxml=artifacts/s4-06-dashboard-ui.xml
       - name: Isolated synthetic backup and restore preserves Sprint 1 approval pins
         run: python scripts/check_sprint1_restore.py --result artifacts/sprint1-synthetic-restore.json
       - name: Operator-assisted payment, cancellation and primary-data deletion browser journey (no real payment)

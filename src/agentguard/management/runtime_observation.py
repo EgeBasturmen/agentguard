@@ -13,6 +13,54 @@ from agentguard.management.redaction import redact
 
 
 class RuntimeObservations:
+    def runtime_observation_jobs(self, token, project, connection, *, offset=0, limit=20):
+        if type(offset) is not int or not 0<=offset<=10000 or type(limit) is not int or not 1<=limit<=50:
+            raise AccessError('OBSERVATION_INVALID_QUERY',400)
+        with self.status_db() as db:
+            self._auth(db,token,project,'artifact:read');self._auth(db,token,project,'project:read')
+            self._object(db,project,check_id(connection),'connection')
+            rows=db.execute("SELECT id,created FROM jobs WHERE project=? AND state='completed' AND json_extract(spec,'$.connection_id')=? ORDER BY created DESC,id DESC LIMIT ? OFFSET ?",(project,connection,limit+1,offset)).fetchall()
+            items=[]
+            for row in rows[:limit]:
+                try:
+                    binding,_,_,_,_=self._observation_context(db,project,row['id'],None)
+                    items.append(dict(id=row['id'],created=row['created'],eligible=True,source_fingerprint=binding['source_fingerprint']))
+                except AccessError:
+                    items.append(dict(id=row['id'],created=row['created'],eligible=False,reason='EVIDENCE_OR_AUTHORITY_UNAVAILABLE'))
+            result=dict(schema_version=1,project=project,connection=connection,items=items,has_more=len(rows)>limit,offset=offset,limit=limit,agent_invoked=False,authorizes_release=False)
+            fields=json.loads(db.execute('SELECT redact FROM projects WHERE id=?',(project,)).fetchone()[0])
+            if digest(redact(result,fields))!=digest(result):raise AccessError('OBSERVATION_POLICY_WITHHELD',409)
+            return result
+
+    def runtime_observation_options(self, token, project, job_id):
+        """Only custody-verified compatible revisions; no report transfer.
+
+        This is a readonly convenience, not an admission or execution endpoint.
+        Publication rechecks all bindings; a selection cannot reserve authority.
+        """
+        with self.status_db() as db:
+            self._auth(db, token, project, 'artifact:read')
+            self._auth(db, token, project, 'project:read')
+            binding, _, _, _, _ = self._observation_context(db, project, job_id, None)
+            _, rows = self._connection_discovery_rows(db, project, binding['connection'])
+            candidates=[];uncertain=False
+            for row, operation in rows:
+                state=self._discovery_binding_current(db, operation)
+                if operation.get('revision') and state=='unknown':uncertain=True
+                if not operation.get('revision') or state != 'current':
+                    continue
+                if operation['binding']['source_fingerprint'] != binding['source_fingerprint']:
+                    continue
+                selected, _, _, _, _ = self._observation_context(db, project, job_id, operation['revision'])
+                candidates.append(dict(id=operation['revision'], operation=row['id'], created=row['created'],
+                    source_fingerprint=selected['source_fingerprint'], manifest_digest=selected['manifest_digest']))
+            result=dict(schema_version=1, project=project, connection=binding['connection'], job=job_id,
+                candidates=candidates, automatic_revision=candidates[0]['id'] if len(candidates)==1 and not uncertain else None,
+                agent_invoked=False, authorizes_release=False, report_required=True)
+            fields=json.loads(db.execute('SELECT redact FROM projects WHERE id=?',(project,)).fetchone()[0])
+            if digest(redact(result,fields))!=digest(result):raise AccessError('OBSERVATION_POLICY_WITHHELD',409)
+            return result
+
     def _observation_context(self,db,project,job_id,static_revision,*,historical=False):
         job=db.execute('SELECT * FROM jobs WHERE id=? AND project=?',(check_id(job_id),project)).fetchone()
         if job is None:raise AccessError('NOT_FOUND',404)
@@ -113,13 +161,19 @@ class RuntimeObservations:
             if digest(redacted)!=digest(view):raise AccessError('OBSERVATION_POLICY_WITHHELD',409)
             return redacted
 
-    def runtime_observations(self,token,project,*,limit=20):
-        if type(limit) is not int or not 1<=limit<=50:raise AccessError('OBSERVATION_INVALID_QUERY',400)
+    def runtime_observations(self,token,project,*,limit=20,offset=0,connection=None):
+        if type(limit) is not int or not 1<=limit<=50 or type(offset) is not int or not 0<=offset<=100:raise AccessError('OBSERVATION_INVALID_QUERY',400)
         with self.status_db() as db:
             self._auth(db,token,project,'artifact:read');self._auth(db,token,project,'project:read')
-            rows=db.execute("SELECT id FROM objects WHERE project=? AND kind='discovery_observation' ORDER BY created DESC,id DESC LIMIT ?",(project,limit+1)).fetchall()
+            if connection is not None:self._object(db,project,check_id(connection),'connection')
+            rows=db.execute("SELECT id,created FROM objects WHERE project=? AND kind='discovery_observation' ORDER BY created DESC,id DESC LIMIT 101",(project,)).fetchall()
+            if len(rows)>100:raise AccessError('OBSERVATION_QUERY_LIMIT',409)
             items=[]
-            for row in rows[:limit]:
+            for row in rows:
                 value=self._discovery_load(db,project,row['id'],'observation')
-                items.append(dict(id=row['id'],job=value['binding']['job'],connection=value['binding']['connection'],source_fingerprint=value['binding']['source_fingerprint'],static_revision=value['binding']['static_revision'],validity='not_rechecked',authorizes_release=False))
-            return dict(items=items,has_more=len(rows)>limit,limit=limit,authorizes_release=False)
+                if connection is not None and value['binding']['connection']!=connection:continue
+                items.append(dict(id=row['id'],created=row['created'],job=value['binding']['job'],connection=value['binding']['connection'],source_fingerprint=value['binding']['source_fingerprint'],static_revision=value['binding']['static_revision'],validity='not_rechecked',authorizes_release=False))
+            result=dict(items=items[offset:offset+limit],has_more=offset+limit<len(items),limit=limit,offset=offset,authorizes_release=False)
+            fields=json.loads(db.execute('SELECT redact FROM projects WHERE id=?',(project,)).fetchone()[0])
+            if digest(redact(result,fields))!=digest(result):raise AccessError('OBSERVATION_POLICY_WITHHELD',409)
+            return result

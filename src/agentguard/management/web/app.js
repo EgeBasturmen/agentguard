@@ -3,6 +3,7 @@ if(!window.AGWorkspace)throw Error('WORKSPACE_ASSET_UNVERIFIED');
 AGWorkspace.prepareShell();
 let workspaceData=null,overviewVersion=0,settingsVersion=0;
 let discoveryVersion=0;
+let discoveryDashboard=null;
 let discoveryIntent={busy:false,key:null,connection:null};
 let projectIntent={version:0,busy:false,unknown:false,checked:false};
 let enrollmentIntent={version:0,busy:false,unknown:false,timer:null};
@@ -23,7 +24,7 @@ const text=(node,value)=>{node.textContent=typeof value==='string'?value:JSON.st
 function node(tag,value){const n=document.createElement(tag);if(value!==undefined)text(n,value);return n;}
 function clearPrivate(resetForms=false){viewEpoch++;resetDiscovery();resetWorkspace(resetForms);resetRunState(resetForms);resetAuthoring(resetForms);resetScenarioState(resetForms);resetConnectionWizard(resetForms);for(const id of ['runner-status','cases','runs','evidence','enrollment','comparison','usage','pilot','connections','suites','funnel','operations','account-info'])el(id).replaceChildren();el('delete-account').querySelector('button').disabled=true;renderGenerationContext();currentCases=[];updateExecutionButtons();for(const url of downloadUrls)URL.revokeObjectURL(url);downloadUrls.clear();if(resetForms){delete document.body.dataset.workspaceView;delete document.body.dataset.scenarioMode;for(const form of document.querySelectorAll('form'))if(form.id!=='login')form.reset();}}
 function staleView(){const error=Error('STALE_VIEW_DISCARDED');error.stale=true;return error;}
-function resetDiscovery(){discoveryVersion++;discoveryIntent={busy:false,key:null,connection:null};el('discovery-analyze').disabled=false;el('discovery-rows').replaceChildren();text(el('discovery-state'),'Henüz kontrol edilmedi; keşif kullanılabilirliği bilinmiyor.');el('discovery-refresh').disabled=false;}
+function resetDiscovery(){if(discoveryDashboard)discoveryDashboard.reset();discoveryVersion++;discoveryIntent={busy:false,key:null,connection:null};el('discovery-analyze').disabled=false;el('discovery-rows').replaceChildren();text(el('discovery-state'),'Henüz kontrol edilmedi; keşif kullanılabilirliği bilinmiyor.');el('discovery-refresh').disabled=false;}
 function renderTopology(output,inventory){
  const panel=node('section');panel.className='discovery-topology';panel.style.overflowWrap='anywhere';panel.append(node('h4','Statik topoloji'));
  const supported=Array.isArray(inventory.adapters)&&inventory.adapters.some(a=>a.id==='agentguard.python_topology'&&a.version==='1.0.0');
@@ -62,14 +63,17 @@ async function loadDiscovery(){
  }catch(error){if(!current())return;el('discovery-rows').replaceChildren();text(el('discovery-state'),error.message==='NOT_FOUND'?'Bu sunucu discovery API’sini desteklemiyor. Mevcut kaynak incelemesi ve manuel bağlantı yolunu kullanın.':'Keşif durumu doğrulanamadı; boş veya başarılı sayılmadı.');}
  finally{if(current()){el('discovery-refresh').disabled=false;loadRuntimeObservations(scope,current);}}
 }
-async function loadRuntimeObservations(scope,scopeCurrent){
+async function loadRuntimeObservations(scope,scopeCurrent,host=el('discovery-rows'),preferredRevision=null){
+ if(!scopeCurrent())return;
+ if(el('runtime-observations'))el('runtime-observations').remove();
  const connection=el('connections').value;
+ const guided=host!==el('discovery-rows');
  const current=()=>scopeCurrent()&&connection===el('connections').value;
  const panel=node('details');panel.id='runtime-observations';panel.append(node('summary','Mevcut testlerden runtime gözlemleri'));
  const status=node('p','Gözlem kayıtları kontrol ediliyor…');status.setAttribute('role','status');
- const output=node('div');output.id='runtime-observation-output';panel.append(node('p','Bu işlem yeni test çalıştırmaz. Sonlu müşteri-runner kanıtlarını inceler; native agent instance, eksiksiz kapsam veya yayın yetkisi değildir.'),status,output);el('discovery-rows').append(panel);
+ const output=node('div');output.id='runtime-observation-output';panel.append(node('p','Bu işlem yeni test çalıştırmaz. Sonlu müşteri-runner kanıtlarını inceler; native agent instance, eksiksiz kapsam veya yayın yetkisi değildir.'),status,output);host.append(panel);
  try{
-  const listing=await api('projects/'+scope+'/runtime-observations?limit=20');if(!current())return;
+  const listing=guided?{items:[],has_more:false,authorizes_release:false}:await api('projects/'+scope+'/runtime-observations?limit=20');if(!current())return;
   if(!Array.isArray(listing.items)||listing.authorizes_release!==false||typeof listing.has_more!=='boolean')throw Error('UNVERIFIED');
   for(const row of listing.items.filter(r=>r.connection===connection)){
    if(!/^[0-9a-f]{32}$/.test(row.id)||row.authorizes_release!==false)throw Error('UNVERIFIED');
@@ -79,26 +83,54 @@ async function loadRuntimeObservations(scope,scopeCurrent){
   }
   text(status,listing.has_more?'İlk 20 kayıt incelendi; seçili bağlantı dışındaki kayıtlar gösterilmez.':'Seçili bağlantının bu sayfadaki kayıtları gösteriliyor; gözlenmeyen davranışlar bilinmiyor.');
   const form=node('form');form.id='runtime-observation-form';
-  const jobs=await api('projects/'+scope+'/execution-catalogue?limit=25');if(!current())return;
-  if(!Array.isArray(jobs.items))throw Error('UNVERIFIED');
+  const jobs=await api(guided?'projects/'+scope+'/connections/'+connection+'/observation-jobs?limit=20':'projects/'+scope+'/execution-catalogue?limit=25');if(!current())return;
+  if(!Array.isArray(jobs.items)||(guided&&(jobs.schema_version!==1||jobs.project!==scope||jobs.connection!==connection||jobs.agent_invoked!==false||jobs.authorizes_release!==false||typeof jobs.has_more!=='boolean'||jobs.items.length>20)))throw Error('UNVERIFIED');
   const select=node('select');select.id='runtime-job';select.required=true;select.append(new Option('Kaynak davranış testini seçin',''));
-  for(const job of jobs.items.filter(j=>j.connection?.id===connection&&j.stored_state==='completed'&&j.execution_type==='behavioral'))select.append(new Option(job.id,job.id));
+  for(const job of jobs.items.filter(j=>guided?j.eligible===true:j.connection?.id===connection&&j.stored_state==='completed'&&j.execution_type==='behavioral'))select.append(new Option('Test kaydı '+job.id.slice(0,8),job.id));
   const file=node('input');file.id='runtime-report';file.type='file';file.accept='.json,application/json';file.required=true;
-  const revision=node('input');revision.id='runtime-static-revision';revision.pattern='[0-9a-f]{32}';
+  const revision=node('select');revision.id='runtime-static-revision';revision.required=true;revision.append(new Option('Önce kaynak testi seçin',''));
+  const manual=node('input');manual.id='runtime-static-manual';manual.pattern='[0-9a-f]{32}';
+  const advanced=node('details');advanced.append(node('summary','Gelişmiş manuel revision bağı'),node('label','Yalnız doğrulanabilir mevcut kimlik · '));advanced.lastElementChild.append(manual);form.append(advanced);
   const consent=node('input');consent.id='runtime-disclosure';consent.type='checkbox';consent.required=true;
-  for(const [label,input] of [['Kaynak test',select],['Canonical private rapor',file],['Statik discovery revision kimliği (isteğe bağlı)',revision],['Private raporun bu yetkili controller ile paylaşımını kabul ediyorum.',consent]]){const field=node('label',label);field.append(input);form.append(field);}
+  for(const [label,input] of [['Kaynak test',select],['Canonical private rapor',file],['Statik discovery revision kimliği (isteğe bağlı)',revision],['Private raporun bu yetkili controller ile paylaşımını kabul ediyorum.',consent]]){const field=node('label',label);input.setAttribute('aria-label',label);field.append(input);form.append(field);}
   form.append(node('p','Private rapor doğrulama için gönderilir; controller yalnız sınırlı metadata projection saklar. Redacted export kabul edilmez. Bu paylaşımı istemiyorsanız devam etmeyin.'));
   const submit=node('button','Mevcut kanıtı incele');submit.type='submit';form.append(submit);panel.append(form);
+  let optionVersion=0;
+  revision.addEventListener('change',()=>{manual.required=revision.value==='__manual__';if(manual.required){advanced.open=true;manual.focus();}});
+  select.addEventListener('change',async()=>{
+   const version=++optionVersion,job=select.value;revision.replaceChildren(new Option('Uyumlu revision kayıtları kontrol ediliyor',''));submit.disabled=true;
+   if(!job){submit.disabled=false;return;}
+   try{const options=await api('projects/'+scope+'/runs/'+job+'/observation-options');if(!current()||version!==optionVersion||job!==select.value)return;
+    if(options.schema_version!==1||options.project!==scope||options.connection!==connection||options.job!==job||options.agent_invoked!==false||options.authorizes_release!==false||!Array.isArray(options.candidates)||options.candidates.length>100)throw Error('UNVERIFIED');
+    revision.replaceChildren(new Option(options.candidates.length>1?'Birden fazla eşleşme var; açıkça seçin':'Statik bağı seçin',''),new Option('Statik bağ olmadan · kapsam bilinmiyor','__none__'));
+    for(const [i,candidate] of options.candidates.entries()){if(!/^[0-9a-f]{32}$/.test(candidate.id))throw Error('UNVERIFIED');revision.append(new Option('Uyumlu statik sürüm '+(i+1),candidate.id));}
+    if(options.automatic_revision!==null&&(options.candidates.length!==1||options.candidates[0].id!==options.automatic_revision))throw Error('UNVERIFIED');
+    revision.value=preferredRevision&&options.candidates.some(c=>c.id===preferredRevision)?preferredRevision:options.automatic_revision||(options.candidates.length===0?'__none__':'');
+    revision.append(new Option('Gelişmiş manuel kimlik kullan','__manual__'));text(status,revision.value&&revision.value!=='__none__'?'Uyumlu revision kimlik bağlarıyla seçildi.':options.candidates.length?'Uyumluluk veya seçim belirsiz; açık seçim gerekir.':'Uyumlu statik kayıt yok; runtime kapsamı bağımsız ve sınırlıdır.');
+   }catch{if(current()&&version===optionVersion){revision.replaceChildren(new Option('Uyumluluk doğrulanamadı; açık seçim gerekir',''),new Option('Statik bağ olmadan · kapsam bilinmiyor','__none__'),new Option('Gelişmiş manuel kimlik kullan','__manual__'));text(status,'Bu server uyumluluk seçimini desteklemiyor veya kanıt doğrulanamadı. Otomatik bağ kurulmadı.');}}
+   finally{if(current()&&version===optionVersion)submit.disabled=false;}
+  });
+  if(jobs.has_more&&guided){
+   let offset=20;const more=node('button','Daha fazla kaynak test');more.type='button';form.append(more);
+   more.addEventListener('click',async()=>{more.disabled=true;try{
+    const next=await api('projects/'+scope+'/connections/'+connection+'/observation-jobs?limit=20&offset='+offset);if(!current())return;
+    if(next.schema_version!==1||next.project!==scope||next.connection!==connection||next.agent_invoked!==false||next.authorizes_release!==false||!Array.isArray(next.items)||next.items.length>20||typeof next.has_more!=='boolean'||next.offset!==offset)throw Error('UNVERIFIED');
+    for(const job of next.items){if(!/^[0-9a-f]{32}$/.test(job.id)||typeof job.eligible!=='boolean')throw Error('UNVERIFIED');if(job.eligible&&!Array.from(select.options).some(o=>o.value===job.id))select.append(new Option('Test kaydı '+job.id.slice(0,8),job.id));}
+    offset+=20;more.disabled=!next.has_more;
+   }catch{if(current())text(status,'Sonraki test sayfası doğrulanamadı; mevcut seçim korundu.');}});
+  }else if(jobs.has_more)form.append(node('p','Test listesi sınırlı; ilk sayfa gösteriliyor. Tüm test kapsamı değildir.'));
   let intent=null,busy=false;
   form.addEventListener('submit',async event=>{event.preventDefault();if(busy||!current()||!form.reportValidity())return;busy=true;submit.disabled=true;
    try{if(file.files.length!==1||file.files[0].size>2*1024*1024)throw Error('INVALID_FILE');
     const raw=await file.files[0].text();const report=parseCanonicalInput(raw);if(!current())return;
     if(!report||typeof report!=='object'||!report.execution||report.recomputable===false||report.kind==='agentguard.private-runner-presentation'||report.payload)throw Error('CANONICAL_EXECUTION_REQUIRED');
-    const signature=JSON.stringify([select.value,revision.value,raw]);if(intent&&intent.signature!==signature)throw Error('CHECK_PREVIOUS_RESULT');
+    const staticRevision=revision.value==='__none__'?null:revision.value==='__manual__'?manual.value:revision.value;
+    if(staticRevision!==null&&!/^[0-9a-f]{32}$/.test(staticRevision))throw Error('INVALID_REVISION');
+    const signature=JSON.stringify([select.value,staticRevision,raw]);if(intent&&intent.signature!==signature)throw Error('CHECK_PREVIOUS_RESULT');
     if(!intent)intent={signature,key:crypto.randomUUID().replaceAll('-','')};
     // As in canonical regression comparison, preserve 1.0 and large integers.
     // Parsing is only a convenience check; never reserialize private evidence.
-    const wire='{"job_id":'+JSON.stringify(select.value)+',"static_revision":'+JSON.stringify(revision.value||null)+',"request_key":'+JSON.stringify(intent.key)+',"report":'+raw+'}';
+    const wire='{"job_id":'+JSON.stringify(select.value)+',"static_revision":'+JSON.stringify(staticRevision)+',"request_key":'+JSON.stringify(intent.key)+',"report":'+raw+'}';
     const result=await api('projects/'+scope+'/runtime-observations',{},wire);if(!current())return;
     if(result.accepted!==true||result.authorizes_release!==false||result.agent_invoked!==false||!/^[0-9a-f]{32}$/.test(result.id))throw Error('UNVERIFIED');
     const view=await api('projects/'+scope+'/runtime-observations/'+result.id);if(!current())return;renderRuntimeObservation(output,view,connection,result.id);text(status,'Metadata kaydı doğrulandı; yeni execution veya yayın yetkisi üretilmedi.');file.value='';
@@ -674,7 +706,7 @@ function navigateWorkspace(view,options={}){
  if(view==='scenarios')action(()=>loadCases())();
  if(view==='runs'||view==='regression')action(()=>loadRuns())();
  if(view==='runners'){action(loadRunners)();action(loadSourceRunnerOptions)();}
- if(view==='agents'){action(loadSourceRunnerOptions)();if(!options.overviewLoaded)action(()=>loadWorkspaceOverview())();}
+ if(view==='agents'){if(discoveryDashboard)action(()=>discoveryDashboard.load())();action(loadSourceRunnerOptions)();if(!options.overviewLoaded)action(()=>loadWorkspaceOverview())();}
  if(view==='settings')action(loadSettings)();
 }
 for(const button of el('workspace-navigation').querySelectorAll('button[data-workspace]'))button.addEventListener('click',()=>navigateWorkspace(button.dataset.workspace));
@@ -728,3 +760,12 @@ function structuredRevision(item,current,assertCurrent){
 async function authoringRequest(body){if(body.mode==='compile'&&body.fixture?.type!=='object')throw Error('Başlangıç ortamının kökü alan grubu olmalı.');const data=await api(path('authoring'),body);if(data.schema_version!==1||data.authorizes_release!==false)throw Error('AUTHORING_FORMAT_UNVERIFIED');return data;}
 
 el('authoring-back').addEventListener('click',()=>{document.body.dataset.scenarioMode='catalogue';el('scenario-library').scrollIntoView({block:'start'});});
+
+if(window.AGDiscovery){
+ discoveryDashboard=AGDiscovery.create(el('discovery-dashboard-host'),{
+  fetch:(route)=>api(route),context:()=>({project,connection:el('connections').value,epoch:viewEpoch}),
+  operations:()=>{el('discovery-operations').open=true;el('discovery-analyze').focus();},
+  runtime:(host,current,preferred)=>{const version=++discoveryVersion;loadRuntimeObservations(project,()=>current()&&version===discoveryVersion,host,preferred);}
+ });
+ el('connections').addEventListener('change',()=>{resetDiscovery();if(document.body.dataset.workspaceView==='agents')discoveryDashboard.load();});
+}

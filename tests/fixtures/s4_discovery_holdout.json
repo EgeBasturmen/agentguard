@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "scope": "Independent hand-labelled agent construction sites; includes unsupported generic and dynamic forms. Not a supported-profile accuracy guarantee.",
+  "fixtures": [
+    {"id":"generic-worker-two-sites","group":"generic","source":"class Worker:\n    def run(self, task, sandbox): return None\nfirst = Worker()\nsecond = Worker()\n","nodes":2,"edges":0},
+    {"id":"generic-known-factory","group":"generic","source":"class Assistant:\n    async def run(self, task, sandbox): return None\ndef make():\n    return Assistant()\ncurrent = make()\n","nodes":1,"edges":0},
+    {"id":"dynamic-sdk-constructor","group":"dynamic","source":"import agents as sdk\nconstructor = getattr(sdk, 'Agent')\nassistant = constructor()\n","nodes":1,"edges":0},
+    {"id":"financial-name-is-not-registration","group":"negative","source":"def transfer_funds(value): return value\nclass Manager: pass\nmanager = Manager()\n","nodes":0,"edges":0},
+    {"id":"qualified-sdk-handoff-holdout","group":"qualified","source":"from agents import Agent as Assistant\nworker = Assistant()\nsupervisor = Assistant(handoffs=[worker])\n","nodes":2,"edges":1},
+    {"id":"shadowed-module-method-chain","group":"negative","source":"import agents as sdk\nclass Local:\n    def Agent(self): return None\nsdk = Local()\nassistant = sdk.Agent()\n","nodes":0,"edges":0}
+  ]
+}

@@ -28,6 +28,52 @@ def checked_adapters(adapters):
 
 
 class Discoveries:
+    def _connection_discovery_rows(self, db, project, connection):
+        source = json.loads(self._object(db, project, check_id(connection), 'connection')['payload'])
+        rows = db.execute("SELECT id,created FROM objects WHERE project=? AND kind='discovery_operation' ORDER BY created DESC,id DESC LIMIT ?", (project, MAX_OPERATIONS+1)).fetchall()
+        if len(rows) > MAX_OPERATIONS:
+            raise AccessError('DISCOVERY_QUERY_LIMIT', 409)
+        selected = []
+        for row in rows:
+            value = self._discovery_load(db, project, row['id'], 'operation')
+            if value['binding']['connection'] == connection:
+                selected.append((row, value))
+        return source, selected
+
+    def discovery_dashboard(self, token, project, connection, *, offset=0, limit=20):
+        """Bounded readonly index; immutable inventory remains the authority.
+
+        A missing producer profile is unknown, never evidence of zero tools.
+        No private report, lease, config, source text or symbol is projected.
+        """
+        if type(offset) is not int or not 0 <= offset <= 100 or type(limit) is not int or not 1 <= limit <= 50:
+            raise AccessError('DISCOVERY_INVALID_PAGE', 400)
+        with self.status_db() as db:
+            self._auth(db, token, project)
+            source, rows = self._connection_discovery_rows(db, project, connection)
+            operations, revisions = [], []
+            for row, operation in rows:
+                view = dict(self._discovery_view(db, row['id'], operation), created=row['created'])
+                operations.append(view)
+                if not operation.get('revision'):
+                    continue
+                value, inventory = self._discovery_read_inventory(db, project, operation['revision'])
+                if value['operation'] != row['id'] or digest(value['binding']) != digest(operation['binding']) or value['content_digest'] != operation.get('content_digest'):
+                    raise AccessError('DISCOVERY_REVISION_UNVERIFIED', 409)
+                revisions.append(dict(id=operation['revision'], operation=row['id'], created=row['created'], validity=view['validity'],
+                    source_fingerprint=inventory.source_fingerprint, manifest_digest=inventory.manifest_digest,
+                    content_digest=value['content_digest'], adapters=[a.model_dump() for a in inventory.adapters]))
+            current = [r for r in revisions if r['validity'] == 'current' and r['source_fingerprint'] == source['artifact_digest']]
+            automatic = current[0]['id'] if len(current) == 1 and not any(r['validity'] == 'unknown' for r in revisions) else None
+            result = dict(schema_version=1, project=project, connection=connection, source_fingerprint=source['artifact_digest'],
+                operations=operations[offset:offset+limit], total=len(operations), offset=offset, limit=limit,
+                has_more=offset+limit<len(operations), revisions=revisions, automatic_revision=automatic,
+                coverage_complete=False, behavioral_evidence=False, agent_invoked=False, authorizes_release=False)
+            fields=json.loads(db.execute('SELECT redact FROM projects WHERE id=?', (project,)).fetchone()[0])
+            if digest(redact(result, fields)) != digest(result):
+                raise AccessError('DISCOVERY_POLICY_WITHHELD', 409)
+            return result
+
     def _discovery_seal(self,kind,value):
         return hmac.new(self.signing_key,DOMAINS[kind]+canonical_json(value).encode(),hashlib.sha256).hexdigest()
 

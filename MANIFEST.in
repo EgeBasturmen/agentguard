@@ -60,3 +60,11 @@ include scripts/test_s4_runtime_ui.py
 include tests/test_s4_runtime_observation.py
 include tests/test_s4_runtime_docker.py
 include tests/fixtures/s4_runtime_benchmark.json
+include docs/s4-06-discovery-experience.md
+include docs/runner-owned-observation-design.md
+include scripts/s4_06_wheel_probe.py
+include scripts/test_s4_dashboard_ui.py
+include tests/test_s4_dashboard.py
+include tests/test_s4_dashboard_docker.py
+include tests/test_s4_discovery_holdout.py
+include tests/fixtures/s4_discovery_holdout.json
