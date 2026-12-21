@@ -170,3 +170,69 @@ def test_accepted_but_response_lost_does_not_resubmit(ui):
     assert len(service.objects(owner,project,'connection'))==1
 
 from scripts.workspace_ui_support import view
+
+
+@pytest.mark.parametrize('delivery', ['accepted', 'lost_ack'])
+@pytest.mark.parametrize('late', ['success', 'error'])
+@pytest.mark.parametrize('transition', ['same', 'project', 'logout'])
+def test_submit_owner_survives_older_handler_completion(ui, late, transition, delivery):
+    from playwright.sync_api import expect
+    from scripts.workspace_ui_support import view
+    page, service, owner, project, _ = ui
+    second = service.create_project(owner, 'Other synthetic context')['id']
+    page.locator('#projects').evaluate('(s,id)=>s.add(new Option("Other",id))', second)
+    posts = []
+    page.on('request', lambda r: posts.append(r.url) if r.method=='POST' and r.url.endswith('/connections') else None)
+    # Hold the first handler after a real successful POST and a real list GET.
+    # Explicit promise barriers select the ordering; no scheduler delay is used.
+    page.evaluate("""() => {
+      const real=api; let armed=true;
+      window.submitGate={entered:false,done:false};
+      api=async(...args)=>{
+        const value=await real(...args);
+        if(armed && args[1]===undefined && args[0].endsWith('/connections')){
+          armed=false;submitGate.entered=true;
+          try {await new Promise((resolve,reject)=>{submitGate.resolve=resolve;submitGate.reject=reject;});}
+          finally {submitGate.done=true;}
+        }
+        return value;
+      };
+    }""")
+    fill_profile(page,'python')
+    page.locator('#connection-save').click()
+    page.wait_for_function('()=>submitGate.entered')
+    expect(page.locator('#connection-new')).to_be_visible()
+    page.locator('#connection-new').click()
+    fill_profile(page,'python')
+    pending=[]
+    page.route('**/api/projects/'+project+'/connections', lambda route: pending.append(route) if route.request.method=='POST' else route.continue_())
+    page.locator('#connect').evaluate('(f)=>{f.requestSubmit();f.requestSubmit()}')
+    page.wait_for_function('()=>connectionBusy')
+    assert len(posts)==2 and len(pending)==1
+    page.evaluate("mode=>mode==='success'?submitGate.resolve():submitGate.reject(Error('SYNTHETIC_OLD_READ_FAILURE'))",late)
+    # Browser executes the old continuation to its finally before observing state.
+    page.wait_for_function('()=>submitGate.done')
+    page.evaluate('()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))')
+    expect(page.locator('#connection-save')).to_be_disabled()
+    expect(page.locator('#connection-error')).to_be_empty()
+    if transition=='same':
+        page.locator('#projects').dispatch_event('change')
+        view(page,'runs');page.locator('#refresh').click()
+        expect(page.locator('#connection-save')).to_be_disabled()
+    elif transition=='project':
+        page.locator('#projects').select_option(second)
+        expect(page.locator('#projects')).to_have_value(second)
+    else:
+        page.locator('#logout').click()
+    # Allow the actual second HTTP POST, then return its real accepted response late.
+    response=pending[0].fetch()
+    if delivery=='accepted':pending[0].fulfill(response=response)
+    else:pending[0].abort('connectionfailed')
+    page.evaluate('()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))')
+    assert len(posts)==2
+    assert len(service.objects(owner,project,'connection'))==2
+    assert service.objects(owner,second,'connection')==[]
+    if transition!='same':
+        expect(page.locator('#connection-outcome')).to_be_empty()
+    else:
+        expect(page.locator('#connection-save')).to_be_disabled()

@@ -79,3 +79,25 @@ grounding, false authority escalation, unresolved cases and correction counts.
 Keep unknowns visible and undefined metrics undefined. Compare with the existing
 deterministic generator on a held-out split. No Sprint 5 quality score has been
 measured. The earlier construction holdout remains 4 TP, 0 FP, 2 FN (66.7% recall).
+
+
+## Connection submit ownership correction
+
+An accepted POST can reveal the new-connection action while the original
+handler still awaits its follow-up reads. A second submit can therefore exist
+in the same view epoch before the first handler reaches finally. An epoch alone
+does not identify the handler that owns connection state. A monotonic generation
+now binds each submit and is invalidated on reset. Success after each awaited
+connection read, error and finally may alter state only for the current owner.
+An uncertain same-project refresh remains fenced. Project change and logout
+invalidate the old handler without cancelling or retrying the remote mutation.
+This local ownership check offers no distributed exactly-once guarantee.
+
+Deterministic browser regressions pause an old handler after a real POST and
+list GET, start a second POST, then release either a successful or failed old
+continuation. They cover same-project refresh, project switch, logout and late
+accepted/lost-ACK delivery. They check two intended POSTs, no duplicate submit,
+two records in the original project and zero in the other project. Historical
+CI run 50704110241 had an enabled save button after refresh. Its precise callback
+ordering was not recorded; the new experiments establish the mechanism without
+claiming that historical order is proven. No timeout or retry policy changes.

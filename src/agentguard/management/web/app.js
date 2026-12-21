@@ -487,9 +487,10 @@ async function loadRunners(){
 el('refresh-runners').addEventListener('click',action(loadRunners));
 
 // A connection is declarative configuration, never execution or release evidence.
-let connectionStep=0;let connectionBusy=false;let connectionUncertain=false;
+let connectionStep=0;let connectionBusy=false;let connectionUncertain=false;let connectionGeneration=0;
 const connectionFields=['connection-name','agent-reference','agent-source','agent-endpoint','observer-endpoint','agent-image','digest','runtime'];
 function resetConnectionWizard(reset){
+    connectionGeneration++;
     resetSourceConfiguration(reset);
     // Same-project refresh must not enable a second POST while the first is unknown.
     if(connectionBusy)connectionUncertain=true;
@@ -548,21 +549,24 @@ el('connect').addEventListener('submit',async event=>{
     if(!credential||!project){text(el('connection-error'),'Önce giriş yapın ve bir proje seçin.');return;}
     for(const step of [0,1,2])if(!validConnectionStep(step)){connectionStep=step;showConnectionStep();return;}
     let runtime;try{runtime=el('use-runtime-json').checked?JSON.parse(el('runtime').value):guidedRuntime();}catch(_){connectionError('runtime','Geçerli JSON girin. İçeriği hata raporuna eklemeyin.');return;}
-    const epoch=viewEpoch;const targetProject=project;
+    const epoch=viewEpoch;const targetProject=project;const operation=++connectionGeneration;
+    const owns=()=>operation===connectionGeneration&&epoch===viewEpoch&&project===targetProject;
     connectionBusy=true;showConnectionStep(false);
     let accepted=false;
     try{
         const result=await api('projects/'+targetProject+'/connections',{name:el('connection-name').value,runtime,...sourceConnectionFields(runtime)});accepted=true;
-        if(epoch!==viewEpoch||project!==targetProject)return;
+        if(!owns())return;
         // Do not echo runtime, raw provider errors, credentials or API bodies.
         text(el('connection-outcome'),'Yapılandırma kaydedildi. '+(result.source_registration?'Kaynak incelemesi: runner bildirdi. Kaynak kimliği: kaydedildi. Çalıştırılacak dosyalarla eşleşme: henüz ölçülmedi.':'Kaynak: doğrulanmadı.')+' Runner teması: bu kayıt doğrulamaz. Preflight: yapılmadı. Davranış testi: yapılmadı. Release yetkisi: verilmedi.');
         connectionUncertain=true; // one creation per completed wizard; avoids accidental duplicate saves
         el('connection-new').hidden=false;
-        select('connections',await api('projects/'+targetProject+'/connections'),'name');
+        const connections=await api('projects/'+targetProject+'/connections');
+        if(!owns())return;
+        select('connections',connections,'name');
         if(result.id)el('connections').value=result.id;
         renderGenerationContext();await loadWorkspaceOverview();
     }catch(error){
-        if(epoch!==viewEpoch||error.stale)return;
+        if(!owns()||error.stale)return;
         const code=String(error.message||'');
         const fields={INVALID_NAME:'connection-name',ARTIFACT_DIGEST_REQUIRED:'digest',PINNED_IMAGE_REQUIRED:'agent-image',ENDPOINT_REQUIRED:'agent-endpoint',ENDPOINT_CREDENTIALS_OR_QUERY_FORBIDDEN:'agent-endpoint',UNSAFE_AGENT_GRANT:'runtime',INVALID_SPEC_OR_STATE:'runtime'};
         if(error instanceof TypeError||error instanceof SyntaxError||accepted||code==='OPERATION_FAILED_NO_RESULT_VERIFIED'){connectionUncertain=true;text(el('connection-error'),'Belirsiz teslim veya liste yenileme sonucu. Otomatik tekrar yok; bağlantı listesini yenileyip kaydı kontrol edin.');}
@@ -575,7 +579,7 @@ el('connect').addEventListener('submit',async event=>{
             connectionError(field,'Sunucu yapılandırmayı kabul etmedi. Alanları ve gelişmiş JSON’u kontrol edin.');
             text(el('connection-error'),'Kayıt reddedildi. Girdileriniz korundu; gizli bilgi eklemeyin.');
         }
-    }finally{if(epoch===viewEpoch){connectionBusy=false;showConnectionStep(false);}}
+    }finally{if(owns()){connectionBusy=false;showConnectionStep(false);}}
 });
 el('connection-new').addEventListener('click',action(async()=>{el('connect').reset();resetConnectionWizard(true);clearConnectionErrors();showConnectionStep();await loadSourceRunnerOptions();}));
 showConnectionStep(false);
