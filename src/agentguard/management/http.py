@@ -43,6 +43,14 @@ def dispatch(service,method,path,token,data,query):
         if method=='POST':return service.create_project(token,**data)
     if len(parts)<4 or parts[:2]!=['api','projects']:raise AccessError('NOT_FOUND',404)
     project=parts[2];tail=parts[3:]
+    if tail[0]=='analyses':
+        if query:raise AccessError('ANALYSIS_QUERY_INVALID',400)
+        if method=='POST' and len(tail)==1:return service.request_analysis(token,project,data)
+        if method=='GET' and len(tail)==2:return service.analysis(token,project,tail[1])
+        if method=='POST' and len(tail)==3:
+            if tail[2]=='calls':return service.analysis_call(token,project,tail[1],data)
+            if tail[2]=='cancel' and not data:return service.cancel_analysis(token,project,tail[1])
+        raise AccessError('ANALYSIS_REQUEST_INVALID',400)
     offset=int(query.get('offset',['0'])[0]);limit=int(query.get('limit',['50'])[0])
     if method=='GET':
         if len(tail)==3 and tail[0]=='connections' and tail[2]=='discovery-dashboard':

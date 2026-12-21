@@ -4,8 +4,9 @@ import json
 import secrets
 from agentguard.management.store import AccessError,identity,token_hash,label,check_id,encode
 
-SCOPES=frozenset({'project:read','project:admin','agent:write','suite:write','suite:review','run:write','artifact:read','billing:write','support:write'})
+SCOPES=frozenset({'analysis:write','project:read','project:admin','agent:write','suite:write','suite:review','run:write','artifact:read','billing:write','support:write'})
 ROLES={'owner':SCOPES,'admin':SCOPES,
+    'analyst':frozenset({'project:read','analysis:write','artifact:read'}),
     'reviewer':frozenset({'project:read','suite:review','run:write','artifact:read','support:write'}),
     'developer':frozenset({'project:read','agent:write','suite:write','run:write','artifact:read','support:write'}),
     'viewer':frozenset({'project:read','artifact:read'})}

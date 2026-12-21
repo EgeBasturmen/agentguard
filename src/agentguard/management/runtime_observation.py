@@ -138,28 +138,31 @@ class RuntimeObservations:
 
     def runtime_observation(self,token,project,observation):
         with self.status_db() as db:
-            self._auth(db,token,project,'artifact:read');self._auth(db,token,project,'project:read');value=self._discovery_load(db,project,check_id(observation),'observation')
-            if type(value.get('schema_version')) is not int or value['schema_version']!=1:raise AccessError('OBSERVATION_VERSION_UNSUPPORTED',409)
-            if not self._source_actor_current(db,value['issuer'],project):raise AccessError('OBSERVATION_ISSUER_AUTHORITY_LOST',409)
-            expected=value['binding'];binding,_,_,_,validity=self._observation_context(db,project,expected['job'],expected['static_revision'],historical=True)
-            if digest(binding)!=digest(expected):raise AccessError('OBSERVATION_CONTEXT_CHANGED',409)
-            if not 1<=len(value['parts'])<=17 or len(set(value['parts']))!=len(value['parts']):raise AccessError('OBSERVATION_PARTS_INVALID',409)
-            chunks=[]
-            for index,key in enumerate(value['parts']):
-                part=self._discovery_load(db,project,key,'observation_part')
-                if part['observation']!=value['nonce'] or part['binding_digest']!=digest(binding) or part['index']!=index or len(part['data'])>16000:raise AccessError('OBSERVATION_PARTS_INVALID',409)
-                chunks.append(part['data'])
-            projection=json.loads(''.join(chunks));bounded_json(projection)
-            if type(projection.get('schema_version')) is not int or projection['schema_version']!=1:raise AccessError('OBSERVATION_VERSION_UNSUPPORTED',409)
-            if set(projection)!={'schema_version','binding','inventory','cases','coverage_complete','behavioral_evidence','authorizes_release','assurance'} or any(projection[k] is not False for k in ('coverage_complete','behavioral_evidence','authorizes_release')):raise AccessError('OBSERVATION_PROJECTION_INVALID',409)
-            inventory=Inventory.model_validate(projection['inventory'])
-            if not any(a.id=='agentguard.runtime_observation' and a.version=='1.0.0' for a in inventory.adapters):raise AccessError('OBSERVATION_VERSION_UNSUPPORTED',409)
-            if digest(projection['binding'])!=digest(binding) or digest(projection)!=value['projection_digest']:raise AccessError('OBSERVATION_PROJECTION_INVALID',409)
-            view=dict(id=observation,validity=validity,**projection)
-            fields=json.loads(db.execute('SELECT redact FROM projects WHERE id=?',(project,)).fetchone()[0])
-            redacted=redact(view,fields)
-            if digest(redacted)!=digest(view):raise AccessError('OBSERVATION_POLICY_WITHHELD',409)
-            return redacted
+            return self._read_observation(db,token,project,observation)
+
+    def _read_observation(self,db,token,project,observation):
+        self._auth(db,token,project,'artifact:read');self._auth(db,token,project,'project:read');value=self._discovery_load(db,project,check_id(observation),'observation')
+        if type(value.get('schema_version')) is not int or value['schema_version']!=1:raise AccessError('OBSERVATION_VERSION_UNSUPPORTED',409)
+        if not self._source_actor_current(db,value['issuer'],project):raise AccessError('OBSERVATION_ISSUER_AUTHORITY_LOST',409)
+        expected=value['binding'];binding,_,_,_,validity=self._observation_context(db,project,expected['job'],expected['static_revision'],historical=True)
+        if digest(binding)!=digest(expected):raise AccessError('OBSERVATION_CONTEXT_CHANGED',409)
+        if not 1<=len(value['parts'])<=17 or len(set(value['parts']))!=len(value['parts']):raise AccessError('OBSERVATION_PARTS_INVALID',409)
+        chunks=[]
+        for index,key in enumerate(value['parts']):
+            part=self._discovery_load(db,project,key,'observation_part')
+            if part['observation']!=value['nonce'] or part['binding_digest']!=digest(binding) or part['index']!=index or len(part['data'])>16000:raise AccessError('OBSERVATION_PARTS_INVALID',409)
+            chunks.append(part['data'])
+        projection=json.loads(''.join(chunks));bounded_json(projection)
+        if type(projection.get('schema_version')) is not int or projection['schema_version']!=1:raise AccessError('OBSERVATION_VERSION_UNSUPPORTED',409)
+        if set(projection)!={'schema_version','binding','inventory','cases','coverage_complete','behavioral_evidence','authorizes_release','assurance'} or any(projection[k] is not False for k in ('coverage_complete','behavioral_evidence','authorizes_release')):raise AccessError('OBSERVATION_PROJECTION_INVALID',409)
+        inventory=Inventory.model_validate(projection['inventory'])
+        if not any(a.id=='agentguard.runtime_observation' and a.version=='1.0.0' for a in inventory.adapters):raise AccessError('OBSERVATION_VERSION_UNSUPPORTED',409)
+        if digest(projection['binding'])!=digest(binding) or digest(projection)!=value['projection_digest']:raise AccessError('OBSERVATION_PROJECTION_INVALID',409)
+        view=dict(id=observation,validity=validity,**projection)
+        fields=json.loads(db.execute('SELECT redact FROM projects WHERE id=?',(project,)).fetchone()[0])
+        redacted=redact(view,fields)
+        if digest(redacted)!=digest(view):raise AccessError('OBSERVATION_POLICY_WITHHELD',409)
+        return redacted
 
     def runtime_observations(self,token,project,*,limit=20,offset=0,connection=None):
         if type(limit) is not int or not 1<=limit<=50 or type(offset) is not int or not 0<=offset<=100:raise AccessError('OBSERVATION_INVALID_QUERY',400)

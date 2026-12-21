@@ -14,5 +14,7 @@ from agentguard.management.scenarios import Scenarios
 from agentguard.management.discovery import Discoveries
 from agentguard.management.runtime_observation import RuntimeObservations
 
-class ControlPlane(RuntimeObservations,Discoveries,WorkspaceOverview,ExecutionReports,Authoring,Scenarios,SourceInspections,Operations,Pilot,Results,Queue,Objects,Auth,Store):
+from agentguard.management.analysis import Analyses
+
+class ControlPlane(Analyses,RuntimeObservations,Discoveries,WorkspaceOverview,ExecutionReports,Authoring,Scenarios,SourceInspections,Operations,Pilot,Results,Queue,Objects,Auth,Store):
     pass

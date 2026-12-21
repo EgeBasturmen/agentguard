@@ -61,6 +61,17 @@ def test_existing_docker_run_has_exact_session_tool_and_mutation_binding(tmp_pat
         monkeypatch.setattr(RunController,'run',forbidden)
         saved=s.create_runtime_observation(o,p,job_id=job['id'],report=report,static_revision=static_revision,request_key='a'*32)
         view=s.runtime_observation(o,p,saved['id'])
+        if static_revision:
+            # The offline proposal consumes only a bound observation reference.
+            evidence = min(e['id'] for e in view['inventory']['evidence'])
+            request = dict(schema_version=1, request_key='9'*32, revision=static_revision,
+                           observation=saved['id'], connection=connection['id'], evidence_id=evidence)
+            proposal = s.request_analysis(o, p, request)
+            result = s.analysis_call(o, p, proposal['id'], dict(schema_version=1, call_key='8'*32, role='analyst'))
+            assert result['snapshot']['runtime']['job'] == job['id']
+            assert result['snapshot']['runtime']['report_digest'] == view['binding']['report_digest']
+            assert not result['authorizes_release'] and 'PRIVATE_OUTPUT' not in json.dumps(result)
+            assert len(invocations) == 1
         instances=[a for a in view['inventory']['agents'] if a['kind']=='instance']
         assert len(instances)==1 and instances[0]['id']=='runtime_instance_'+report['execution']['cases'][0]['result']['run_manifest']['run_id']
         case=view['cases'][0]
