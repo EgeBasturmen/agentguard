@@ -767,7 +767,7 @@ el('authoring-back').addEventListener('click',()=>{document.body.dataset.scenari
 
 if(window.AGDiscovery){
  discoveryDashboard=AGDiscovery.create(el('discovery-dashboard-host'),{
-  fetch:(route)=>api(route),context:()=>({project,connection:el('connections').value,epoch:viewEpoch}),
+  fetch:(route)=>api(route),submit:(route,body)=>api(route,body),context:()=>({project,connection:el('connections').value,epoch:viewEpoch}),
   operations:()=>{el('discovery-operations').open=true;el('discovery-analyze').focus();},
   runtime:(host,current,preferred)=>{const version=++discoveryVersion;loadRuntimeObservations(project,()=>current()&&version===discoveryVersion,host,preferred);}
  });

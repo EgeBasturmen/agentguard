@@ -71,6 +71,13 @@ def test_existing_docker_run_has_exact_session_tool_and_mutation_binding(tmp_pat
             assert result['snapshot']['runtime']['job'] == job['id']
             assert result['snapshot']['runtime']['report_digest'] == view['binding']['report_digest']
             assert not result['authorizes_release'] and 'PRIVATE_OUTPUT' not in json.dumps(result)
+            advisory = dict(request, request_key='7'*32, profile='advisory.v1')
+            del advisory['evidence_id']
+            report_view = s.request_analysis(o,p,advisory)
+            signals = {r['signal'] for r in report_view['snapshot']['advisory']['risks'] if r['layer']=='runtime'}
+            assert {'filesystem.write','runtime.mutation_journal'} <= signals
+            assert ('runtime.net_mutation' in signals) is (not restored)
+            assert not report_view['authorizes_release'] and 'PRIVATE_OUTPUT' not in json.dumps(report_view)
             assert len(invocations) == 1
         instances=[a for a in view['inventory']['agents'] if a['kind']=='instance']
         assert len(instances)==1 and instances[0]['id']=='runtime_instance_'+report['execution']['cases'][0]['result']['run_manifest']['run_id']

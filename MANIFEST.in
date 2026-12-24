@@ -70,3 +70,7 @@ include tests/test_s4_discovery_holdout.py
 include tests/fixtures/s4_discovery_holdout.json
 include tests/test_s5_analysis.py
 include docs/s5-01-bound-analysis.md
+
+include tests/test_s5_advisory.py
+include tests/fixtures/s5_advisory.json
+include docs/s5-02-grounded-advisory.md

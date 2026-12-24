@@ -89,12 +89,76 @@ window.AGDiscovery=(()=>{
     if(data.id!==value||data.binding?.project!==c.project||data.binding?.connection!==c.connection||data.inventory?.source_fingerprint!==row.source_fingerprint||data.authorizes_release!==false||data.behavioral_evidence!==false||!['current','stale'].includes(data.validity)||(data.validity==='current'&&row.source_fingerprint!==index.source_fingerprint))throw Error('DISCOVERY_BINDING_UNVERIFIED');inventory(data.inventory);revision=data;graphPage=edgePage=toolPage=evidencePage=0;status.textContent=states[data.validity]+' · seçili kaynak sürümü';draw();
    }catch{if(current(v,c)&&d===detailEpoch){revision=null;status.textContent='Revision, yetki veya kaynak bağı doğrulanamadı; sonuç gösterilmedi.';draw();}}
   }
+  function advisory(panel){
+   const v=epoch,c=context,tag=renderEpoch,rev=revision,obs=observation;
+   if(!io.submit||rev.validity!=='current')return;
+   const bound=obs?.validity==='current'&&obs.binding.static_revision===rev.id&&obs.binding.source_fingerprint===rev.inventory.source_fingerprint;
+   const area=n('section'),info=n('p'),results=n('div');
+   area.id='advisory-review';info.setAttribute('role','status');
+   const active=()=>current(v,c)&&tag===renderEpoch&&revision===rev&&obs===observation&&area.isConnected;
+   const key=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join('');
+   const path='projects/'+c.project+'/analyses';
+   const scope=bound?'Statik yapı ve seçili çalışma gözlemi':obs?'Yalnız statik yapı · seçili gözlem bu sürümle doğrulanamadı':'Yalnız statik yapı · çalışma gözlemi seçilmedi';
+   const start=button('Risk önerilerini incele',()=>send());
+   area.append(n('h3','Test edilecek riskler'),n('p',scope+' · sürüm '+rev.id.slice(0,8)),
+    n('p','Kurallar yalnız kanıt üst verisini inceler. İçerik, amaç ve gerçek dış etkiler bilinmiyor. Öneriler açık veya ihlal kanıtı değildir.'),
+    start,info,results);panel.append(area);
+   let busy=false,record=null;
+   async function send(risk){
+    if(!active()||busy)return;
+    busy=true;start.disabled=true;
+    for(const b of results.querySelectorAll('button'))b.disabled=true;
+    info.textContent='Kanıt bağı kontrol ediliyor…';
+    try{
+     const data=risk?await io.submit(path+'/'+record.id+'/calls',{schema_version:1,role:'analyst',call_key:key(),risk_id:risk.id}):
+      await io.submit(path,{schema_version:1,profile:'advisory.v1',connection:c.connection,revision:rev.id,observation:bound?obs.id:null,request_key:key()});
+     if(!active())return;
+     const snap=data.snapshot,a=snap.advisory;
+     if(data.mode!=='mock'||data.state!=='open'||data.behavioral_evidence!==false||data.authorizes_release!==false||
+        (risk&&record.id!==data.id)||snap.project!==c.project||snap.connection!==c.connection||snap.discovery_revision!==rev.id||
+        snap.source!==rev.inventory.source_fingerprint||(snap.runtime?.id??null)!==(bound?obs.id:null)||
+        a.version!==1||!Array.isArray(a.risks)||a.risks.length>10)throw Error();
+     const cards=document.createDocumentFragment();
+     for(const row of a.risks){
+      const i=row.layer==='runtime'&&bound?obs.inventory:rev.inventory;
+      const subject=[...i.capabilities,...i.edges,...i.findings].find(x=>x.id===row.subject);
+      if(!subject||!row.evidence.length||!row.evidence.every(id=>subject.evidence.includes(id)))throw Error();
+      const rec=data.recommendations[row.id],card=n('article'),detail=n('details');
+      const reasons={handoff:'Ajanlar arası görev devri',delegation:'Yetki devri',registered_tool:'Kayıtlı araç',denied_attempt:'Reddedilen araç isteği','filesystem.delete':'Dosya silme çağrısı','retrieval.query':'Belge sorgusu','model.invocation':'Model çağrısı','runtime.net_mutation':'Net durum farkı','runtime.mutation_journal':'Sıralı değişiklik kaydı'};
+      const basis=({potential:'Statik olasılık',declared_permission:'Bildirilen izin',declared:'Bildirilen yapı',observed_behavior:'Çalışma kaydı',observed:'Gözlenen sıra'})[row.dimension];
+      card.append(n('h4',rec.impact),n('p',(basis||'Belirsiz')+' · '+(reasons[row.signal]||row.signal)),n('p','Test önerisi: '+rec.test));
+      detail.append(n('summary','Kanıt ve sürüm ayrıntıları'),n('p',row.origins.join(', ')+' · '+row.authorities.join(', ')));
+      identity(detail,'Kaynak',snap.source);identity(detail,'İlgili kayıt',row.subject);
+      if(subject.agent)identity(detail,'Ajan',subject.agent);
+      if(subject.source&&subject.target)detail.append(n('p',labels(i).get(subject.source)+' → '+labels(i).get(subject.target)));
+      if(snap.runtime)identity(detail,'Çalışma',snap.runtime.job);
+      for(const ref of row.evidence){
+       const ev=i.evidence.find(e=>e.id===ref);
+       identity(detail,'Kanıt'+(ev.line?' · satır '+ev.line:''),ev.id);
+      }
+      card.append(detail);
+      const call=data.calls.find(x=>x.step.risk_id===row.id);
+      if(call?.status==='settled'&&call.proposal.risk_id===row.id)card.append(n('p','Çevrimdışı simülasyon · '+call.proposal.guidance));
+      else if(!call&&data.calls.length<data.limits.calls&&!data.calls.some(x=>x.usage===null))
+       card.append(button('Test yaklaşımını simüle et',()=>send(row)));
+      cards.append(card);
+     }
+     record=data;results.replaceChildren(cards);
+     info.textContent=(a.risks.length?'Deterministik öneriler':'Yeterli destekleyici kanıt yok. Güvenlik bilinmiyor.')+
+      ' · Gerçek model kullanılmaz. Simülasyon: '+data.calls.length+'/'+data.limits.calls+
+      (a.omitted?' · Sınır nedeniyle gösterilmeyen: '+a.omitted:'')+' · Kapsam sınırlı: '+a.gaps.join(', ');
+     start.hidden=true;
+    }catch{
+     if(active()){results.replaceChildren();info.textContent='Yetki, sürüm veya işlem sonucu doğrulanamadı. Keşfi yenileyip kapsamı kontrol edin. Otomatik tekrar yapılmadı.';}
+    }finally{busy=false;}
+   }
+  }
   function overview(panel){
    const i=revision?.inventory,m=metrics(i,observation),cards=n('div');cards.className='discovery-metrics';
    for(const [key,title] of [['definitions','Tanım kayıtları'],['constructions','Oluşturma noktaları'],['tools','Tool kayıtları'],['categories','Potansiyel kategoriler'],['events','Seçili koşuda event']]){const card=n('article');card.append(n('strong',m[key]===null?'Bilinmiyor':m[key]),n('p',title));cards.append(card);}panel.append(cards);
    if(!revision){unavailable(panel);return;}
    const found=[...new Set(i.findings.map(f=>f.value?.framework).filter(f=>frameworks.has(f)))];panel.append(n('p','Framework işaretleri: '+(found.join(', ')||'Çıkarılamadı / bilinmiyor')),n('p','Analiz profili: '+i.adapters.map(a=>a.id+'@'+a.version).join(' · ')),n('p',states[revision.validity]),n('p','Kayıt sayıları tam capability coverage değildir. Oluşturma noktası çalışan runtime instance değildir.'));
-   identity(panel,'Kaynak fingerprint',i.source_fingerprint);panel.append(button('Architecture incele',()=>activate('architecture')),button('Kapsam sınırlarını incele',()=>activate('evidence')),button('Statik analiz ve runner işlemleri',()=>io.operations()));
+   advisory(panel);identity(panel,'Kaynak fingerprint',i.source_fingerprint);panel.append(button('Architecture incele',()=>activate('architecture')),button('Kapsam sınırlarını incele',()=>activate('evidence')),button('Statik analiz ve runner işlemleri',()=>io.operations()));
   }
   function architecture(panel){
    const [origin,s]=select('Graph kaynağı',[['static','Statik analiz'],['runtime','Seçili runtime kaydı']],val=>{graphOrigin=val;graphPage=0;draw();});s.value=graphOrigin;panel.append(origin);

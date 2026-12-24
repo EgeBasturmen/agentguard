@@ -190,3 +190,74 @@ def test_graph_pagination_cycles_and_private_labels_are_bounded(workspace_ui):
     expect(host.get_by_role('button',name='Agent tanımı 150 → Agent tanımı 1 · Sıralı akış · potential',exact=True)).to_be_visible()
     assert 'PRIVATE_SYMBOL_CANARY' not in host.inner_text()
     assert not page.evaluate('document.documentElement.scrollWidth>innerWidth')
+
+
+@pytest.mark.parametrize("width",[1440,390])
+def test_grounded_advisory(populated,width):
+    from playwright.sync_api import expect
+    page,s,o,p,c,receipt,result=populated
+    page.set_viewport_size(dict(width=width,height=1000))
+    dashboard(page)
+    area=page.locator('#advisory-review')
+    area.get_by_role('button',name='Risk önerilerini incele').click()
+    expect(area).to_contain_text('Deterministik öneriler')
+    expect(area).to_contain_text('Gerçek model kullanılmaz')
+    card=area.locator('article').filter(has_text='Devir sırasında')
+    expect(card).to_have_count(1)
+    card.get_by_role('button').click()
+    expect(card).to_contain_text('Çevrimdışı simülasyon')
+    card.get_by_text('Kanıt ve sürüm ayrıntıları',exact=True).click()
+    expect(card).to_contain_text('customer_reported')
+    assert 'PRIVATE_PATH' not in area.inner_text()
+    assert not page.evaluate('document.documentElement.scrollWidth>innerWidth')
+    with s.status_db() as db:
+        assert not db.execute('SELECT 1 FROM jobs').fetchone()
+    page.locator('#connections').dispatch_event('change')
+    expect(page.get_by_text('Çevrimdışı simülasyon',exact=False)).to_have_count(0)
+
+
+
+@pytest.mark.parametrize('switch',['revision','connection','project','logout'])
+def test_late_advisory_is_discarded(populated,switch):
+    from playwright.sync_api import expect
+    page,s,o,p,*_=populated
+    if switch=='project':
+        target=s.create_project(o,'Separate project')['id']
+        page.locator('#projects').evaluate('(el,id)=>el.add(new Option("Separate project",id))',target)
+    dashboard(page)
+    held=[]
+    def hold(route):
+        held.append((route,route.fetch()))
+        page.evaluate('()=>window.analysisHeld=true')
+    page.route('**/analyses',hold)
+    page.locator('#advisory-review button').click()
+    page.wait_for_function('()=>window.analysisHeld===true')
+    if switch=='revision':
+        page.locator('#discovery-revision-picker').select_option('')
+    elif switch=='connection':
+        page.locator('#connections').dispatch_event('change')
+    elif switch=='project':
+        page.locator('#projects').select_option(target)
+    else:
+        page.locator('#logout').click()
+    assert len(held)==1 and held[0][1].ok
+    with page.expect_response(lambda r:r.url.endswith('/analyses')):
+        held[0][0].fulfill(response=held[0][1])
+    page.evaluate('()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))')
+    expect(page.locator('#advisory-review article')).to_have_count(0)
+
+
+def test_advisory_renders_text_only(populated):
+    from playwright.sync_api import expect
+    page,*_=populated
+    dashboard(page)
+    def inject(route):
+        data=route.fetch().json()
+        for item in data['recommendations'].values():
+            item['impact']='<img src=x onerror="window.injected=true">'
+        route.fulfill(json=data)
+    page.route('**/analyses',inject)
+    page.locator('#advisory-review button').click()
+    expect(page.locator('#advisory-review')).to_contain_text('<img')
+    expect(page.locator('#advisory-review img')).to_have_count(0)
+    assert not page.evaluate('()=>window.injected===true')

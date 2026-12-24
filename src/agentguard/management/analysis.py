@@ -9,6 +9,7 @@ from pydantic import Field, ValidationError, field_validator
 from agentguard.core.manifest import canonical_json, digest
 from agentguard.discovery.models import Model, ID, Hash, Inventory, bounded_json
 from agentguard.integrations.http import _json
+from agentguard.management import advisory
 from agentguard.management.limits import PLANS, logical_storage
 from agentguard.management.redaction import redact, reject_credentials
 from agentguard.management.store import AccessError, check_id, encode
@@ -33,10 +34,20 @@ class Request(Model):
     evidence_id: ID
 
 
+class AdvisoryRequest(Request):
+    profile: Literal["advisory.v1"]
+    evidence_id: None = None
+
+
 class Step(Model):
     schema_version: Version
     call_key: Key
     role: Literal["analyst", "critic"]
+
+
+class AdvisoryStep(Step):
+    role: Literal["analyst"]
+    risk_id: Hash
 
 
 class Proposal(Model):
@@ -72,14 +83,25 @@ def offline_call(scope, evidence):
                     verification="unverified", action="inspect_evidence",
                     evidence_digest=evidence, scope_digest=scope,
                     behavioral_evidence=False, authorizes_release=False)
-    gateway = ModelGateway(GatewayConfig(provider="mock", mode="mock", model="contract-v1",
+    return _mock(scope, expected, lambda value: parse(Proposal, value))
+
+
+def advisory_call(scope, risk):
+    expected = dict(binding=scope, check="control" if risk["layer"]=="runtime" else "negative")
+    return _mock(advisory.prompt(scope, risk), expected,
+                 lambda value: advisory.validate_choice(value, scope, risk), model="advisory-v1")
+
+
+def _mock(message, expected, validate, model="contract-v1"):
+    gateway = ModelGateway(GatewayConfig(provider="mock", mode="mock", model=model,
         mock_output=canonical_json(expected), max_calls=1, max_output_tokens=128,
         max_total_tokens=RESERVE["tokens"], max_cost_micro_usd=RESERVE["cost_micro_usd"]))
-    text = gateway.generate([dict(role="user", content=scope)], purpose="generation")
-    proposal = parse(Proposal, _json(text))
+    text = gateway.generate([dict(role="user", content=message)], purpose="generation")
+    value = _json(text)
+    proposal = validate(value)
     proof = gateway.evidence()
     call, = proof.calls
-    if (proposal != expected or proof.mode != "mock" or proof.status != "passed"
+    if (digest(value) != digest(expected) or proof.mode != "mock" or proof.status != "passed"
             or call.usage_source != "mock" or call.status != "completed"
             or call.reserved_tokens > RESERVE["tokens"]
             or call.reserved_cost_micro_usd > RESERVE["cost_micro_usd"]):
@@ -114,6 +136,7 @@ class Analyses:
                 or binding["connection"] != request["connection"]
                 or self._discovery_binding_current(db, op) != "current"):
             raise AccessError("ANALYSIS_STALE", 409)
+        static = inventory
         runtime = None
         if request["observation"] is not None:
             view = self._read_observation(db, token, project, request["observation"])
@@ -128,6 +151,15 @@ class Analyses:
             inventory = Inventory.model_validate(view["inventory"])
             runtime = dict(id=view["id"], job=context["job"], report_digest=context["report_digest"],
                            binding_digest=digest(context), projection_digest=digest(view["inventory"]))
+        if request.get("profile") == "advisory.v1":
+            snapshot = dict(tenant=actor["workspace"], project=project, actor=actor["id"],
+                connection=binding["connection"], source=binding["source_fingerprint"],
+                manifest=binding["manifest_digest"], discovery_revision=revision,
+                binding_digest=digest(binding), inventory_digest=row["content_digest"],
+                runtime=runtime, coverage_complete=False)
+            snapshot["advisory"] = advisory.derive(static, inventory if runtime else None,
+                binding=digest([project, binding["connection"], revision, runtime]))
+            return snapshot
         ref = request["evidence_id"]
         item = next((e for e in inventory.evidence if e.id == ref), None)
         if item is None:
@@ -195,6 +227,9 @@ class Analyses:
             state = "expired"
         view = dict(record, state=state, charged=budget(record["calls"]))
         view["evidence_id"] = view.pop("request")["evidence_id"]
+        if "advisory" in view["snapshot"]:
+            view["recommendations"] = {r["id"]:advisory.describe(r)
+                                       for r in view["snapshot"]["advisory"]["risks"]}
         view["id"] = view.pop("record_id")
         fields = json.loads(db.execute("SELECT redact FROM projects WHERE id=?",
                                       (record["snapshot"]["project"],)).fetchone()[0])
@@ -203,7 +238,7 @@ class Analyses:
         return view
 
     def request_analysis(self, token, project, data):
-        request = parse(Request, data)
+        request = parse(AdvisoryRequest if isinstance(data, dict) and "profile" in data else Request, data)
         with self.db() as db:
             actor = self._analysis_actor(db, token, project)
             key = digest(["analysis.v1", project, actor["id"], request["request_key"]])[:32]
@@ -234,10 +269,12 @@ class Analyses:
             return self._analysis_view(db, record)
 
     def analysis_call(self, token, project, key, data):
-        step = parse(Step, data)
+        risk = None
         with self.db() as db:
             actor = self._analysis_actor(db, token, project)
             record = self._analysis_load(db, token, actor, project, key)
+            report = record["snapshot"].get("advisory")
+            step = parse(AdvisoryStep if report else Step, data)
             view = self._analysis_view(db, record)
             if view["state"] != "open":
                 raise AccessError("ANALYSIS_CLOSED", 409)
@@ -248,6 +285,12 @@ class Analyses:
                     return view
             if any(c["usage"] is None for c in record["calls"]):
                 raise AccessError("ANALYSIS_USAGE_UNKNOWN", 409)
+            if report:
+                risk = next((r for r in report["risks"] if r["id"] == step["risk_id"]), None)
+                if risk is None:
+                    raise AccessError("ANALYSIS_RISK_UNBOUND", 409)
+                if any(c["step"]["risk_id"] == risk["id"] for c in record["calls"]):
+                    raise AccessError("ANALYSIS_DUPLICATE_PROPOSAL", 409)
             scope = digest([key, record["snapshot"], step])
             record["calls"].append(dict(step=step, scope=scope, reserved=dict(RESERVE),
                                        status="usage_unknown", usage=None))
@@ -257,7 +300,8 @@ class Analyses:
 
         # Only the transaction that inserted this reservation may invoke the mock.
         try:
-            result = offline_call(scope, record["snapshot"]["evidence_digest"])
+            result = (advisory_call(scope, risk) if risk else
+                      offline_call(scope, record["snapshot"]["evidence_digest"]))
         except Exception:
             raise AccessError("ANALYSIS_RESULT_UNVERIFIED", 409) from None
 

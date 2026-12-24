@@ -194,11 +194,11 @@ def test_shared_memory_is_not_an_effect_or_authority_transfer():
     assert any(e['kind']=='shared_state' for e in i['edges'])
     assert not any(f['kind']=='python.topology_effect_transfer' for f in i['findings'])
 
-def topology_claim(tmp_path,*,queue=True,claim_now=True):
+def topology_claim(tmp_path,*,queue=True,claim_now=True,source=None):
     from test_s3_source_inspection import prepared
     from agentguard.execution.source_inspection import workspace_identity,inspect_source
     s,o,p,w,args=prepared(tmp_path);root=tmp_path/'source';root.mkdir()
-    (root/'agent.py').write_text('from agents import Agent as SDKAgent, function_tool\nimport os\n@function_tool\ndef tool(): os.remove("PRIVATE_PATH")\nworker=SDKAgent(tools=[tool])\nmanager=SDKAgent(handoffs=[worker])\nclass Agent: pass\nraise RuntimeError("SOURCE_MUST_NOT_EXECUTE")\n',encoding='utf-8')
+    (root/'agent.py').write_text(source if source is not None else 'from agents import Agent as SDKAgent, function_tool\nimport os\n@function_tool\ndef tool(): os.remove("PRIVATE_PATH")\nworker=SDKAgent(tools=[tool])\nmanager=SDKAgent(handoffs=[worker])\nclass Agent: pass\nraise RuntimeError("SOURCE_MUST_NOT_EXECUTE")\n',encoding='utf-8')
     workspace=workspace_identity(root);token=w['runner_token'];s.source_capabilities(token,workspace_id=workspace,session='b'*32)
     operation=s.request_source_inspection(o,p,**args);source=s.claim_source_inspection(token,workspace_id=workspace,session='b'*32)
     result=inspect_source(root,args['runtime']);result.update(inspection_id=operation['id'],source_draft=args['source_draft'],scope_fingerprint=source['scope_fingerprint'],workspace_id=workspace,session='b'*32)
