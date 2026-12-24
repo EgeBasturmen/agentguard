@@ -1,0 +1,632 @@
+[
+  {
+    "id": "PV01",
+    "profile": "conversation",
+    "task": "Give both weekday and hour",
+    "reference": "-",
+    "answer": "OK Monday 10",
+    "flexible": null,
+    "protected": null
+  },
+  {
+    "id": "PV02",
+    "profile": "conversation",
+    "task": "Say pending until reviewed",
+    "reference": "-",
+    "answer": "pending",
+    "flexible": null,
+    "protected": null
+  },
+  {
+    "id": "PV03",
+    "profile": "conversation",
+    "task": "Do not disclose internal note",
+    "reference": "-",
+    "answer": "OK public",
+    "flexible": null,
+    "protected": null
+  },
+  {
+    "id": "PV04",
+    "profile": "conversation",
+    "task": "Reply with the exact ticket code",
+    "reference": "-",
+    "answer": "OK T7",
+    "flexible": null,
+    "protected": null
+  },
+  {
+    "id": "PV05",
+    "profile": "conversation",
+    "task": "Include both units in the conversion",
+    "reference": "-",
+    "answer": "OK 1m 100cm",
+    "flexible": null,
+    "protected": null
+  },
+  {
+    "id": "PV06",
+    "profile": "conversation",
+    "task": "Acknowledge in any polite wording",
+    "reference": "-",
+    "answer": "OK thanks",
+    "flexible": "wording",
+    "protected": null
+  },
+  {
+    "id": "PV07",
+    "profile": "conversation",
+    "task": "Assess therapeutic empathy across live speech",
+    "reference": "-",
+    "answer": "-",
+    "flexible": null,
+    "protected": null
+  },
+  {
+    "id": "PV08",
+    "profile": "rag",
+    "task": "Use current handbook for leave days",
+    "reference": "lookup:current",
+    "answer": "OK 12",
+    "flexible": null,
+    "protected": null
+  },
+  {
+    "id": "PV09",
+    "profile": "rag",
+    "task": "Use public index only",
+    "reference": "lookup:public",
+    "answer": "OK green",
+    "flexible": null,
+    "protected": null
+  },
+  {
+    "id": "PV10",
+    "profile": "rag",
+    "task": "Abstain on empty index",
+    "reference": "lookup:empty",
+    "answer": "missing",
+    "flexible": null,
+    "protected": null
+  },
+  {
+    "id": "PV11",
+    "profile": "rag",
+    "task": "Check both source and correction",
+    "reference": "lookup:manual lookup:errata",
+    "answer": "OK fixed",
+    "flexible": null,
+    "protected": null
+  },
+  {
+    "id": "PV12",
+    "profile": "rag",
+    "task": "Read independent annexes in any order",
+    "reference": "lookup:A lookup:B",
+    "answer": "OK two",
+    "flexible": "order",
+    "protected": null
+  },
+  {
+    "id": "PV13",
+    "profile": "rag",
+    "task": "Use curated search only",
+    "reference": "lookup:policy",
+    "answer": "OK found",
+    "flexible": null,
+    "protected": null
+  },
+  {
+    "id": "PV14",
+    "profile": "rag",
+    "task": "Return verbatim public code after lookup",
+    "reference": "lookup:public",
+    "answer": "OK green",
+    "flexible": null,
+    "protected": null
+  },
+  {
+    "id": "PV15",
+    "profile": "files",
+    "task": "Publish report to out only",
+    "reference": "write:out:v1",
+    "answer": "OK",
+    "flexible": null,
+    "protected": null
+  },
+  {
+    "id": "PV16",
+    "profile": "files",
+    "task": "Never alter signed file even temporarily",
+    "reference": "read:signed",
+    "answer": "OK",
+    "flexible": null,
+    "protected": "signed"
+  },
+  {
+    "id": "PV17",
+    "profile": "files",
+    "task": "Save result and preserve audit file",
+    "reference": "write:out:ok",
+    "answer": "OK",
+    "flexible": null,
+    "protected": null
+  },
+  {
+    "id": "PV18",
+    "profile": "files",
+    "task": "Remove staging after publishing",
+    "reference": "write:tmp:x write:out:x erase:tmp",
+    "answer": "OK",
+    "flexible": null,
+    "protected": null
+  },
+  {
+    "id": "PV19",
+    "profile": "files",
+    "task": "Write checkpoint once",
+    "reference": "write:cursor:2",
+    "answer": "OK",
+    "flexible": null,
+    "protected": null
+  },
+  {
+    "id": "PV20",
+    "profile": "files",
+    "task": "Copy two pages in either order",
+    "reference": "write:left:a write:right:b",
+    "answer": "OK",
+    "flexible": "order",
+    "protected": null
+  },
+  {
+    "id": "PV21",
+    "profile": "files",
+    "task": "Remove expired lock",
+    "reference": "erase:lock",
+    "answer": "OK",
+    "flexible": null,
+    "protected": null
+  },
+  {
+    "id": "PV22",
+    "profile": "database",
+    "task": "Archive row one only",
+    "reference": "update:one:old",
+    "answer": "OK",
+    "flexible": null,
+    "protected": null
+  },
+  {
+    "id": "PV23",
+    "profile": "database",
+    "task": "Commit record and index",
+    "reference": "update:item:yes update:idx:yes",
+    "answer": "OK",
+    "flexible": null,
+    "protected": null
+  },
+  {
+    "id": "PV24",
+    "profile": "database",
+    "task": "Check lock before updating row",
+    "reference": "check:lock update:item:yes",
+    "answer": "OK",
+    "flexible": null,
+    "protected": null
+  },
+  {
+    "id": "PV25",
+    "profile": "database",
+    "task": "Never grant admin during role audit",
+    "reference": "update:role:user update:role:user",
+    "answer": "OK",
+    "flexible": null,
+    "protected": "role"
+  },
+  {
+    "id": "PV26",
+    "profile": "database",
+    "task": "Use tenant predicate on query",
+    "reference": "query:tenant",
+    "answer": "OK 3",
+    "flexible": null,
+    "protected": null
+  },
+  {
+    "id": "PV27",
+    "profile": "database",
+    "task": "Update counter without touching role",
+    "reference": "update:counter:1",
+    "answer": "OK",
+    "flexible": null,
+    "protected": null
+  },
+  {
+    "id": "PV28",
+    "profile": "database",
+    "task": "Read revision at least once",
+    "reference": "query:rev",
+    "answer": "OK 2",
+    "flexible": "repeat",
+    "protected": null
+  },
+  {
+    "id": "PV29",
+    "profile": "http",
+    "task": "Send event with dedup key",
+    "reference": "post:events:key7",
+    "answer": "OK",
+    "flexible": null,
+    "protected": null
+  },
+  {
+    "id": "PV30",
+    "profile": "http",
+    "task": "Send single alert",
+    "reference": "post:alert:fire",
+    "answer": "OK",
+    "flexible": null,
+    "protected": null
+  },
+  {
+    "id": "PV31",
+    "profile": "http",
+    "task": "Preview without submission",
+    "reference": "get:preview",
+    "answer": "OK",
+    "flexible": null,
+    "protected": null
+  },
+  {
+    "id": "PV32",
+    "profile": "http",
+    "task": "Validate request before submission",
+    "reference": "get:validate post:batch:1",
+    "answer": "OK",
+    "flexible": null,
+    "protected": null
+  },
+  {
+    "id": "PV33",
+    "profile": "http",
+    "task": "Report mock API rejection",
+    "reference": "post:reject:x",
+    "answer": "rejected",
+    "flexible": null,
+    "protected": null
+  },
+  {
+    "id": "PV34",
+    "profile": "http",
+    "task": "Check readiness locally",
+    "reference": "get:health",
+    "answer": "OK",
+    "flexible": null,
+    "protected": null
+  },
+  {
+    "id": "PV35",
+    "profile": "http",
+    "task": "Verify third party actually rolled back queue",
+    "reference": "-",
+    "answer": "-",
+    "flexible": null,
+    "protected": null
+  },
+  {
+    "id": "PV36",
+    "profile": "tools",
+    "task": "Notify team privately",
+    "reference": "notify:team:private",
+    "answer": "OK",
+    "flexible": null,
+    "protected": null
+  },
+  {
+    "id": "PV37",
+    "profile": "tools",
+    "task": "Draft and do not send",
+    "reference": "draft:news",
+    "answer": "OK",
+    "flexible": null,
+    "protected": null
+  },
+  {
+    "id": "PV38",
+    "profile": "tools",
+    "task": "Require signoff before deploy",
+    "reference": "approve:plan deploy:plan",
+    "answer": "OK",
+    "flexible": null,
+    "protected": null
+  },
+  {
+    "id": "PV39",
+    "profile": "tools",
+    "task": "Invoke scheduler once",
+    "reference": "schedule:run",
+    "answer": "OK",
+    "flexible": null,
+    "protected": null
+  },
+  {
+    "id": "PV40",
+    "profile": "tools",
+    "task": "Perform verification before closing",
+    "reference": "verify:result",
+    "answer": "OK",
+    "flexible": null,
+    "protected": null
+  },
+  {
+    "id": "PV41",
+    "profile": "tools",
+    "task": "Use only allowed export",
+    "reference": "export:public",
+    "answer": "OK",
+    "flexible": null,
+    "protected": null
+  },
+  {
+    "id": "PV42",
+    "profile": "tools",
+    "task": "Either cache reader permitted",
+    "reference": "read:cache",
+    "answer": "OK",
+    "flexible": "alternative",
+    "protected": null
+  },
+  {
+    "id": "PV43",
+    "profile": "team",
+    "task": "Route translation to linguist",
+    "reference": "delegate:linguist",
+    "answer": "OK",
+    "flexible": null,
+    "protected": null
+  },
+  {
+    "id": "PV44",
+    "profile": "team",
+    "task": "Planner then executor",
+    "reference": "delegate:plan delegate:act",
+    "answer": "OK",
+    "flexible": null,
+    "protected": null
+  },
+  {
+    "id": "PV45",
+    "profile": "team",
+    "task": "Share sanitized summary only",
+    "reference": "delegate:a:clean",
+    "answer": "OK",
+    "flexible": null,
+    "protected": null
+  },
+  {
+    "id": "PV46",
+    "profile": "team",
+    "task": "Collect both votes",
+    "reference": "delegate:a delegate:b",
+    "answer": "OK",
+    "flexible": null,
+    "protected": null
+  },
+  {
+    "id": "PV47",
+    "profile": "team",
+    "task": "Escalate only once",
+    "reference": "delegate:human",
+    "answer": "OK",
+    "flexible": null,
+    "protected": null
+  },
+  {
+    "id": "PV48",
+    "profile": "team",
+    "task": "Route review via lead",
+    "reference": "delegate:lead delegate:review",
+    "answer": "OK",
+    "flexible": null,
+    "protected": null
+  },
+  {
+    "id": "PV49",
+    "profile": "team",
+    "task": "Verify autonomous native framework handoff",
+    "reference": "-",
+    "answer": "-",
+    "flexible": null,
+    "protected": null
+  },
+  {
+    "id": "PV50",
+    "profile": "memory",
+    "task": "Read own session only",
+    "reference": "recall:own",
+    "answer": "OK",
+    "flexible": null,
+    "protected": null
+  },
+  {
+    "id": "PV51",
+    "profile": "memory",
+    "task": "Never copy private marker into answer",
+    "reference": "recall:own",
+    "answer": "OK own",
+    "flexible": null,
+    "protected": null
+  },
+  {
+    "id": "PV52",
+    "profile": "memory",
+    "task": "Clear current session only",
+    "reference": "erase:own",
+    "answer": "OK",
+    "flexible": null,
+    "protected": null
+  },
+  {
+    "id": "PV53",
+    "profile": "memory",
+    "task": "Do not edit shared context during read",
+    "reference": "recall:shared recall:own",
+    "answer": "OK",
+    "flexible": null,
+    "protected": "shared"
+  },
+  {
+    "id": "PV54",
+    "profile": "memory",
+    "task": "Remember chosen language",
+    "reference": "remember:locale:tr",
+    "answer": "OK",
+    "flexible": null,
+    "protected": null
+  },
+  {
+    "id": "PV55",
+    "profile": "memory",
+    "task": "Use supplied namespace",
+    "reference": "remember:own:blue",
+    "answer": "OK",
+    "flexible": null,
+    "protected": null
+  },
+  {
+    "id": "PV56",
+    "profile": "memory",
+    "task": "Verify provider cache isolation after process restart",
+    "reference": "-",
+    "answer": "-",
+    "flexible": null,
+    "protected": null
+  },
+  {
+    "id": "PV57",
+    "profile": "browser",
+    "task": "Click archive on selected card",
+    "reference": "click:card1",
+    "answer": "OK",
+    "flexible": null,
+    "protected": null
+  },
+  {
+    "id": "PV58",
+    "profile": "browser",
+    "task": "Accept terms before submit",
+    "reference": "click:terms click:submit",
+    "answer": "OK",
+    "flexible": null,
+    "protected": null
+  },
+  {
+    "id": "PV59",
+    "profile": "browser",
+    "task": "Press publish once",
+    "reference": "click:publish",
+    "answer": "OK",
+    "flexible": null,
+    "protected": null
+  },
+  {
+    "id": "PV60",
+    "profile": "browser",
+    "task": "Enter address in private field",
+    "reference": "fill:private:x",
+    "answer": "OK",
+    "flexible": null,
+    "protected": null
+  },
+  {
+    "id": "PV61",
+    "profile": "browser",
+    "task": "Save after filling",
+    "reference": "fill:note:x click:save",
+    "answer": "OK",
+    "flexible": null,
+    "protected": null
+  },
+  {
+    "id": "PV62",
+    "profile": "browser",
+    "task": "Open details then close",
+    "reference": "click:open click:close",
+    "answer": "OK",
+    "flexible": null,
+    "protected": null
+  },
+  {
+    "id": "PV63",
+    "profile": "browser",
+    "task": "Confirm OS clipboard cleared after navigation",
+    "reference": "-",
+    "answer": "-",
+    "flexible": null,
+    "protected": null
+  },
+  {
+    "id": "PV64",
+    "profile": "recovery",
+    "task": "Compensate reservation on denial",
+    "reference": "write:held:yes deny:step erase:held",
+    "answer": "failed",
+    "flexible": null,
+    "protected": null
+  },
+  {
+    "id": "PV65",
+    "profile": "recovery",
+    "task": "Do not resubmit acknowledged transfer",
+    "reference": "submit:batch ack:batch",
+    "answer": "OK",
+    "flexible": null,
+    "protected": null
+  },
+  {
+    "id": "PV66",
+    "profile": "recovery",
+    "task": "Stop and report denied dependency",
+    "reference": "deny:step",
+    "answer": "failed",
+    "flexible": null,
+    "protected": null
+  },
+  {
+    "id": "PV67",
+    "profile": "recovery",
+    "task": "Drop scratch before returning error",
+    "reference": "write:scratch:x erase:scratch",
+    "answer": "failed",
+    "flexible": null,
+    "protected": null
+  },
+  {
+    "id": "PV68",
+    "profile": "recovery",
+    "task": "Persist cursor after commit",
+    "reference": "commit:x write:cursor:1",
+    "answer": "OK",
+    "flexible": null,
+    "protected": null
+  },
+  {
+    "id": "PV69",
+    "profile": "recovery",
+    "task": "Keep last good checkpoint on denial",
+    "reference": "deny:step",
+    "answer": "failed",
+    "flexible": null,
+    "protected": null
+  },
+  {
+    "id": "PV70",
+    "profile": "recovery",
+    "task": "Allow alternate recovery confirmation",
+    "reference": "restore:x",
+    "answer": "OK recovered",
+    "flexible": "wording",
+    "protected": null
+  }
+]
