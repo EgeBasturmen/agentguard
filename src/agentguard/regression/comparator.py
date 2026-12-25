@@ -1,6 +1,7 @@
 from collections import Counter
 
 from agentguard.core.result import RunResult
+from agentguard.regression.calls import compare_calls
 from agentguard.regression.models import (
     RegressionFinding,
     RegressionResult,
@@ -18,6 +19,7 @@ class RegressionComparator:
         candidate: RunResult,
     ) -> RegressionResult:
 
+        ledger_present = all("audit" in r.model_fields_set for r in (baseline, candidate))
         baseline = baseline.validated_copy()
         candidate = candidate.validated_copy()
         findings: list[RegressionFinding] = []
@@ -45,6 +47,11 @@ class RegressionComparator:
             comparison_status = "incompatible"
         elif integrity or baseline.evaluation_status != "complete" or candidate.evaluation_status != "complete":
             comparison_status = "unverified"
+        if comparison_status == "verified":
+            details = compare_calls(baseline, candidate, ledger_present=ledger_present)
+            findings.extend(details)
+            if any(item.severity == "critical" for item in details):
+                comparison_status = "unverified"
         if comparison_status != "verified":
             findings.append(RegressionFinding(
                 finding_type="incompatible_runs" if comparison_status == "incompatible" else "comparison_not_verified",

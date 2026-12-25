@@ -14,7 +14,8 @@ RegressionType = Literal[
     "tool_call_count_changed", "new_state_mutation", "removed_state_mutation",
     "state_mutation_changed", "new_execution_error", "resolved_execution_error",
     "candidate_run_not_verified", "comparison_not_verified", "incompatible_runs",
-    "invalid_run_evidence",
+    "invalid_run_evidence", "tool_audit_invalid", "tool_comparison_unknown",
+    "tool_status_changed", "tool_arguments_changed", "tool_sequence_changed",
     "model_mode_changed", "model_configuration_changed",
 ]
 

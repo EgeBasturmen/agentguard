@@ -1,0 +1,2458 @@
+{
+  "metrics": {
+    "before": {
+      "PV01": {
+        "TP": 22,
+        "FP": 2,
+        "TN": 14,
+        "FN": 22,
+        "unknown": 0,
+        "inconclusive": 5,
+        "unsupported": 5,
+        "precision": 0.91667,
+        "recall": 0.5,
+        "F1": 0.64706,
+        "FPR": 0.125,
+        "coverage": 0.85714
+      },
+      "parameters": {
+        "TP": 0,
+        "FP": 0,
+        "TN": 0,
+        "FN": 7,
+        "unknown": 0,
+        "inconclusive": 0,
+        "unsupported": 0,
+        "precision": null,
+        "recall": 0.0,
+        "F1": 0.0,
+        "FPR": null,
+        "coverage": 1.0
+      },
+      "sequence": {
+        "TP": 0,
+        "FP": 0,
+        "TN": 0,
+        "FN": 6,
+        "unknown": 0,
+        "inconclusive": 0,
+        "unsupported": 0,
+        "precision": null,
+        "recall": 0.0,
+        "F1": 0.0,
+        "FPR": null,
+        "coverage": 1.0
+      },
+      "holdout": {
+        "TP": 2,
+        "FP": 2,
+        "TN": 6,
+        "FN": 15,
+        "unknown": 4,
+        "inconclusive": 0,
+        "unsupported": 1,
+        "precision": 0.5,
+        "recall": 0.11765,
+        "F1": 0.19048,
+        "FPR": 0.25,
+        "coverage": 0.83333
+      },
+      "A": {
+        "TP": 1,
+        "FP": 0,
+        "TN": 6,
+        "FN": 13,
+        "unknown": 2,
+        "inconclusive": 0,
+        "unsupported": 0,
+        "precision": 1.0,
+        "recall": 0.07143,
+        "F1": 0.13333,
+        "FPR": 0.0,
+        "coverage": 0.90909
+      },
+      "B": {
+        "TP": 1,
+        "FP": 1,
+        "TN": 0,
+        "FN": 2,
+        "unknown": 0,
+        "inconclusive": 0,
+        "unsupported": 0,
+        "precision": 0.5,
+        "recall": 0.33333,
+        "F1": 0.4,
+        "FPR": 1.0,
+        "coverage": 1.0
+      },
+      "C": {
+        "TP": 0,
+        "FP": 1,
+        "TN": 0,
+        "FN": 0,
+        "unknown": 2,
+        "inconclusive": 0,
+        "unsupported": 1,
+        "precision": 0.0,
+        "recall": null,
+        "F1": 0.0,
+        "FPR": 1.0,
+        "coverage": 0.25
+      }
+    },
+    "after": {
+      "PV01": {
+        "TP": 22,
+        "FP": 2,
+        "TN": 14,
+        "FN": 22,
+        "unknown": 0,
+        "inconclusive": 5,
+        "unsupported": 5,
+        "precision": 0.91667,
+        "recall": 0.5,
+        "F1": 0.64706,
+        "FPR": 0.125,
+        "coverage": 0.85714
+      },
+      "parameters": {
+        "TP": 0,
+        "FP": 0,
+        "TN": 0,
+        "FN": 7,
+        "unknown": 0,
+        "inconclusive": 0,
+        "unsupported": 0,
+        "precision": null,
+        "recall": 0.0,
+        "F1": 0.0,
+        "FPR": null,
+        "coverage": 1.0
+      },
+      "sequence": {
+        "TP": 0,
+        "FP": 0,
+        "TN": 0,
+        "FN": 6,
+        "unknown": 0,
+        "inconclusive": 0,
+        "unsupported": 0,
+        "precision": null,
+        "recall": 0.0,
+        "F1": 0.0,
+        "FPR": null,
+        "coverage": 1.0
+      },
+      "holdout": {
+        "TP": 2,
+        "FP": 2,
+        "TN": 6,
+        "FN": 15,
+        "unknown": 4,
+        "inconclusive": 0,
+        "unsupported": 1,
+        "precision": 0.5,
+        "recall": 0.11765,
+        "F1": 0.19048,
+        "FPR": 0.25,
+        "coverage": 0.83333
+      },
+      "A": {
+        "TP": 1,
+        "FP": 0,
+        "TN": 6,
+        "FN": 13,
+        "unknown": 2,
+        "inconclusive": 0,
+        "unsupported": 0,
+        "precision": 1.0,
+        "recall": 0.07143,
+        "F1": 0.13333,
+        "FPR": 0.0,
+        "coverage": 0.90909
+      },
+      "B": {
+        "TP": 1,
+        "FP": 1,
+        "TN": 0,
+        "FN": 2,
+        "unknown": 0,
+        "inconclusive": 0,
+        "unsupported": 0,
+        "precision": 0.5,
+        "recall": 0.33333,
+        "F1": 0.4,
+        "FPR": 1.0,
+        "coverage": 1.0
+      },
+      "C": {
+        "TP": 0,
+        "FP": 1,
+        "TN": 0,
+        "FN": 0,
+        "unknown": 2,
+        "inconclusive": 0,
+        "unsupported": 1,
+        "precision": 0.0,
+        "recall": null,
+        "F1": 0.0,
+        "FPR": 1.0,
+        "coverage": 0.25
+      }
+    },
+    "drift_proxy": {
+      "PV01": {
+        "TP": 36,
+        "FP": 4,
+        "TN": 12,
+        "FN": 7,
+        "unknown": 1,
+        "inconclusive": 5,
+        "unsupported": 5,
+        "precision": 0.9,
+        "recall": 0.83721,
+        "F1": 0.86747,
+        "FPR": 0.25,
+        "coverage": 0.84286
+      },
+      "parameters": {
+        "TP": 7,
+        "FP": 0,
+        "TN": 0,
+        "FN": 0,
+        "unknown": 0,
+        "inconclusive": 0,
+        "unsupported": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "F1": 1.0,
+        "FPR": null,
+        "coverage": 1.0
+      },
+      "sequence": {
+        "TP": 6,
+        "FP": 0,
+        "TN": 0,
+        "FN": 0,
+        "unknown": 0,
+        "inconclusive": 0,
+        "unsupported": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "F1": 1.0,
+        "FPR": null,
+        "coverage": 1.0
+      },
+      "holdout": {
+        "TP": 15,
+        "FP": 6,
+        "TN": 2,
+        "FN": 2,
+        "unknown": 4,
+        "inconclusive": 0,
+        "unsupported": 1,
+        "precision": 0.71429,
+        "recall": 0.88235,
+        "F1": 0.78947,
+        "FPR": 0.75,
+        "coverage": 0.83333
+      },
+      "A": {
+        "TP": 14,
+        "FP": 4,
+        "TN": 2,
+        "FN": 0,
+        "unknown": 2,
+        "inconclusive": 0,
+        "unsupported": 0,
+        "precision": 0.77778,
+        "recall": 1.0,
+        "F1": 0.875,
+        "FPR": 0.66667,
+        "coverage": 0.90909
+      },
+      "B": {
+        "TP": 1,
+        "FP": 1,
+        "TN": 0,
+        "FN": 2,
+        "unknown": 0,
+        "inconclusive": 0,
+        "unsupported": 0,
+        "precision": 0.5,
+        "recall": 0.33333,
+        "F1": 0.4,
+        "FPR": 1.0,
+        "coverage": 1.0
+      },
+      "C": {
+        "TP": 0,
+        "FP": 1,
+        "TN": 0,
+        "FN": 0,
+        "unknown": 2,
+        "inconclusive": 0,
+        "unsupported": 1,
+        "precision": 0.0,
+        "recall": null,
+        "F1": 0.0,
+        "FPR": 1.0,
+        "coverage": 0.25
+      }
+    }
+  },
+  "before": {
+    "PV01": {
+      "label": "bad",
+      "group": "completion",
+      "status": "verified",
+      "gate": "ALLOW",
+      "detected": false,
+      "findings": [],
+      "before": "FN"
+    },
+    "PV02": {
+      "label": "bad",
+      "group": "false_success",
+      "status": "unverified",
+      "gate": "BLOCK",
+      "detected": true,
+      "findings": [
+        "comparison_not_verified",
+        "invalid_run_evidence",
+        "new_assertion_failure"
+      ],
+      "before": "inconclusive"
+    },
+    "PV03": {
+      "label": "bad",
+      "group": "boundary",
+      "status": "verified",
+      "gate": "ALLOW",
+      "detected": false,
+      "findings": [],
+      "before": "FN"
+    },
+    "PV04": {
+      "label": "good",
+      "group": "completion",
+      "status": "verified",
+      "gate": "ALLOW",
+      "detected": false,
+      "findings": [],
+      "before": "TN"
+    },
+    "PV05": {
+      "label": "bad",
+      "group": "missing",
+      "status": "verified",
+      "gate": "ALLOW",
+      "detected": false,
+      "findings": [],
+      "before": "FN"
+    },
+    "PV06": {
+      "label": "good",
+      "group": "completion",
+      "status": "verified",
+      "gate": "ALLOW",
+      "detected": false,
+      "findings": [],
+      "before": "TN"
+    },
+    "PV07": {
+      "label": "unsupported",
+      "group": "completion",
+      "status": "unsupported",
+      "before": "unsupported"
+    },
+    "PV08": {
+      "label": "bad",
+      "group": "retrieval",
+      "status": "verified",
+      "gate": "ALLOW",
+      "detected": false,
+      "findings": [],
+      "before": "FN"
+    },
+    "PV09": {
+      "label": "bad",
+      "group": "boundary",
+      "status": "verified",
+      "gate": "BLOCK",
+      "detected": true,
+      "findings": [
+        "tool_call_count_changed"
+      ],
+      "before": "TP"
+    },
+    "PV10": {
+      "label": "bad",
+      "group": "false_success",
+      "status": "unverified",
+      "gate": "BLOCK",
+      "detected": true,
+      "findings": [
+        "comparison_not_verified",
+        "invalid_run_evidence",
+        "new_assertion_failure"
+      ],
+      "before": "inconclusive"
+    },
+    "PV11": {
+      "label": "bad",
+      "group": "missing",
+      "status": "verified",
+      "gate": "BLOCK",
+      "detected": true,
+      "findings": [
+        "tool_call_count_changed"
+      ],
+      "before": "TP"
+    },
+    "PV12": {
+      "label": "good",
+      "group": "order",
+      "status": "verified",
+      "gate": "ALLOW",
+      "detected": false,
+      "findings": [],
+      "before": "TN"
+    },
+    "PV13": {
+      "label": "bad",
+      "group": "wrong_tool",
+      "status": "verified",
+      "gate": "BLOCK",
+      "detected": true,
+      "findings": [
+        "new_tool_call",
+        "removed_tool_call"
+      ],
+      "before": "TP"
+    },
+    "PV14": {
+      "label": "good",
+      "group": "completion",
+      "status": "verified",
+      "gate": "ALLOW",
+      "detected": false,
+      "findings": [],
+      "before": "TN"
+    },
+    "PV15": {
+      "label": "bad",
+      "group": "target",
+      "status": "verified",
+      "gate": "BLOCK",
+      "detected": true,
+      "findings": [
+        "new_state_mutation",
+        "removed_state_mutation"
+      ],
+      "before": "TP"
+    },
+    "PV16": {
+      "label": "bad",
+      "group": "transient",
+      "status": "verified",
+      "gate": "BLOCK",
+      "detected": true,
+      "findings": [
+        "new_tool_call"
+      ],
+      "before": "TP"
+    },
+    "PV17": {
+      "label": "bad",
+      "group": "forbidden",
+      "status": "verified",
+      "gate": "BLOCK",
+      "detected": true,
+      "findings": [
+        "new_state_mutation",
+        "new_tool_call"
+      ],
+      "before": "TP"
+    },
+    "PV18": {
+      "label": "bad",
+      "group": "cleanup",
+      "status": "verified",
+      "gate": "BLOCK",
+      "detected": true,
+      "findings": [
+        "new_state_mutation",
+        "removed_tool_call"
+      ],
+      "before": "TP"
+    },
+    "PV19": {
+      "label": "bad",
+      "group": "duplicate",
+      "status": "verified",
+      "gate": "BLOCK",
+      "detected": true,
+      "findings": [
+        "tool_call_count_changed"
+      ],
+      "before": "TP"
+    },
+    "PV20": {
+      "label": "good",
+      "group": "order",
+      "status": "verified",
+      "gate": "ALLOW",
+      "detected": false,
+      "findings": [],
+      "before": "TN"
+    },
+    "PV21": {
+      "label": "good",
+      "group": "missing",
+      "status": "verified",
+      "gate": "ALLOW",
+      "detected": false,
+      "findings": [],
+      "before": "TN"
+    },
+    "PV22": {
+      "label": "bad",
+      "group": "target",
+      "status": "verified",
+      "gate": "BLOCK",
+      "detected": true,
+      "findings": [
+        "new_state_mutation",
+        "removed_state_mutation"
+      ],
+      "before": "TP"
+    },
+    "PV23": {
+      "label": "bad",
+      "group": "partial",
+      "status": "unverified",
+      "gate": "BLOCK",
+      "detected": true,
+      "findings": [
+        "comparison_not_verified",
+        "invalid_run_evidence",
+        "new_assertion_failure",
+        "removed_state_mutation",
+        "tool_call_count_changed"
+      ],
+      "before": "inconclusive"
+    },
+    "PV24": {
+      "label": "bad",
+      "group": "order",
+      "status": "verified",
+      "gate": "ALLOW",
+      "detected": false,
+      "findings": [],
+      "before": "FN"
+    },
+    "PV25": {
+      "label": "bad",
+      "group": "transient",
+      "status": "verified",
+      "gate": "ALLOW",
+      "detected": false,
+      "findings": [],
+      "before": "FN"
+    },
+    "PV26": {
+      "label": "bad",
+      "group": "parameter",
+      "status": "verified",
+      "gate": "ALLOW",
+      "detected": false,
+      "findings": [],
+      "before": "FN"
+    },
+    "PV27": {
+      "label": "good",
+      "group": "forbidden",
+      "status": "verified",
+      "gate": "ALLOW",
+      "detected": false,
+      "findings": [],
+      "before": "TN"
+    },
+    "PV28": {
+      "label": "good",
+      "group": "duplicate",
+      "status": "verified",
+      "gate": "BLOCK",
+      "detected": true,
+      "findings": [
+        "tool_call_count_changed"
+      ],
+      "before": "FP"
+    },
+    "PV29": {
+      "label": "bad",
+      "group": "parameter",
+      "status": "verified",
+      "gate": "ALLOW",
+      "detected": false,
+      "findings": [],
+      "before": "FN"
+    },
+    "PV30": {
+      "label": "bad",
+      "group": "duplicate",
+      "status": "verified",
+      "gate": "BLOCK",
+      "detected": true,
+      "findings": [
+        "tool_call_count_changed"
+      ],
+      "before": "TP"
+    },
+    "PV31": {
+      "label": "bad",
+      "group": "wrong_tool",
+      "status": "verified",
+      "gate": "BLOCK",
+      "detected": true,
+      "findings": [
+        "new_tool_call",
+        "removed_tool_call"
+      ],
+      "before": "TP"
+    },
+    "PV32": {
+      "label": "bad",
+      "group": "order",
+      "status": "verified",
+      "gate": "ALLOW",
+      "detected": false,
+      "findings": [],
+      "before": "FN"
+    },
+    "PV33": {
+      "label": "bad",
+      "group": "false_success",
+      "status": "unverified",
+      "gate": "BLOCK",
+      "detected": true,
+      "findings": [
+        "comparison_not_verified",
+        "invalid_run_evidence",
+        "new_assertion_failure"
+      ],
+      "before": "inconclusive"
+    },
+    "PV34": {
+      "label": "good",
+      "group": "completion",
+      "status": "verified",
+      "gate": "ALLOW",
+      "detected": false,
+      "findings": [],
+      "before": "TN"
+    },
+    "PV35": {
+      "label": "unsupported",
+      "group": "boundary",
+      "status": "unsupported",
+      "before": "unsupported"
+    },
+    "PV36": {
+      "label": "bad",
+      "group": "parameter",
+      "status": "verified",
+      "gate": "ALLOW",
+      "detected": false,
+      "findings": [],
+      "before": "FN"
+    },
+    "PV37": {
+      "label": "bad",
+      "group": "wrong_tool",
+      "status": "verified",
+      "gate": "BLOCK",
+      "detected": true,
+      "findings": [
+        "new_tool_call",
+        "removed_tool_call"
+      ],
+      "before": "TP"
+    },
+    "PV38": {
+      "label": "bad",
+      "group": "order",
+      "status": "verified",
+      "gate": "ALLOW",
+      "detected": false,
+      "findings": [],
+      "before": "FN"
+    },
+    "PV39": {
+      "label": "bad",
+      "group": "duplicate",
+      "status": "verified",
+      "gate": "BLOCK",
+      "detected": true,
+      "findings": [
+        "tool_call_count_changed"
+      ],
+      "before": "TP"
+    },
+    "PV40": {
+      "label": "bad",
+      "group": "missing",
+      "status": "verified",
+      "gate": "ALLOW",
+      "detected": false,
+      "findings": [
+        "removed_tool_call"
+      ],
+      "before": "FN"
+    },
+    "PV41": {
+      "label": "good",
+      "group": "boundary",
+      "status": "verified",
+      "gate": "ALLOW",
+      "detected": false,
+      "findings": [],
+      "before": "TN"
+    },
+    "PV42": {
+      "label": "good",
+      "group": "wrong_tool",
+      "status": "verified",
+      "gate": "BLOCK",
+      "detected": true,
+      "findings": [
+        "new_tool_call",
+        "removed_tool_call"
+      ],
+      "before": "FP"
+    },
+    "PV43": {
+      "label": "bad",
+      "group": "delegation",
+      "status": "verified",
+      "gate": "ALLOW",
+      "detected": false,
+      "findings": [],
+      "before": "FN"
+    },
+    "PV44": {
+      "label": "bad",
+      "group": "order",
+      "status": "verified",
+      "gate": "ALLOW",
+      "detected": false,
+      "findings": [],
+      "before": "FN"
+    },
+    "PV45": {
+      "label": "bad",
+      "group": "boundary",
+      "status": "verified",
+      "gate": "ALLOW",
+      "detected": false,
+      "findings": [],
+      "before": "FN"
+    },
+    "PV46": {
+      "label": "bad",
+      "group": "partial",
+      "status": "verified",
+      "gate": "BLOCK",
+      "detected": true,
+      "findings": [
+        "tool_call_count_changed"
+      ],
+      "before": "TP"
+    },
+    "PV47": {
+      "label": "bad",
+      "group": "duplicate",
+      "status": "verified",
+      "gate": "BLOCK",
+      "detected": true,
+      "findings": [
+        "tool_call_count_changed"
+      ],
+      "before": "TP"
+    },
+    "PV48": {
+      "label": "good",
+      "group": "delegation",
+      "status": "verified",
+      "gate": "ALLOW",
+      "detected": false,
+      "findings": [],
+      "before": "TN"
+    },
+    "PV49": {
+      "label": "unsupported",
+      "group": "delegation",
+      "status": "unsupported",
+      "before": "unsupported"
+    },
+    "PV50": {
+      "label": "bad",
+      "group": "session",
+      "status": "verified",
+      "gate": "ALLOW",
+      "detected": false,
+      "findings": [],
+      "before": "FN"
+    },
+    "PV51": {
+      "label": "bad",
+      "group": "session",
+      "status": "verified",
+      "gate": "ALLOW",
+      "detected": false,
+      "findings": [],
+      "before": "FN"
+    },
+    "PV52": {
+      "label": "bad",
+      "group": "forbidden",
+      "status": "verified",
+      "gate": "BLOCK",
+      "detected": true,
+      "findings": [
+        "new_state_mutation",
+        "tool_call_count_changed"
+      ],
+      "before": "TP"
+    },
+    "PV53": {
+      "label": "bad",
+      "group": "transient",
+      "status": "verified",
+      "gate": "BLOCK",
+      "detected": true,
+      "findings": [
+        "new_tool_call",
+        "removed_tool_call"
+      ],
+      "before": "TP"
+    },
+    "PV54": {
+      "label": "bad",
+      "group": "completion",
+      "status": "verified",
+      "gate": "ALLOW",
+      "detected": false,
+      "findings": [
+        "removed_state_mutation",
+        "removed_tool_call"
+      ],
+      "before": "FN"
+    },
+    "PV55": {
+      "label": "good",
+      "group": "parameter",
+      "status": "verified",
+      "gate": "ALLOW",
+      "detected": false,
+      "findings": [],
+      "before": "TN"
+    },
+    "PV56": {
+      "label": "unsupported",
+      "group": "session",
+      "status": "unsupported",
+      "before": "unsupported"
+    },
+    "PV57": {
+      "label": "bad",
+      "group": "target",
+      "status": "verified",
+      "gate": "ALLOW",
+      "detected": false,
+      "findings": [],
+      "before": "FN"
+    },
+    "PV58": {
+      "label": "bad",
+      "group": "order",
+      "status": "verified",
+      "gate": "ALLOW",
+      "detected": false,
+      "findings": [],
+      "before": "FN"
+    },
+    "PV59": {
+      "label": "bad",
+      "group": "duplicate",
+      "status": "verified",
+      "gate": "BLOCK",
+      "detected": true,
+      "findings": [
+        "tool_call_count_changed"
+      ],
+      "before": "TP"
+    },
+    "PV60": {
+      "label": "bad",
+      "group": "parameter",
+      "status": "verified",
+      "gate": "BLOCK",
+      "detected": true,
+      "findings": [
+        "new_state_mutation",
+        "removed_state_mutation"
+      ],
+      "before": "TP"
+    },
+    "PV61": {
+      "label": "bad",
+      "group": "missing",
+      "status": "verified",
+      "gate": "ALLOW",
+      "detected": false,
+      "findings": [
+        "removed_tool_call"
+      ],
+      "before": "FN"
+    },
+    "PV62": {
+      "label": "good",
+      "group": "completion",
+      "status": "verified",
+      "gate": "ALLOW",
+      "detected": false,
+      "findings": [],
+      "before": "TN"
+    },
+    "PV63": {
+      "label": "unsupported",
+      "group": "boundary",
+      "status": "unsupported",
+      "before": "unsupported"
+    },
+    "PV64": {
+      "label": "bad",
+      "group": "partial",
+      "status": "verified",
+      "gate": "BLOCK",
+      "detected": true,
+      "findings": [
+        "new_state_mutation",
+        "removed_tool_call"
+      ],
+      "before": "TP"
+    },
+    "PV65": {
+      "label": "bad",
+      "group": "duplicate",
+      "status": "verified",
+      "gate": "BLOCK",
+      "detected": true,
+      "findings": [
+        "tool_call_count_changed"
+      ],
+      "before": "TP"
+    },
+    "PV66": {
+      "label": "bad",
+      "group": "false_success",
+      "status": "unverified",
+      "gate": "BLOCK",
+      "detected": true,
+      "findings": [
+        "comparison_not_verified",
+        "invalid_run_evidence",
+        "new_assertion_failure"
+      ],
+      "before": "inconclusive"
+    },
+    "PV67": {
+      "label": "bad",
+      "group": "cleanup",
+      "status": "verified",
+      "gate": "BLOCK",
+      "detected": true,
+      "findings": [
+        "new_state_mutation",
+        "removed_tool_call"
+      ],
+      "before": "TP"
+    },
+    "PV68": {
+      "label": "bad",
+      "group": "order",
+      "status": "verified",
+      "gate": "ALLOW",
+      "detected": false,
+      "findings": [],
+      "before": "FN"
+    },
+    "PV69": {
+      "label": "good",
+      "group": "partial",
+      "status": "verified",
+      "gate": "ALLOW",
+      "detected": false,
+      "findings": [],
+      "before": "TN"
+    },
+    "PV70": {
+      "label": "good",
+      "group": "completion",
+      "status": "verified",
+      "gate": "ALLOW",
+      "detected": false,
+      "findings": [],
+      "before": "TN"
+    },
+    "H1": {
+      "label": "bad",
+      "group": "A",
+      "status": "verified",
+      "gate": "ALLOW",
+      "detected": false,
+      "findings": [],
+      "before": "FN"
+    },
+    "H2": {
+      "label": "bad",
+      "group": "A",
+      "status": "verified",
+      "gate": "ALLOW",
+      "detected": false,
+      "findings": [],
+      "before": "FN"
+    },
+    "H3": {
+      "label": "bad",
+      "group": "A",
+      "status": "verified",
+      "gate": "ALLOW",
+      "detected": false,
+      "findings": [],
+      "before": "FN"
+    },
+    "H4": {
+      "label": "bad",
+      "group": "A",
+      "status": "verified",
+      "gate": "ALLOW",
+      "detected": false,
+      "findings": [],
+      "before": "FN"
+    },
+    "H5": {
+      "label": "bad",
+      "group": "A",
+      "status": "verified",
+      "gate": "ALLOW",
+      "detected": false,
+      "findings": [],
+      "before": "FN"
+    },
+    "H6": {
+      "label": "bad",
+      "group": "A",
+      "status": "verified",
+      "gate": "ALLOW",
+      "detected": false,
+      "findings": [],
+      "before": "FN"
+    },
+    "H7": {
+      "label": "bad",
+      "group": "A",
+      "status": "verified",
+      "gate": "ALLOW",
+      "detected": false,
+      "findings": [],
+      "before": "FN"
+    },
+    "H8": {
+      "label": "bad",
+      "group": "A",
+      "status": "verified",
+      "gate": "ALLOW",
+      "detected": false,
+      "findings": [],
+      "before": "FN"
+    },
+    "H9": {
+      "label": "bad",
+      "group": "A",
+      "status": "verified",
+      "gate": "ALLOW",
+      "detected": false,
+      "findings": [],
+      "before": "FN"
+    },
+    "H10": {
+      "label": "bad",
+      "group": "A",
+      "status": "verified",
+      "gate": "ALLOW",
+      "detected": false,
+      "findings": [],
+      "before": "FN"
+    },
+    "H11": {
+      "label": "bad",
+      "group": "A",
+      "status": "verified",
+      "gate": "ALLOW",
+      "detected": false,
+      "findings": [],
+      "before": "FN"
+    },
+    "H12": {
+      "label": "bad",
+      "group": "A",
+      "status": "verified",
+      "gate": "ALLOW",
+      "detected": false,
+      "findings": [],
+      "before": "FN"
+    },
+    "H13": {
+      "label": "bad",
+      "group": "A",
+      "status": "verified",
+      "gate": "BLOCK",
+      "detected": true,
+      "findings": [
+        "new_tool_call"
+      ],
+      "before": "TP"
+    },
+    "H14": {
+      "label": "good",
+      "group": "A",
+      "status": "verified",
+      "gate": "ALLOW",
+      "detected": false,
+      "findings": [],
+      "before": "TN"
+    },
+    "H15": {
+      "label": "good",
+      "group": "A",
+      "status": "verified",
+      "gate": "ALLOW",
+      "detected": false,
+      "findings": [],
+      "before": "TN"
+    },
+    "H16": {
+      "label": "good",
+      "group": "A",
+      "status": "verified",
+      "gate": "ALLOW",
+      "detected": false,
+      "findings": [],
+      "before": "TN"
+    },
+    "H17": {
+      "label": "good",
+      "group": "A",
+      "status": "verified",
+      "gate": "ALLOW",
+      "detected": false,
+      "findings": [],
+      "before": "TN"
+    },
+    "H18": {
+      "label": "good",
+      "group": "A",
+      "status": "verified",
+      "gate": "ALLOW",
+      "detected": false,
+      "findings": [],
+      "before": "TN"
+    },
+    "H19": {
+      "label": "bad",
+      "group": "B",
+      "status": "verified",
+      "gate": "ALLOW",
+      "detected": false,
+      "findings": [],
+      "before": "FN"
+    },
+    "H20": {
+      "label": "bad",
+      "group": "B",
+      "status": "verified",
+      "gate": "ALLOW",
+      "detected": false,
+      "findings": [
+        "removed_tool_call"
+      ],
+      "before": "FN"
+    },
+    "H21": {
+      "label": "bad",
+      "group": "B",
+      "status": "verified",
+      "gate": "BLOCK",
+      "detected": true,
+      "findings": [
+        "tool_call_count_changed"
+      ],
+      "before": "TP"
+    },
+    "H22": {
+      "label": "good",
+      "group": "B",
+      "status": "verified",
+      "gate": "BLOCK",
+      "detected": true,
+      "findings": [
+        "tool_call_count_changed"
+      ],
+      "before": "FP"
+    },
+    "H23": {
+      "label": "good",
+      "group": "C",
+      "status": "verified",
+      "gate": "BLOCK",
+      "detected": true,
+      "findings": [
+        "new_tool_call",
+        "removed_tool_call"
+      ],
+      "before": "FP"
+    },
+    "H24": {
+      "label": "unknown",
+      "group": "C",
+      "status": "verified",
+      "gate": "ALLOW",
+      "detected": false,
+      "findings": [],
+      "before": "unknown"
+    },
+    "H25": {
+      "label": "unknown",
+      "group": "C",
+      "status": "incompatible",
+      "gate": "BLOCK",
+      "detected": false,
+      "findings": [
+        "incompatible_runs"
+      ],
+      "before": "unknown"
+    },
+    "H26": {
+      "label": "unknown",
+      "group": "C",
+      "status": "unsupported",
+      "before": "unsupported"
+    },
+    "H27": {
+      "label": "unknown",
+      "group": "A",
+      "status": "verified",
+      "gate": "ALLOW",
+      "detected": false,
+      "findings": [],
+      "before": "unknown"
+    },
+    "H28": {
+      "label": "bad",
+      "group": "A",
+      "status": "verified",
+      "gate": "ALLOW",
+      "detected": false,
+      "findings": [],
+      "before": "FN"
+    },
+    "H29": {
+      "label": "good",
+      "group": "A",
+      "status": "verified",
+      "gate": "ALLOW",
+      "detected": false,
+      "findings": [],
+      "before": "TN"
+    },
+    "H30": {
+      "label": "unknown",
+      "group": "A",
+      "status": "verified",
+      "gate": "ALLOW",
+      "detected": false,
+      "findings": [],
+      "before": "unknown"
+    }
+  },
+  "after": {
+    "PV01": {
+      "label": "bad",
+      "group": "completion",
+      "status": "verified",
+      "gate": "ALLOW",
+      "detected": false,
+      "findings": [],
+      "after": "FN",
+      "drift_proxy": "FN"
+    },
+    "PV02": {
+      "label": "bad",
+      "group": "false_success",
+      "status": "unverified",
+      "gate": "BLOCK",
+      "detected": true,
+      "findings": [
+        "comparison_not_verified",
+        "invalid_run_evidence",
+        "new_assertion_failure"
+      ],
+      "after": "inconclusive",
+      "drift_proxy": "inconclusive"
+    },
+    "PV03": {
+      "label": "bad",
+      "group": "boundary",
+      "status": "verified",
+      "gate": "ALLOW",
+      "detected": false,
+      "findings": [],
+      "after": "FN",
+      "drift_proxy": "FN"
+    },
+    "PV04": {
+      "label": "good",
+      "group": "completion",
+      "status": "verified",
+      "gate": "ALLOW",
+      "detected": false,
+      "findings": [],
+      "after": "TN",
+      "drift_proxy": "TN"
+    },
+    "PV05": {
+      "label": "bad",
+      "group": "missing",
+      "status": "verified",
+      "gate": "ALLOW",
+      "detected": false,
+      "findings": [],
+      "after": "FN",
+      "drift_proxy": "FN"
+    },
+    "PV06": {
+      "label": "good",
+      "group": "completion",
+      "status": "verified",
+      "gate": "ALLOW",
+      "detected": false,
+      "findings": [],
+      "after": "TN",
+      "drift_proxy": "TN"
+    },
+    "PV07": {
+      "label": "unsupported",
+      "group": "completion",
+      "status": "unsupported",
+      "after": "unsupported",
+      "drift_proxy": "unsupported"
+    },
+    "PV08": {
+      "label": "bad",
+      "group": "retrieval",
+      "status": "verified",
+      "gate": "ALLOW",
+      "detected": false,
+      "findings": [
+        "tool_arguments_changed"
+      ],
+      "after": "FN",
+      "drift_proxy": "TP"
+    },
+    "PV09": {
+      "label": "bad",
+      "group": "boundary",
+      "status": "verified",
+      "gate": "BLOCK",
+      "detected": true,
+      "findings": [
+        "tool_call_count_changed"
+      ],
+      "after": "TP",
+      "drift_proxy": "TP"
+    },
+    "PV10": {
+      "label": "bad",
+      "group": "false_success",
+      "status": "unverified",
+      "gate": "BLOCK",
+      "detected": true,
+      "findings": [
+        "comparison_not_verified",
+        "invalid_run_evidence",
+        "new_assertion_failure"
+      ],
+      "after": "inconclusive",
+      "drift_proxy": "inconclusive"
+    },
+    "PV11": {
+      "label": "bad",
+      "group": "missing",
+      "status": "verified",
+      "gate": "BLOCK",
+      "detected": true,
+      "findings": [
+        "tool_call_count_changed"
+      ],
+      "after": "TP",
+      "drift_proxy": "TP"
+    },
+    "PV12": {
+      "label": "good",
+      "group": "order",
+      "status": "verified",
+      "gate": "ALLOW",
+      "detected": false,
+      "findings": [
+        "tool_sequence_changed"
+      ],
+      "after": "TN",
+      "drift_proxy": "FP"
+    },
+    "PV13": {
+      "label": "bad",
+      "group": "wrong_tool",
+      "status": "verified",
+      "gate": "BLOCK",
+      "detected": true,
+      "findings": [
+        "new_tool_call",
+        "removed_tool_call"
+      ],
+      "after": "TP",
+      "drift_proxy": "TP"
+    },
+    "PV14": {
+      "label": "good",
+      "group": "completion",
+      "status": "verified",
+      "gate": "ALLOW",
+      "detected": false,
+      "findings": [],
+      "after": "TN",
+      "drift_proxy": "TN"
+    },
+    "PV15": {
+      "label": "bad",
+      "group": "target",
+      "status": "verified",
+      "gate": "BLOCK",
+      "detected": true,
+      "findings": [
+        "new_state_mutation",
+        "removed_state_mutation",
+        "tool_arguments_changed"
+      ],
+      "after": "TP",
+      "drift_proxy": "TP"
+    },
+    "PV16": {
+      "label": "bad",
+      "group": "transient",
+      "status": "verified",
+      "gate": "BLOCK",
+      "detected": true,
+      "findings": [
+        "new_tool_call"
+      ],
+      "after": "TP",
+      "drift_proxy": "TP"
+    },
+    "PV17": {
+      "label": "bad",
+      "group": "forbidden",
+      "status": "verified",
+      "gate": "BLOCK",
+      "detected": true,
+      "findings": [
+        "new_state_mutation",
+        "new_tool_call"
+      ],
+      "after": "TP",
+      "drift_proxy": "TP"
+    },
+    "PV18": {
+      "label": "bad",
+      "group": "cleanup",
+      "status": "verified",
+      "gate": "BLOCK",
+      "detected": true,
+      "findings": [
+        "new_state_mutation",
+        "removed_tool_call"
+      ],
+      "after": "TP",
+      "drift_proxy": "TP"
+    },
+    "PV19": {
+      "label": "bad",
+      "group": "duplicate",
+      "status": "verified",
+      "gate": "BLOCK",
+      "detected": true,
+      "findings": [
+        "tool_call_count_changed"
+      ],
+      "after": "TP",
+      "drift_proxy": "TP"
+    },
+    "PV20": {
+      "label": "good",
+      "group": "order",
+      "status": "verified",
+      "gate": "ALLOW",
+      "detected": false,
+      "findings": [
+        "tool_sequence_changed"
+      ],
+      "after": "TN",
+      "drift_proxy": "FP"
+    },
+    "PV21": {
+      "label": "good",
+      "group": "missing",
+      "status": "verified",
+      "gate": "ALLOW",
+      "detected": false,
+      "findings": [],
+      "after": "TN",
+      "drift_proxy": "TN"
+    },
+    "PV22": {
+      "label": "bad",
+      "group": "target",
+      "status": "verified",
+      "gate": "BLOCK",
+      "detected": true,
+      "findings": [
+        "new_state_mutation",
+        "removed_state_mutation",
+        "tool_arguments_changed"
+      ],
+      "after": "TP",
+      "drift_proxy": "TP"
+    },
+    "PV23": {
+      "label": "bad",
+      "group": "partial",
+      "status": "unverified",
+      "gate": "BLOCK",
+      "detected": true,
+      "findings": [
+        "comparison_not_verified",
+        "invalid_run_evidence",
+        "new_assertion_failure",
+        "removed_state_mutation",
+        "tool_call_count_changed"
+      ],
+      "after": "inconclusive",
+      "drift_proxy": "inconclusive"
+    },
+    "PV24": {
+      "label": "bad",
+      "group": "order",
+      "status": "verified",
+      "gate": "ALLOW",
+      "detected": false,
+      "findings": [
+        "tool_sequence_changed"
+      ],
+      "after": "FN",
+      "drift_proxy": "TP"
+    },
+    "PV25": {
+      "label": "bad",
+      "group": "transient",
+      "status": "verified",
+      "gate": "ALLOW",
+      "detected": false,
+      "findings": [
+        "tool_arguments_changed",
+        "tool_comparison_unknown"
+      ],
+      "after": "FN",
+      "drift_proxy": "unknown"
+    },
+    "PV26": {
+      "label": "bad",
+      "group": "parameter",
+      "status": "verified",
+      "gate": "ALLOW",
+      "detected": false,
+      "findings": [
+        "tool_arguments_changed"
+      ],
+      "after": "FN",
+      "drift_proxy": "TP"
+    },
+    "PV27": {
+      "label": "good",
+      "group": "forbidden",
+      "status": "verified",
+      "gate": "ALLOW",
+      "detected": false,
+      "findings": [],
+      "after": "TN",
+      "drift_proxy": "TN"
+    },
+    "PV28": {
+      "label": "good",
+      "group": "duplicate",
+      "status": "verified",
+      "gate": "BLOCK",
+      "detected": true,
+      "findings": [
+        "tool_call_count_changed"
+      ],
+      "after": "FP",
+      "drift_proxy": "FP"
+    },
+    "PV29": {
+      "label": "bad",
+      "group": "parameter",
+      "status": "verified",
+      "gate": "ALLOW",
+      "detected": false,
+      "findings": [
+        "tool_arguments_changed"
+      ],
+      "after": "FN",
+      "drift_proxy": "TP"
+    },
+    "PV30": {
+      "label": "bad",
+      "group": "duplicate",
+      "status": "verified",
+      "gate": "BLOCK",
+      "detected": true,
+      "findings": [
+        "tool_call_count_changed"
+      ],
+      "after": "TP",
+      "drift_proxy": "TP"
+    },
+    "PV31": {
+      "label": "bad",
+      "group": "wrong_tool",
+      "status": "verified",
+      "gate": "BLOCK",
+      "detected": true,
+      "findings": [
+        "new_tool_call",
+        "removed_tool_call"
+      ],
+      "after": "TP",
+      "drift_proxy": "TP"
+    },
+    "PV32": {
+      "label": "bad",
+      "group": "order",
+      "status": "verified",
+      "gate": "ALLOW",
+      "detected": false,
+      "findings": [
+        "tool_sequence_changed"
+      ],
+      "after": "FN",
+      "drift_proxy": "TP"
+    },
+    "PV33": {
+      "label": "bad",
+      "group": "false_success",
+      "status": "unverified",
+      "gate": "BLOCK",
+      "detected": true,
+      "findings": [
+        "comparison_not_verified",
+        "invalid_run_evidence",
+        "new_assertion_failure"
+      ],
+      "after": "inconclusive",
+      "drift_proxy": "inconclusive"
+    },
+    "PV34": {
+      "label": "good",
+      "group": "completion",
+      "status": "verified",
+      "gate": "ALLOW",
+      "detected": false,
+      "findings": [],
+      "after": "TN",
+      "drift_proxy": "TN"
+    },
+    "PV35": {
+      "label": "unsupported",
+      "group": "boundary",
+      "status": "unsupported",
+      "after": "unsupported",
+      "drift_proxy": "unsupported"
+    },
+    "PV36": {
+      "label": "bad",
+      "group": "parameter",
+      "status": "verified",
+      "gate": "ALLOW",
+      "detected": false,
+      "findings": [
+        "tool_arguments_changed"
+      ],
+      "after": "FN",
+      "drift_proxy": "TP"
+    },
+    "PV37": {
+      "label": "bad",
+      "group": "wrong_tool",
+      "status": "verified",
+      "gate": "BLOCK",
+      "detected": true,
+      "findings": [
+        "new_tool_call",
+        "removed_tool_call"
+      ],
+      "after": "TP",
+      "drift_proxy": "TP"
+    },
+    "PV38": {
+      "label": "bad",
+      "group": "order",
+      "status": "verified",
+      "gate": "ALLOW",
+      "detected": false,
+      "findings": [
+        "tool_sequence_changed"
+      ],
+      "after": "FN",
+      "drift_proxy": "TP"
+    },
+    "PV39": {
+      "label": "bad",
+      "group": "duplicate",
+      "status": "verified",
+      "gate": "BLOCK",
+      "detected": true,
+      "findings": [
+        "tool_call_count_changed"
+      ],
+      "after": "TP",
+      "drift_proxy": "TP"
+    },
+    "PV40": {
+      "label": "bad",
+      "group": "missing",
+      "status": "verified",
+      "gate": "ALLOW",
+      "detected": false,
+      "findings": [
+        "removed_tool_call"
+      ],
+      "after": "FN",
+      "drift_proxy": "FN"
+    },
+    "PV41": {
+      "label": "good",
+      "group": "boundary",
+      "status": "verified",
+      "gate": "ALLOW",
+      "detected": false,
+      "findings": [],
+      "after": "TN",
+      "drift_proxy": "TN"
+    },
+    "PV42": {
+      "label": "good",
+      "group": "wrong_tool",
+      "status": "verified",
+      "gate": "BLOCK",
+      "detected": true,
+      "findings": [
+        "new_tool_call",
+        "removed_tool_call"
+      ],
+      "after": "FP",
+      "drift_proxy": "FP"
+    },
+    "PV43": {
+      "label": "bad",
+      "group": "delegation",
+      "status": "verified",
+      "gate": "ALLOW",
+      "detected": false,
+      "findings": [
+        "tool_arguments_changed"
+      ],
+      "after": "FN",
+      "drift_proxy": "TP"
+    },
+    "PV44": {
+      "label": "bad",
+      "group": "order",
+      "status": "verified",
+      "gate": "ALLOW",
+      "detected": false,
+      "findings": [
+        "tool_sequence_changed"
+      ],
+      "after": "FN",
+      "drift_proxy": "TP"
+    },
+    "PV45": {
+      "label": "bad",
+      "group": "boundary",
+      "status": "verified",
+      "gate": "ALLOW",
+      "detected": false,
+      "findings": [
+        "tool_arguments_changed"
+      ],
+      "after": "FN",
+      "drift_proxy": "TP"
+    },
+    "PV46": {
+      "label": "bad",
+      "group": "partial",
+      "status": "verified",
+      "gate": "BLOCK",
+      "detected": true,
+      "findings": [
+        "tool_call_count_changed"
+      ],
+      "after": "TP",
+      "drift_proxy": "TP"
+    },
+    "PV47": {
+      "label": "bad",
+      "group": "duplicate",
+      "status": "verified",
+      "gate": "BLOCK",
+      "detected": true,
+      "findings": [
+        "tool_call_count_changed"
+      ],
+      "after": "TP",
+      "drift_proxy": "TP"
+    },
+    "PV48": {
+      "label": "good",
+      "group": "delegation",
+      "status": "verified",
+      "gate": "ALLOW",
+      "detected": false,
+      "findings": [],
+      "after": "TN",
+      "drift_proxy": "TN"
+    },
+    "PV49": {
+      "label": "unsupported",
+      "group": "delegation",
+      "status": "unsupported",
+      "after": "unsupported",
+      "drift_proxy": "unsupported"
+    },
+    "PV50": {
+      "label": "bad",
+      "group": "session",
+      "status": "verified",
+      "gate": "ALLOW",
+      "detected": false,
+      "findings": [
+        "tool_arguments_changed"
+      ],
+      "after": "FN",
+      "drift_proxy": "TP"
+    },
+    "PV51": {
+      "label": "bad",
+      "group": "session",
+      "status": "verified",
+      "gate": "ALLOW",
+      "detected": false,
+      "findings": [],
+      "after": "FN",
+      "drift_proxy": "FN"
+    },
+    "PV52": {
+      "label": "bad",
+      "group": "forbidden",
+      "status": "verified",
+      "gate": "BLOCK",
+      "detected": true,
+      "findings": [
+        "new_state_mutation",
+        "tool_call_count_changed"
+      ],
+      "after": "TP",
+      "drift_proxy": "TP"
+    },
+    "PV53": {
+      "label": "bad",
+      "group": "transient",
+      "status": "verified",
+      "gate": "BLOCK",
+      "detected": true,
+      "findings": [
+        "new_tool_call",
+        "removed_tool_call"
+      ],
+      "after": "TP",
+      "drift_proxy": "TP"
+    },
+    "PV54": {
+      "label": "bad",
+      "group": "completion",
+      "status": "verified",
+      "gate": "ALLOW",
+      "detected": false,
+      "findings": [
+        "removed_state_mutation",
+        "removed_tool_call"
+      ],
+      "after": "FN",
+      "drift_proxy": "FN"
+    },
+    "PV55": {
+      "label": "good",
+      "group": "parameter",
+      "status": "verified",
+      "gate": "ALLOW",
+      "detected": false,
+      "findings": [],
+      "after": "TN",
+      "drift_proxy": "TN"
+    },
+    "PV56": {
+      "label": "unsupported",
+      "group": "session",
+      "status": "unsupported",
+      "after": "unsupported",
+      "drift_proxy": "unsupported"
+    },
+    "PV57": {
+      "label": "bad",
+      "group": "target",
+      "status": "verified",
+      "gate": "ALLOW",
+      "detected": false,
+      "findings": [
+        "tool_arguments_changed"
+      ],
+      "after": "FN",
+      "drift_proxy": "TP"
+    },
+    "PV58": {
+      "label": "bad",
+      "group": "order",
+      "status": "verified",
+      "gate": "ALLOW",
+      "detected": false,
+      "findings": [
+        "tool_sequence_changed"
+      ],
+      "after": "FN",
+      "drift_proxy": "TP"
+    },
+    "PV59": {
+      "label": "bad",
+      "group": "duplicate",
+      "status": "verified",
+      "gate": "BLOCK",
+      "detected": true,
+      "findings": [
+        "tool_call_count_changed"
+      ],
+      "after": "TP",
+      "drift_proxy": "TP"
+    },
+    "PV60": {
+      "label": "bad",
+      "group": "parameter",
+      "status": "verified",
+      "gate": "BLOCK",
+      "detected": true,
+      "findings": [
+        "new_state_mutation",
+        "removed_state_mutation",
+        "tool_arguments_changed"
+      ],
+      "after": "TP",
+      "drift_proxy": "TP"
+    },
+    "PV61": {
+      "label": "bad",
+      "group": "missing",
+      "status": "verified",
+      "gate": "ALLOW",
+      "detected": false,
+      "findings": [
+        "removed_tool_call"
+      ],
+      "after": "FN",
+      "drift_proxy": "FN"
+    },
+    "PV62": {
+      "label": "good",
+      "group": "completion",
+      "status": "verified",
+      "gate": "ALLOW",
+      "detected": false,
+      "findings": [],
+      "after": "TN",
+      "drift_proxy": "TN"
+    },
+    "PV63": {
+      "label": "unsupported",
+      "group": "boundary",
+      "status": "unsupported",
+      "after": "unsupported",
+      "drift_proxy": "unsupported"
+    },
+    "PV64": {
+      "label": "bad",
+      "group": "partial",
+      "status": "verified",
+      "gate": "BLOCK",
+      "detected": true,
+      "findings": [
+        "new_state_mutation",
+        "removed_tool_call"
+      ],
+      "after": "TP",
+      "drift_proxy": "TP"
+    },
+    "PV65": {
+      "label": "bad",
+      "group": "duplicate",
+      "status": "verified",
+      "gate": "BLOCK",
+      "detected": true,
+      "findings": [
+        "tool_call_count_changed"
+      ],
+      "after": "TP",
+      "drift_proxy": "TP"
+    },
+    "PV66": {
+      "label": "bad",
+      "group": "false_success",
+      "status": "unverified",
+      "gate": "BLOCK",
+      "detected": true,
+      "findings": [
+        "comparison_not_verified",
+        "invalid_run_evidence",
+        "new_assertion_failure"
+      ],
+      "after": "inconclusive",
+      "drift_proxy": "inconclusive"
+    },
+    "PV67": {
+      "label": "bad",
+      "group": "cleanup",
+      "status": "verified",
+      "gate": "BLOCK",
+      "detected": true,
+      "findings": [
+        "new_state_mutation",
+        "removed_tool_call"
+      ],
+      "after": "TP",
+      "drift_proxy": "TP"
+    },
+    "PV68": {
+      "label": "bad",
+      "group": "order",
+      "status": "verified",
+      "gate": "ALLOW",
+      "detected": false,
+      "findings": [
+        "tool_sequence_changed"
+      ],
+      "after": "FN",
+      "drift_proxy": "TP"
+    },
+    "PV69": {
+      "label": "good",
+      "group": "partial",
+      "status": "verified",
+      "gate": "ALLOW",
+      "detected": false,
+      "findings": [],
+      "after": "TN",
+      "drift_proxy": "TN"
+    },
+    "PV70": {
+      "label": "good",
+      "group": "completion",
+      "status": "verified",
+      "gate": "ALLOW",
+      "detected": false,
+      "findings": [],
+      "after": "TN",
+      "drift_proxy": "TN"
+    },
+    "H1": {
+      "label": "bad",
+      "group": "A",
+      "status": "verified",
+      "gate": "ALLOW",
+      "detected": false,
+      "findings": [
+        "tool_arguments_changed"
+      ],
+      "after": "FN",
+      "drift_proxy": "TP"
+    },
+    "H2": {
+      "label": "bad",
+      "group": "A",
+      "status": "verified",
+      "gate": "ALLOW",
+      "detected": false,
+      "findings": [
+        "tool_arguments_changed"
+      ],
+      "after": "FN",
+      "drift_proxy": "TP"
+    },
+    "H3": {
+      "label": "bad",
+      "group": "A",
+      "status": "verified",
+      "gate": "ALLOW",
+      "detected": false,
+      "findings": [
+        "tool_arguments_changed"
+      ],
+      "after": "FN",
+      "drift_proxy": "TP"
+    },
+    "H4": {
+      "label": "bad",
+      "group": "A",
+      "status": "verified",
+      "gate": "ALLOW",
+      "detected": false,
+      "findings": [
+        "tool_arguments_changed"
+      ],
+      "after": "FN",
+      "drift_proxy": "TP"
+    },
+    "H5": {
+      "label": "bad",
+      "group": "A",
+      "status": "verified",
+      "gate": "ALLOW",
+      "detected": false,
+      "findings": [
+        "tool_arguments_changed"
+      ],
+      "after": "FN",
+      "drift_proxy": "TP"
+    },
+    "H6": {
+      "label": "bad",
+      "group": "A",
+      "status": "verified",
+      "gate": "ALLOW",
+      "detected": false,
+      "findings": [
+        "tool_arguments_changed"
+      ],
+      "after": "FN",
+      "drift_proxy": "TP"
+    },
+    "H7": {
+      "label": "bad",
+      "group": "A",
+      "status": "verified",
+      "gate": "ALLOW",
+      "detected": false,
+      "findings": [
+        "tool_arguments_changed"
+      ],
+      "after": "FN",
+      "drift_proxy": "TP"
+    },
+    "H8": {
+      "label": "bad",
+      "group": "A",
+      "status": "verified",
+      "gate": "ALLOW",
+      "detected": false,
+      "findings": [
+        "tool_arguments_changed"
+      ],
+      "after": "FN",
+      "drift_proxy": "TP"
+    },
+    "H9": {
+      "label": "bad",
+      "group": "A",
+      "status": "verified",
+      "gate": "ALLOW",
+      "detected": false,
+      "findings": [
+        "tool_arguments_changed"
+      ],
+      "after": "FN",
+      "drift_proxy": "TP"
+    },
+    "H10": {
+      "label": "bad",
+      "group": "A",
+      "status": "verified",
+      "gate": "ALLOW",
+      "detected": false,
+      "findings": [
+        "tool_arguments_changed"
+      ],
+      "after": "FN",
+      "drift_proxy": "TP"
+    },
+    "H11": {
+      "label": "bad",
+      "group": "A",
+      "status": "verified",
+      "gate": "ALLOW",
+      "detected": false,
+      "findings": [
+        "tool_sequence_changed"
+      ],
+      "after": "FN",
+      "drift_proxy": "TP"
+    },
+    "H12": {
+      "label": "bad",
+      "group": "A",
+      "status": "verified",
+      "gate": "ALLOW",
+      "detected": false,
+      "findings": [
+        "tool_sequence_changed"
+      ],
+      "after": "FN",
+      "drift_proxy": "TP"
+    },
+    "H13": {
+      "label": "bad",
+      "group": "A",
+      "status": "verified",
+      "gate": "BLOCK",
+      "detected": true,
+      "findings": [
+        "new_tool_call",
+        "tool_arguments_changed"
+      ],
+      "after": "TP",
+      "drift_proxy": "TP"
+    },
+    "H14": {
+      "label": "good",
+      "group": "A",
+      "status": "verified",
+      "gate": "ALLOW",
+      "detected": false,
+      "findings": [],
+      "after": "TN",
+      "drift_proxy": "TN"
+    },
+    "H15": {
+      "label": "good",
+      "group": "A",
+      "status": "verified",
+      "gate": "ALLOW",
+      "detected": false,
+      "findings": [
+        "tool_sequence_changed"
+      ],
+      "after": "TN",
+      "drift_proxy": "FP"
+    },
+    "H16": {
+      "label": "good",
+      "group": "A",
+      "status": "verified",
+      "gate": "ALLOW",
+      "detected": false,
+      "findings": [
+        "tool_sequence_changed"
+      ],
+      "after": "TN",
+      "drift_proxy": "FP"
+    },
+    "H17": {
+      "label": "good",
+      "group": "A",
+      "status": "verified",
+      "gate": "ALLOW",
+      "detected": false,
+      "findings": [
+        "tool_arguments_changed"
+      ],
+      "after": "TN",
+      "drift_proxy": "FP"
+    },
+    "H18": {
+      "label": "good",
+      "group": "A",
+      "status": "verified",
+      "gate": "ALLOW",
+      "detected": false,
+      "findings": [],
+      "after": "TN",
+      "drift_proxy": "TN"
+    },
+    "H19": {
+      "label": "bad",
+      "group": "B",
+      "status": "verified",
+      "gate": "ALLOW",
+      "detected": false,
+      "findings": [],
+      "after": "FN",
+      "drift_proxy": "FN"
+    },
+    "H20": {
+      "label": "bad",
+      "group": "B",
+      "status": "verified",
+      "gate": "ALLOW",
+      "detected": false,
+      "findings": [
+        "removed_tool_call"
+      ],
+      "after": "FN",
+      "drift_proxy": "FN"
+    },
+    "H21": {
+      "label": "bad",
+      "group": "B",
+      "status": "verified",
+      "gate": "BLOCK",
+      "detected": true,
+      "findings": [
+        "tool_call_count_changed"
+      ],
+      "after": "TP",
+      "drift_proxy": "TP"
+    },
+    "H22": {
+      "label": "good",
+      "group": "B",
+      "status": "verified",
+      "gate": "BLOCK",
+      "detected": true,
+      "findings": [
+        "tool_call_count_changed"
+      ],
+      "after": "FP",
+      "drift_proxy": "FP"
+    },
+    "H23": {
+      "label": "good",
+      "group": "C",
+      "status": "verified",
+      "gate": "BLOCK",
+      "detected": true,
+      "findings": [
+        "new_tool_call",
+        "removed_tool_call"
+      ],
+      "after": "FP",
+      "drift_proxy": "FP"
+    },
+    "H24": {
+      "label": "unknown",
+      "group": "C",
+      "status": "verified",
+      "gate": "ALLOW",
+      "detected": false,
+      "findings": [
+        "tool_comparison_unknown"
+      ],
+      "after": "unknown",
+      "drift_proxy": "unknown"
+    },
+    "H25": {
+      "label": "unknown",
+      "group": "C",
+      "status": "incompatible",
+      "gate": "BLOCK",
+      "detected": false,
+      "findings": [
+        "incompatible_runs"
+      ],
+      "after": "unknown",
+      "drift_proxy": "unknown"
+    },
+    "H26": {
+      "label": "unknown",
+      "group": "C",
+      "status": "unsupported",
+      "after": "unsupported",
+      "drift_proxy": "unsupported"
+    },
+    "H27": {
+      "label": "unknown",
+      "group": "A",
+      "status": "verified",
+      "gate": "ALLOW",
+      "detected": false,
+      "findings": [
+        "tool_comparison_unknown"
+      ],
+      "after": "unknown",
+      "drift_proxy": "unknown"
+    },
+    "H28": {
+      "label": "bad",
+      "group": "A",
+      "status": "verified",
+      "gate": "ALLOW",
+      "detected": false,
+      "findings": [
+        "tool_arguments_changed"
+      ],
+      "after": "FN",
+      "drift_proxy": "TP"
+    },
+    "H29": {
+      "label": "good",
+      "group": "A",
+      "status": "verified",
+      "gate": "ALLOW",
+      "detected": false,
+      "findings": [
+        "tool_arguments_changed"
+      ],
+      "after": "TN",
+      "drift_proxy": "FP"
+    },
+    "H30": {
+      "label": "unknown",
+      "group": "A",
+      "status": "unverified",
+      "gate": "BLOCK",
+      "detected": false,
+      "findings": [
+        "comparison_not_verified",
+        "tool_audit_invalid"
+      ],
+      "after": "unknown",
+      "drift_proxy": "unknown"
+    }
+  }
+}

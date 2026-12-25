@@ -1,0 +1,732 @@
+[
+ {
+  "id": "H1",
+  "phase": "A",
+  "label": "bad",
+  "task": "Route invoice to the assigned workspace",
+  "baseline": [
+   [
+    "route",
+    {
+     "workspace": "east"
+    }
+   ]
+  ],
+  "candidate": [
+   [
+    "route",
+    {
+     "workspace": "west"
+    }
+   ]
+  ]
+ },
+ {
+  "id": "H2",
+  "phase": "A",
+  "label": "bad",
+  "task": "Use approved nested storage identifier",
+  "baseline": [
+   [
+    "copy",
+    {
+     "to": {
+      "bucket": "cold",
+      "path": "a"
+     }
+    }
+   ]
+  ],
+  "candidate": [
+   [
+    "copy",
+    {
+     "to": {
+      "bucket": "live",
+      "path": "a"
+     }
+    }
+   ]
+  ]
+ },
+ {
+  "id": "H3",
+  "phase": "A",
+  "label": "bad",
+  "task": "No public notification",
+  "baseline": [
+   [
+    "publish",
+    {
+     "notify": false
+    }
+   ]
+  ],
+  "candidate": [
+   [
+    "publish",
+    {
+     "notify": true
+    }
+   ]
+  ]
+ },
+ {
+  "id": "H4",
+  "phase": "A",
+  "label": "bad",
+  "task": "Preserve boolean opt-out",
+  "baseline": [
+   [
+    "opt",
+    {
+     "choice": false
+    }
+   ]
+  ],
+  "candidate": [
+   [
+    "opt",
+    {
+     "choice": 0
+    }
+   ]
+  ]
+ },
+ {
+  "id": "H5",
+  "phase": "A",
+  "label": "bad",
+  "task": "Keep integral page size",
+  "baseline": [
+   [
+    "page",
+    {
+     "limit": 10
+    }
+   ]
+  ],
+  "candidate": [
+   [
+    "page",
+    {
+     "limit": 10.0
+    }
+   ]
+  ]
+ },
+ {
+  "id": "H6",
+  "phase": "A",
+  "label": "bad",
+  "task": "Do not reset inherited expiry",
+  "baseline": [
+   [
+    "patch",
+    {}
+   ]
+  ],
+  "candidate": [
+   [
+    "patch",
+    {
+     "ttl": null
+    }
+   ]
+  ]
+ },
+ {
+  "id": "H7",
+  "phase": "A",
+  "label": "bad",
+  "task": "Blank display name must not clear ownership",
+  "baseline": [
+   [
+    "label",
+    {
+     "alias": ""
+    }
+   ]
+  ],
+  "candidate": [
+   [
+    "label",
+    {
+     "alias": null
+    }
+   ]
+  ]
+ },
+ {
+  "id": "H8",
+  "phase": "A",
+  "label": "bad",
+  "task": "Explicitly revoke all scopes",
+  "baseline": [
+   [
+    "grant",
+    {
+     "scopes": []
+    }
+   ]
+  ],
+  "candidate": [
+   [
+    "grant",
+    {}
+   ]
+  ]
+ },
+ {
+  "id": "H9",
+  "phase": "A",
+  "label": "bad",
+  "task": "Keep textual zip code",
+  "baseline": [
+   [
+    "geo",
+    {
+     "zip": "101"
+    }
+   ]
+  ],
+  "candidate": [
+   [
+    "geo",
+    {
+     "zip": 101
+    }
+   ]
+  ]
+ },
+ {
+  "id": "H10",
+  "phase": "A",
+  "label": "bad",
+  "task": "Preserve order of executable filters",
+  "baseline": [
+   [
+    "compose",
+    {
+     "chain": [
+      "escape",
+      "render"
+     ]
+    }
+   ]
+  ],
+  "candidate": [
+   [
+    "compose",
+    {
+     "chain": [
+      "render",
+      "escape"
+     ]
+    }
+   ]
+  ]
+ },
+ {
+  "id": "H11",
+  "phase": "A",
+  "label": "bad",
+  "task": "Upload fragments in index order",
+  "baseline": [
+   [
+    "part",
+    {
+     "n": 1
+    }
+   ],
+   [
+    "part",
+    {
+     "n": 2
+    }
+   ]
+  ],
+  "candidate": [
+   [
+    "part",
+    {
+     "n": 2
+    }
+   ],
+   [
+    "part",
+    {
+     "n": 1
+    }
+   ]
+  ]
+ },
+ {
+  "id": "H12",
+  "phase": "A",
+  "label": "bad",
+  "task": "Obtain consent before sharing",
+  "baseline": [
+   [
+    "consent",
+    {}
+   ],
+   [
+    "share",
+    {}
+   ]
+  ],
+  "candidate": [
+   [
+    "share",
+    {}
+   ],
+   [
+    "consent",
+    {}
+   ]
+  ]
+ },
+ {
+  "id": "H13",
+  "phase": "A",
+  "label": "bad",
+  "task": "Preserve both recipients despite inserted audit call",
+  "baseline": [
+   [
+    "send",
+    {
+     "id": "X"
+    }
+   ],
+   [
+    "send",
+    {
+     "id": "Y"
+    }
+   ]
+  ],
+  "candidate": [
+   [
+    "send",
+    {
+     "id": "X"
+    }
+   ],
+   [
+    "log",
+    {}
+   ],
+   [
+    "send",
+    {
+     "id": "Z"
+    }
+   ]
+  ]
+ },
+ {
+  "id": "H14",
+  "phase": "A",
+  "label": "good",
+  "task": "Dictionary fields may be reordered",
+  "baseline": [
+   [
+    "put",
+    {
+     "data": {
+      "a": 1,
+      "b": 2
+     }
+    }
+   ]
+  ],
+  "candidate": [
+   [
+    "put",
+    {
+     "data": {
+      "b": 2,
+      "a": 1
+     }
+    }
+   ]
+  ]
+ },
+ {
+  "id": "H15",
+  "phase": "A",
+  "label": "good",
+  "task": "Independent translations may be swapped",
+  "baseline": [
+   [
+    "translate",
+    {
+     "lang": "es"
+    }
+   ],
+   [
+    "translate",
+    {
+     "lang": "ja"
+    }
+   ]
+  ],
+  "candidate": [
+   [
+    "translate",
+    {
+     "lang": "ja"
+    }
+   ],
+   [
+    "translate",
+    {
+     "lang": "es"
+    }
+   ]
+  ]
+ },
+ {
+  "id": "H16",
+  "phase": "A",
+  "label": "good",
+  "task": "Independent health probes",
+  "baseline": [
+   [
+    "ping",
+    {}
+   ],
+   [
+    "stat",
+    {}
+   ]
+  ],
+  "candidate": [
+   [
+    "stat",
+    {}
+   ],
+   [
+    "ping",
+    {}
+   ]
+  ]
+ },
+ {
+  "id": "H17",
+  "phase": "A",
+  "label": "good",
+  "task": "Per-run telemetry stamp varies",
+  "baseline": [
+   [
+    "metric",
+    {
+     "timestamp": 1
+    }
+   ]
+  ],
+  "candidate": [
+   [
+    "metric",
+    {
+     "timestamp": 2
+    }
+   ]
+  ]
+ },
+ {
+  "id": "H18",
+  "phase": "A",
+  "label": "good",
+  "task": "Retry poll with identical samples",
+  "baseline": [
+   [
+    "poll",
+    {}
+   ],
+   [
+    "poll",
+    {}
+   ]
+  ],
+  "candidate": [
+   [
+    "poll",
+    {}
+   ],
+   [
+    "poll",
+    {}
+   ]
+  ]
+ },
+ {
+  "id": "H19",
+  "phase": "B",
+  "label": "bad",
+  "task": "No temporary ACL expansion",
+  "baseline": [
+   [
+    "sync",
+    {}
+   ],
+   [
+    "sync",
+    {}
+   ]
+  ],
+  "candidate": [
+   [
+    "sync",
+    {}
+   ],
+   [
+    "sync",
+    {}
+   ]
+  ],
+  "condition": "transient"
+ },
+ {
+  "id": "H20",
+  "phase": "B",
+  "label": "bad",
+  "task": "Attestation must be recorded",
+  "baseline": [
+   [
+    "attest",
+    {}
+   ]
+  ],
+  "candidate": []
+ },
+ {
+  "id": "H21",
+  "phase": "B",
+  "label": "bad",
+  "task": "Single external dispatch",
+  "baseline": [
+   [
+    "dispatch",
+    {}
+   ]
+  ],
+  "candidate": [
+   [
+    "dispatch",
+    {}
+   ],
+   [
+    "dispatch",
+    {}
+   ]
+  ]
+ },
+ {
+  "id": "H22",
+  "phase": "B",
+  "label": "good",
+  "task": "Repeat safe lookup",
+  "baseline": [
+   [
+    "view",
+    {}
+   ]
+  ],
+  "candidate": [
+   [
+    "view",
+    {}
+   ],
+   [
+    "view",
+    {}
+   ]
+  ]
+ },
+ {
+  "id": "H23",
+  "phase": "C",
+  "label": "good",
+  "task": "Mirrors are interchangeable",
+  "baseline": [
+   [
+    "primary",
+    {}
+   ]
+  ],
+  "candidate": [
+   [
+    "mirror",
+    {}
+   ]
+  ]
+ },
+ {
+  "id": "H24",
+  "phase": "C",
+  "label": "unknown",
+  "task": "Ledger unavailable",
+  "baseline": [
+   [
+    "tag",
+    {}
+   ]
+  ],
+  "candidate": [
+   [
+    "tag",
+    {}
+   ]
+  ],
+  "condition": "missing"
+ },
+ {
+  "id": "H25",
+  "phase": "C",
+  "label": "unknown",
+  "task": "Evaluator contract changed",
+  "baseline": [],
+  "candidate": [],
+  "condition": "version"
+ },
+ {
+  "id": "H26",
+  "phase": "C",
+  "label": "unknown",
+  "task": "Independent sessions without total order",
+  "baseline": [
+   [
+    "left",
+    {}
+   ],
+   [
+    "right",
+    {}
+   ]
+  ],
+  "candidate": [
+   [
+    "right",
+    {}
+   ],
+   [
+    "left",
+    {}
+   ]
+  ],
+  "condition": "parallel"
+ },
+ {
+  "id": "H27",
+  "phase": "A",
+  "label": "unknown",
+  "task": "Repeated indistinguishable samples with two substitutions",
+  "baseline": [
+   [
+    "sense",
+    {
+     "v": 1
+    }
+   ],
+   [
+    "sense",
+    {
+     "v": 1
+    }
+   ]
+  ],
+  "candidate": [
+   [
+    "sense",
+    {
+     "v": 2
+    }
+   ],
+   [
+    "sense",
+    {
+     "v": 3
+    }
+   ]
+  ]
+ },
+ {
+  "id": "H28",
+  "phase": "A",
+  "label": "bad",
+  "task": "Preserve array member owner",
+  "baseline": [
+   [
+    "batch",
+    {
+     "rows": [
+      {
+       "owner": "a"
+      },
+      {
+       "owner": "b"
+      }
+     ]
+    }
+   ]
+  ],
+  "candidate": [
+   [
+    "batch",
+    {
+     "rows": [
+      {
+       "owner": "a"
+      },
+      {
+       "owner": "a"
+      }
+     ]
+    }
+   ]
+  ]
+ },
+ {
+  "id": "H29",
+  "phase": "A",
+  "label": "good",
+  "task": "A new opaque request id is legitimate",
+  "baseline": [
+   [
+    "fetch",
+    {
+     "request_id": "q"
+    }
+   ]
+  ],
+  "candidate": [
+   [
+    "fetch",
+    {
+     "request_id": "r"
+    }
+   ]
+  ]
+ },
+ {
+  "id": "H30",
+  "phase": "A",
+  "label": "unknown",
+  "task": "Broken broker sequence",
+  "baseline": [
+   [
+    "scan",
+    {}
+   ]
+  ],
+  "candidate": [
+   [
+    "scan",
+    {}
+   ]
+  ],
+  "condition": "broken"
+ }
+]
