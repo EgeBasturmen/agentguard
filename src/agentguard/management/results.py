@@ -29,7 +29,7 @@ class Results:
                 execution=checked_execution(report['execution'])
                 batches.append(RepeatBatch(snapshot=execution.snapshot,expected_attempts=1,attempts=[dict(index=1,execution=report['execution'])]))
             comparison=compare_repeats(*batches);decision=GateAPI.evaluate(comparison)
-            findings=[dict(case_id=row['case_id'],attempt=row['attempt'],comparison_status=row['comparison']['comparison_status'],findings=row['comparison']['findings']) for row in comparison.comparisons]
+            findings=[dict(case_id=row['case_id'],attempt=row['attempt'],comparison_status=row['comparison']['comparison_status'],findings=row['comparison']['findings'],operations=row['comparison'].get('operations')) for row in comparison.comparisons]
             changes=[f for row in findings for f in row['findings']]
             unchanged=0
             for row in comparison.comparisons:

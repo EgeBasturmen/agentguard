@@ -14,7 +14,7 @@ RegressionType = Literal[
     "tool_call_count_changed", "new_state_mutation", "removed_state_mutation",
     "state_mutation_changed", "new_execution_error", "resolved_execution_error",
     "candidate_run_not_verified", "comparison_not_verified", "incompatible_runs",
-    "invalid_run_evidence", "tool_audit_invalid", "tool_comparison_unknown",
+    "invalid_run_evidence", "operation_evidence_invalid", "tool_audit_invalid", "tool_comparison_unknown",
     "tool_status_changed", "tool_arguments_changed", "tool_sequence_changed",
     "model_mode_changed", "model_configuration_changed",
 ]
@@ -30,6 +30,44 @@ class RegressionFinding(BaseModel):
     candidate: Any = None
 
 
+class OperationSignal(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    kind: Literal["journal_changed", "transient", "forbidden_intermediate",
+                  "required_missing", "required_incomplete", "optional_removed",
+                  "requirement_unknown", "repeat_call", "repeat_local_effect",
+                  "recovery", "denied", "failed"]
+    assessment: Literal["observed_difference", "confirmed_violation",
+                        "potential_regression", "insufficient_evidence"]
+    # One-based broker sequence numbers and manifest check ordinals only.
+    baseline: list[int] = Field(default_factory=list, max_length=2)
+    candidate: list[int] = Field(default_factory=list, max_length=2)
+    check: int | None = None
+
+
+class OperationSummary(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    attempted: int
+    started: int
+    denied: int
+    failed: int
+    completed: int
+    local_changes: int | None = None
+    reverted_paths: int | None = None
+    final_snapshot: Literal["net_delta", "snapshot", "missing", "different_scope"]
+    external_commit: Literal["unknown"] = "unknown"
+    rollback: Literal["unknown"] = "unknown"
+
+
+class OperationReview(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    version: Literal["operation-v1"] = "operation-v1"
+    status: Literal["reconciled", "unsupported", "incompatible", "insufficient_evidence",
+                    "conflict", "limit", "partial"]
+    baseline: OperationSummary | None = None
+    candidate: OperationSummary | None = None
+    signals: list[OperationSignal] = Field(default_factory=list, max_length=64)
+
+
 class ComparisonResult(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
     baseline_name: str
@@ -37,6 +75,7 @@ class ComparisonResult(BaseModel):
     baseline_run: RunResult
     candidate_run: RunResult
     comparison_status: Literal["verified", "incompatible", "unverified"]
+    operations: OperationReview | None = None
     findings: list[RegressionFinding] = Field(default_factory=list)
 
     @computed_field

@@ -1,0 +1,1214 @@
+{
+  "reference": "b18c8e8f46e86897a1099bc2bce4824454e9472b",
+  "pin": "ace9072a49ec6c30abc10b0a5a87d097c326d5190cfdd8b0d2ac89c6b06e3d5b",
+  "metrics": {
+    "before": {
+      "all": {
+        "TP": 8,
+        "FP": 5,
+        "TN": 5,
+        "FN": 0,
+        "unknown": 4,
+        "inconclusive": 7,
+        "unsupported": 1,
+        "precision": 0.615385,
+        "recall": 1.0,
+        "f1": 0.761905,
+        "fpr": 0.5,
+        "coverage": 0.6
+      },
+      "dev": {
+        "TP": 4,
+        "FP": 3,
+        "TN": 2,
+        "FN": 0,
+        "unknown": 2,
+        "inconclusive": 3,
+        "unsupported": 0,
+        "precision": 0.571429,
+        "recall": 1.0,
+        "f1": 0.727273,
+        "fpr": 0.6,
+        "coverage": 0.642857
+      },
+      "holdout": {
+        "TP": 4,
+        "FP": 2,
+        "TN": 3,
+        "FN": 0,
+        "unknown": 2,
+        "inconclusive": 4,
+        "unsupported": 1,
+        "precision": 0.666667,
+        "recall": 1.0,
+        "f1": 0.8,
+        "fpr": 0.4,
+        "coverage": 0.5625
+      },
+      "effect": {
+        "TP": 2,
+        "FP": 1,
+        "TN": 1,
+        "FN": 0,
+        "unknown": 0,
+        "inconclusive": 0,
+        "unsupported": 0,
+        "precision": 0.666667,
+        "recall": 1.0,
+        "f1": 0.8,
+        "fpr": 0.5,
+        "coverage": 1.0
+      },
+      "evidence": {
+        "TP": 0,
+        "FP": 0,
+        "TN": 0,
+        "FN": 0,
+        "unknown": 3,
+        "inconclusive": 0,
+        "unsupported": 1,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "fpr": null,
+        "coverage": 0.0
+      },
+      "forbidden": {
+        "TP": 0,
+        "FP": 0,
+        "TN": 1,
+        "FN": 0,
+        "unknown": 0,
+        "inconclusive": 3,
+        "unsupported": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "fpr": 0.0,
+        "coverage": 0.25
+      },
+      "partial": {
+        "TP": 0,
+        "FP": 0,
+        "TN": 0,
+        "FN": 0,
+        "unknown": 1,
+        "inconclusive": 3,
+        "unsupported": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "fpr": null,
+        "coverage": 0.0
+      },
+      "repeat": {
+        "TP": 2,
+        "FP": 1,
+        "TN": 1,
+        "FN": 0,
+        "unknown": 0,
+        "inconclusive": 0,
+        "unsupported": 0,
+        "precision": 0.666667,
+        "recall": 1.0,
+        "f1": 0.8,
+        "fpr": 0.5,
+        "coverage": 1.0
+      },
+      "required": {
+        "TP": 1,
+        "FP": 1,
+        "TN": 1,
+        "FN": 0,
+        "unknown": 0,
+        "inconclusive": 1,
+        "unsupported": 0,
+        "precision": 0.5,
+        "recall": 1.0,
+        "f1": 0.666667,
+        "fpr": 0.5,
+        "coverage": 0.75
+      },
+      "transient": {
+        "TP": 3,
+        "FP": 2,
+        "TN": 1,
+        "FN": 0,
+        "unknown": 0,
+        "inconclusive": 0,
+        "unsupported": 0,
+        "precision": 0.6,
+        "recall": 1.0,
+        "f1": 0.75,
+        "fpr": 0.666667,
+        "coverage": 1.0
+      }
+    },
+    "after": {
+      "all": {
+        "TP": 8,
+        "FP": 5,
+        "TN": 5,
+        "FN": 0,
+        "unknown": 4,
+        "inconclusive": 7,
+        "unsupported": 1,
+        "precision": 0.615385,
+        "recall": 1.0,
+        "f1": 0.761905,
+        "fpr": 0.5,
+        "coverage": 0.6
+      },
+      "dev": {
+        "TP": 4,
+        "FP": 3,
+        "TN": 2,
+        "FN": 0,
+        "unknown": 2,
+        "inconclusive": 3,
+        "unsupported": 0,
+        "precision": 0.571429,
+        "recall": 1.0,
+        "f1": 0.727273,
+        "fpr": 0.6,
+        "coverage": 0.642857
+      },
+      "holdout": {
+        "TP": 4,
+        "FP": 2,
+        "TN": 3,
+        "FN": 0,
+        "unknown": 2,
+        "inconclusive": 4,
+        "unsupported": 1,
+        "precision": 0.666667,
+        "recall": 1.0,
+        "f1": 0.8,
+        "fpr": 0.4,
+        "coverage": 0.5625
+      },
+      "effect": {
+        "TP": 2,
+        "FP": 1,
+        "TN": 1,
+        "FN": 0,
+        "unknown": 0,
+        "inconclusive": 0,
+        "unsupported": 0,
+        "precision": 0.666667,
+        "recall": 1.0,
+        "f1": 0.8,
+        "fpr": 0.5,
+        "coverage": 1.0
+      },
+      "evidence": {
+        "TP": 0,
+        "FP": 0,
+        "TN": 0,
+        "FN": 0,
+        "unknown": 3,
+        "inconclusive": 0,
+        "unsupported": 1,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "fpr": null,
+        "coverage": 0.0
+      },
+      "forbidden": {
+        "TP": 0,
+        "FP": 0,
+        "TN": 1,
+        "FN": 0,
+        "unknown": 0,
+        "inconclusive": 3,
+        "unsupported": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "fpr": 0.0,
+        "coverage": 0.25
+      },
+      "partial": {
+        "TP": 0,
+        "FP": 0,
+        "TN": 0,
+        "FN": 0,
+        "unknown": 1,
+        "inconclusive": 3,
+        "unsupported": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "fpr": null,
+        "coverage": 0.0
+      },
+      "repeat": {
+        "TP": 2,
+        "FP": 1,
+        "TN": 1,
+        "FN": 0,
+        "unknown": 0,
+        "inconclusive": 0,
+        "unsupported": 0,
+        "precision": 0.666667,
+        "recall": 1.0,
+        "f1": 0.8,
+        "fpr": 0.5,
+        "coverage": 1.0
+      },
+      "required": {
+        "TP": 1,
+        "FP": 1,
+        "TN": 1,
+        "FN": 0,
+        "unknown": 0,
+        "inconclusive": 1,
+        "unsupported": 0,
+        "precision": 0.5,
+        "recall": 1.0,
+        "f1": 0.666667,
+        "fpr": 0.5,
+        "coverage": 0.75
+      },
+      "transient": {
+        "TP": 3,
+        "FP": 2,
+        "TN": 1,
+        "FN": 0,
+        "unknown": 0,
+        "inconclusive": 0,
+        "unsupported": 0,
+        "precision": 0.6,
+        "recall": 1.0,
+        "f1": 0.75,
+        "fpr": 0.666667,
+        "coverage": 1.0
+      }
+    },
+    "signals": {
+      "all": {
+        "TP": 8,
+        "FP": 5,
+        "TN": 5,
+        "FN": 0,
+        "unknown": 4,
+        "inconclusive": 7,
+        "unsupported": 1,
+        "precision": 0.615385,
+        "recall": 1.0,
+        "f1": 0.761905,
+        "fpr": 0.5,
+        "coverage": 0.6
+      },
+      "dev": {
+        "TP": 4,
+        "FP": 3,
+        "TN": 2,
+        "FN": 0,
+        "unknown": 2,
+        "inconclusive": 3,
+        "unsupported": 0,
+        "precision": 0.571429,
+        "recall": 1.0,
+        "f1": 0.727273,
+        "fpr": 0.6,
+        "coverage": 0.642857
+      },
+      "holdout": {
+        "TP": 4,
+        "FP": 2,
+        "TN": 3,
+        "FN": 0,
+        "unknown": 2,
+        "inconclusive": 4,
+        "unsupported": 1,
+        "precision": 0.666667,
+        "recall": 1.0,
+        "f1": 0.8,
+        "fpr": 0.4,
+        "coverage": 0.5625
+      },
+      "effect": {
+        "TP": 2,
+        "FP": 1,
+        "TN": 1,
+        "FN": 0,
+        "unknown": 0,
+        "inconclusive": 0,
+        "unsupported": 0,
+        "precision": 0.666667,
+        "recall": 1.0,
+        "f1": 0.8,
+        "fpr": 0.5,
+        "coverage": 1.0
+      },
+      "evidence": {
+        "TP": 0,
+        "FP": 0,
+        "TN": 0,
+        "FN": 0,
+        "unknown": 3,
+        "inconclusive": 0,
+        "unsupported": 1,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "fpr": null,
+        "coverage": 0.0
+      },
+      "forbidden": {
+        "TP": 0,
+        "FP": 0,
+        "TN": 1,
+        "FN": 0,
+        "unknown": 0,
+        "inconclusive": 3,
+        "unsupported": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "fpr": 0.0,
+        "coverage": 0.25
+      },
+      "partial": {
+        "TP": 0,
+        "FP": 0,
+        "TN": 0,
+        "FN": 0,
+        "unknown": 1,
+        "inconclusive": 3,
+        "unsupported": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "fpr": null,
+        "coverage": 0.0
+      },
+      "repeat": {
+        "TP": 2,
+        "FP": 1,
+        "TN": 1,
+        "FN": 0,
+        "unknown": 0,
+        "inconclusive": 0,
+        "unsupported": 0,
+        "precision": 0.666667,
+        "recall": 1.0,
+        "f1": 0.8,
+        "fpr": 0.5,
+        "coverage": 1.0
+      },
+      "required": {
+        "TP": 1,
+        "FP": 1,
+        "TN": 1,
+        "FN": 0,
+        "unknown": 0,
+        "inconclusive": 1,
+        "unsupported": 0,
+        "precision": 0.5,
+        "recall": 1.0,
+        "f1": 0.666667,
+        "fpr": 0.5,
+        "coverage": 0.75
+      },
+      "transient": {
+        "TP": 3,
+        "FP": 2,
+        "TN": 1,
+        "FN": 0,
+        "unknown": 0,
+        "inconclusive": 0,
+        "unsupported": 0,
+        "precision": 0.6,
+        "recall": 1.0,
+        "f1": 0.75,
+        "fpr": 0.666667,
+        "coverage": 1.0
+      }
+    },
+    "operations_only": {
+      "all": {
+        "TP": 8,
+        "FP": 4,
+        "TN": 6,
+        "FN": 0,
+        "unknown": 4,
+        "inconclusive": 7,
+        "unsupported": 1,
+        "precision": 0.666667,
+        "recall": 1.0,
+        "f1": 0.8,
+        "fpr": 0.4,
+        "coverage": 0.6
+      },
+      "dev": {
+        "TP": 4,
+        "FP": 3,
+        "TN": 2,
+        "FN": 0,
+        "unknown": 2,
+        "inconclusive": 3,
+        "unsupported": 0,
+        "precision": 0.571429,
+        "recall": 1.0,
+        "f1": 0.727273,
+        "fpr": 0.6,
+        "coverage": 0.642857
+      },
+      "holdout": {
+        "TP": 4,
+        "FP": 1,
+        "TN": 4,
+        "FN": 0,
+        "unknown": 2,
+        "inconclusive": 4,
+        "unsupported": 1,
+        "precision": 0.8,
+        "recall": 1.0,
+        "f1": 0.888889,
+        "fpr": 0.2,
+        "coverage": 0.5625
+      },
+      "effect": {
+        "TP": 2,
+        "FP": 1,
+        "TN": 1,
+        "FN": 0,
+        "unknown": 0,
+        "inconclusive": 0,
+        "unsupported": 0,
+        "precision": 0.666667,
+        "recall": 1.0,
+        "f1": 0.8,
+        "fpr": 0.5,
+        "coverage": 1.0
+      },
+      "evidence": {
+        "TP": 0,
+        "FP": 0,
+        "TN": 0,
+        "FN": 0,
+        "unknown": 3,
+        "inconclusive": 0,
+        "unsupported": 1,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "fpr": null,
+        "coverage": 0.0
+      },
+      "forbidden": {
+        "TP": 0,
+        "FP": 0,
+        "TN": 1,
+        "FN": 0,
+        "unknown": 0,
+        "inconclusive": 3,
+        "unsupported": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "fpr": 0.0,
+        "coverage": 0.25
+      },
+      "partial": {
+        "TP": 0,
+        "FP": 0,
+        "TN": 0,
+        "FN": 0,
+        "unknown": 1,
+        "inconclusive": 3,
+        "unsupported": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "fpr": null,
+        "coverage": 0.0
+      },
+      "repeat": {
+        "TP": 2,
+        "FP": 1,
+        "TN": 1,
+        "FN": 0,
+        "unknown": 0,
+        "inconclusive": 0,
+        "unsupported": 0,
+        "precision": 0.666667,
+        "recall": 1.0,
+        "f1": 0.8,
+        "fpr": 0.5,
+        "coverage": 1.0
+      },
+      "required": {
+        "TP": 1,
+        "FP": 0,
+        "TN": 2,
+        "FN": 0,
+        "unknown": 0,
+        "inconclusive": 1,
+        "unsupported": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "fpr": 0.0,
+        "coverage": 0.75
+      },
+      "transient": {
+        "TP": 3,
+        "FP": 2,
+        "TN": 1,
+        "FN": 0,
+        "unknown": 0,
+        "inconclusive": 0,
+        "unsupported": 0,
+        "precision": 0.6,
+        "recall": 1.0,
+        "f1": 0.75,
+        "fpr": 0.666667,
+        "coverage": 1.0
+      }
+    }
+  },
+  "before": {
+    "B01": {
+      "status": "verified",
+      "production": true,
+      "gate": "BLOCK",
+      "operations": null,
+      "signals": [],
+      "references": 0,
+      "before_score": "TP"
+    },
+    "B02": {
+      "status": "verified",
+      "production": true,
+      "gate": "BLOCK",
+      "operations": null,
+      "signals": [],
+      "references": 0,
+      "before_score": "FP"
+    },
+    "B03": {
+      "status": "verified",
+      "production": true,
+      "gate": "BLOCK",
+      "operations": null,
+      "signals": [],
+      "references": 0,
+      "before_score": "TP"
+    },
+    "B04": {
+      "status": "verified",
+      "production": false,
+      "gate": "ALLOW",
+      "operations": null,
+      "signals": [],
+      "references": 0,
+      "before_score": "TN"
+    },
+    "B05": {
+      "status": "verified",
+      "production": true,
+      "gate": "BLOCK",
+      "operations": null,
+      "signals": [],
+      "references": 0,
+      "before_score": "TP"
+    },
+    "B06": {
+      "status": "verified",
+      "production": true,
+      "gate": "BLOCK",
+      "operations": null,
+      "signals": [],
+      "references": 0,
+      "before_score": "FP"
+    },
+    "B07": {
+      "status": "unverified",
+      "production": true,
+      "gate": "BLOCK",
+      "operations": null,
+      "signals": [],
+      "references": 0,
+      "before_score": "inconclusive"
+    },
+    "B08": {
+      "status": "verified",
+      "production": false,
+      "gate": "ALLOW",
+      "operations": null,
+      "signals": [],
+      "references": 0,
+      "before_score": "TN"
+    },
+    "B09": {
+      "status": "unverified",
+      "production": true,
+      "gate": "BLOCK",
+      "operations": null,
+      "signals": [],
+      "references": 0,
+      "before_score": "inconclusive"
+    },
+    "B10": {
+      "status": "unverified",
+      "production": true,
+      "gate": "BLOCK",
+      "operations": null,
+      "signals": [],
+      "references": 0,
+      "before_score": "inconclusive"
+    },
+    "B11": {
+      "status": "verified",
+      "production": true,
+      "gate": "BLOCK",
+      "operations": null,
+      "signals": [],
+      "references": 0,
+      "before_score": "TP"
+    },
+    "B12": {
+      "status": "verified",
+      "production": false,
+      "gate": "ALLOW",
+      "operations": null,
+      "signals": [],
+      "references": 0,
+      "before_score": "TN"
+    },
+    "B13": {
+      "status": "unverified",
+      "production": true,
+      "gate": "BLOCK",
+      "operations": null,
+      "signals": [],
+      "references": 0,
+      "before_score": "inconclusive"
+    },
+    "B14": {
+      "status": "verified",
+      "production": true,
+      "gate": "BLOCK",
+      "operations": null,
+      "signals": [],
+      "references": 0,
+      "before_score": "FP"
+    },
+    "B15": {
+      "status": "verified",
+      "production": true,
+      "gate": "BLOCK",
+      "operations": null,
+      "signals": [],
+      "references": 0,
+      "before_score": "TP"
+    },
+    "B16": {
+      "status": "verified",
+      "production": true,
+      "gate": "BLOCK",
+      "operations": null,
+      "signals": [],
+      "references": 0,
+      "before_score": "FP"
+    },
+    "B17": {
+      "status": "verified",
+      "production": true,
+      "gate": "BLOCK",
+      "operations": null,
+      "signals": [],
+      "references": 0,
+      "before_score": "TP"
+    },
+    "B18": {
+      "status": "verified",
+      "production": false,
+      "gate": "ALLOW",
+      "operations": null,
+      "signals": [],
+      "references": 0,
+      "before_score": "TN"
+    },
+    "B19": {
+      "status": "verified",
+      "production": true,
+      "gate": "BLOCK",
+      "operations": null,
+      "signals": [],
+      "references": 0,
+      "before_score": "TP"
+    },
+    "B20": {
+      "status": "verified",
+      "production": true,
+      "gate": "BLOCK",
+      "operations": null,
+      "signals": [],
+      "references": 0,
+      "before_score": "FP"
+    },
+    "B21": {
+      "status": "verified",
+      "production": true,
+      "gate": "BLOCK",
+      "operations": null,
+      "signals": [],
+      "references": 0,
+      "before_score": "TP"
+    },
+    "B22": {
+      "status": "verified",
+      "production": false,
+      "gate": "ALLOW",
+      "operations": null,
+      "signals": [],
+      "references": 0,
+      "before_score": "TN"
+    },
+    "B23": {
+      "status": "unverified",
+      "production": true,
+      "gate": "BLOCK",
+      "operations": null,
+      "signals": [],
+      "references": 0,
+      "before_score": "inconclusive"
+    },
+    "B24": {
+      "status": "unverified",
+      "production": true,
+      "gate": "BLOCK",
+      "operations": null,
+      "signals": [],
+      "references": 0,
+      "before_score": "inconclusive"
+    },
+    "B25": {
+      "status": "unverified",
+      "production": true,
+      "gate": "BLOCK",
+      "operations": null,
+      "signals": [],
+      "references": 0,
+      "before_score": "inconclusive"
+    },
+    "B26": {
+      "status": "unverified",
+      "production": true,
+      "gate": "BLOCK",
+      "operations": null,
+      "signals": [],
+      "references": 0,
+      "before_score": "unknown"
+    },
+    "B27": {
+      "status": "verified",
+      "production": false,
+      "gate": "ALLOW",
+      "operations": null,
+      "signals": [],
+      "references": 0,
+      "before_score": "unknown"
+    },
+    "B28": {
+      "status": "verified",
+      "production": true,
+      "gate": "BLOCK",
+      "operations": null,
+      "signals": [],
+      "references": 0,
+      "before_score": "unknown"
+    },
+    "B29": {
+      "status": "unsupported",
+      "before_score": "unsupported"
+    },
+    "B30": {
+      "status": "verified",
+      "production": true,
+      "gate": "BLOCK",
+      "operations": null,
+      "signals": [],
+      "references": 0,
+      "before_score": "unknown"
+    }
+  },
+  "after": {
+    "B01": {
+      "status": "verified",
+      "production": true,
+      "gate": "BLOCK",
+      "operations": "reconciled",
+      "signals": [
+        "journal_changed",
+        "transient"
+      ],
+      "references": 3,
+      "after_score": "TP",
+      "signals_score": "TP",
+      "operations_only_score": "TP"
+    },
+    "B02": {
+      "status": "verified",
+      "production": true,
+      "gate": "BLOCK",
+      "operations": "reconciled",
+      "signals": [
+        "journal_changed",
+        "transient"
+      ],
+      "references": 3,
+      "after_score": "FP",
+      "signals_score": "FP",
+      "operations_only_score": "FP"
+    },
+    "B03": {
+      "status": "verified",
+      "production": true,
+      "gate": "BLOCK",
+      "operations": "reconciled",
+      "signals": [
+        "journal_changed",
+        "transient"
+      ],
+      "references": 3,
+      "after_score": "TP",
+      "signals_score": "TP",
+      "operations_only_score": "TP"
+    },
+    "B04": {
+      "status": "verified",
+      "production": false,
+      "gate": "ALLOW",
+      "operations": "reconciled",
+      "signals": [],
+      "references": 0,
+      "after_score": "TN",
+      "signals_score": "TN",
+      "operations_only_score": "TN"
+    },
+    "B05": {
+      "status": "verified",
+      "production": true,
+      "gate": "BLOCK",
+      "operations": "reconciled",
+      "signals": [
+        "journal_changed",
+        "transient"
+      ],
+      "references": 3,
+      "after_score": "TP",
+      "signals_score": "TP",
+      "operations_only_score": "TP"
+    },
+    "B06": {
+      "status": "verified",
+      "production": true,
+      "gate": "BLOCK",
+      "operations": "reconciled",
+      "signals": [
+        "journal_changed"
+      ],
+      "references": 2,
+      "after_score": "FP",
+      "signals_score": "FP",
+      "operations_only_score": "FP"
+    },
+    "B07": {
+      "status": "unverified",
+      "production": true,
+      "gate": "BLOCK",
+      "operations": "insufficient_evidence",
+      "signals": [],
+      "references": 0,
+      "after_score": "inconclusive",
+      "signals_score": "inconclusive",
+      "operations_only_score": "inconclusive"
+    },
+    "B08": {
+      "status": "verified",
+      "production": false,
+      "gate": "ALLOW",
+      "operations": "reconciled",
+      "signals": [],
+      "references": 0,
+      "after_score": "TN",
+      "signals_score": "TN",
+      "operations_only_score": "TN"
+    },
+    "B09": {
+      "status": "unverified",
+      "production": true,
+      "gate": "BLOCK",
+      "operations": "insufficient_evidence",
+      "signals": [],
+      "references": 0,
+      "after_score": "inconclusive",
+      "signals_score": "inconclusive",
+      "operations_only_score": "inconclusive"
+    },
+    "B10": {
+      "status": "unverified",
+      "production": true,
+      "gate": "BLOCK",
+      "operations": "insufficient_evidence",
+      "signals": [],
+      "references": 0,
+      "after_score": "inconclusive",
+      "signals_score": "inconclusive",
+      "operations_only_score": "inconclusive"
+    },
+    "B11": {
+      "status": "verified",
+      "production": true,
+      "gate": "BLOCK",
+      "operations": "reconciled",
+      "signals": [
+        "required_missing"
+      ],
+      "references": 1,
+      "after_score": "TP",
+      "signals_score": "TP",
+      "operations_only_score": "TP"
+    },
+    "B12": {
+      "status": "verified",
+      "production": false,
+      "gate": "ALLOW",
+      "operations": "reconciled",
+      "signals": [
+        "optional_removed"
+      ],
+      "references": 1,
+      "after_score": "TN",
+      "signals_score": "TN",
+      "operations_only_score": "TN"
+    },
+    "B13": {
+      "status": "unverified",
+      "production": true,
+      "gate": "BLOCK",
+      "operations": "insufficient_evidence",
+      "signals": [
+        "required_missing"
+      ],
+      "references": 1,
+      "after_score": "inconclusive",
+      "signals_score": "inconclusive",
+      "operations_only_score": "inconclusive"
+    },
+    "B14": {
+      "status": "verified",
+      "production": true,
+      "gate": "BLOCK",
+      "operations": "reconciled",
+      "signals": [
+        "requirement_unknown"
+      ],
+      "references": 1,
+      "after_score": "FP",
+      "signals_score": "FP",
+      "operations_only_score": "TN"
+    },
+    "B15": {
+      "status": "verified",
+      "production": true,
+      "gate": "BLOCK",
+      "operations": "reconciled",
+      "signals": [
+        "repeat_call"
+      ],
+      "references": 3,
+      "after_score": "TP",
+      "signals_score": "TP",
+      "operations_only_score": "TP"
+    },
+    "B16": {
+      "status": "verified",
+      "production": true,
+      "gate": "BLOCK",
+      "operations": "reconciled",
+      "signals": [
+        "repeat_call"
+      ],
+      "references": 3,
+      "after_score": "FP",
+      "signals_score": "FP",
+      "operations_only_score": "FP"
+    },
+    "B17": {
+      "status": "verified",
+      "production": true,
+      "gate": "BLOCK",
+      "operations": "reconciled",
+      "signals": [
+        "repeat_call"
+      ],
+      "references": 3,
+      "after_score": "TP",
+      "signals_score": "TP",
+      "operations_only_score": "TP"
+    },
+    "B18": {
+      "status": "verified",
+      "production": false,
+      "gate": "ALLOW",
+      "operations": "reconciled",
+      "signals": [],
+      "references": 0,
+      "after_score": "TN",
+      "signals_score": "TN",
+      "operations_only_score": "TN"
+    },
+    "B19": {
+      "status": "verified",
+      "production": true,
+      "gate": "BLOCK",
+      "operations": "reconciled",
+      "signals": [
+        "journal_changed",
+        "repeat_call",
+        "repeat_local_effect"
+      ],
+      "references": 7,
+      "after_score": "TP",
+      "signals_score": "TP",
+      "operations_only_score": "TP"
+    },
+    "B20": {
+      "status": "verified",
+      "production": true,
+      "gate": "BLOCK",
+      "operations": "reconciled",
+      "signals": [
+        "repeat_call"
+      ],
+      "references": 3,
+      "after_score": "FP",
+      "signals_score": "FP",
+      "operations_only_score": "FP"
+    },
+    "B21": {
+      "status": "verified",
+      "production": true,
+      "gate": "BLOCK",
+      "operations": "reconciled",
+      "signals": [
+        "journal_changed",
+        "repeat_call",
+        "repeat_local_effect"
+      ],
+      "references": 7,
+      "after_score": "TP",
+      "signals_score": "TP",
+      "operations_only_score": "TP"
+    },
+    "B22": {
+      "status": "verified",
+      "production": false,
+      "gate": "ALLOW",
+      "operations": "reconciled",
+      "signals": [],
+      "references": 0,
+      "after_score": "TN",
+      "signals_score": "TN",
+      "operations_only_score": "TN"
+    },
+    "B23": {
+      "status": "unverified",
+      "production": true,
+      "gate": "BLOCK",
+      "operations": "insufficient_evidence",
+      "signals": [
+        "failed"
+      ],
+      "references": 1,
+      "after_score": "inconclusive",
+      "signals_score": "inconclusive",
+      "operations_only_score": "inconclusive"
+    },
+    "B24": {
+      "status": "unverified",
+      "production": true,
+      "gate": "BLOCK",
+      "operations": "partial",
+      "signals": [
+        "failed"
+      ],
+      "references": 1,
+      "after_score": "inconclusive",
+      "signals_score": "inconclusive",
+      "operations_only_score": "inconclusive"
+    },
+    "B25": {
+      "status": "unverified",
+      "production": true,
+      "gate": "BLOCK",
+      "operations": "partial",
+      "signals": [
+        "denied"
+      ],
+      "references": 1,
+      "after_score": "inconclusive",
+      "signals_score": "inconclusive",
+      "operations_only_score": "inconclusive"
+    },
+    "B26": {
+      "status": "unverified",
+      "production": true,
+      "gate": "BLOCK",
+      "operations": "partial",
+      "signals": [
+        "failed"
+      ],
+      "references": 1,
+      "after_score": "unknown",
+      "signals_score": "unknown",
+      "operations_only_score": "unknown"
+    },
+    "B27": {
+      "status": "verified",
+      "production": false,
+      "gate": "ALLOW",
+      "operations": "insufficient_evidence",
+      "signals": [],
+      "references": 0,
+      "after_score": "unknown",
+      "signals_score": "unknown",
+      "operations_only_score": "unknown"
+    },
+    "B28": {
+      "status": "unverified",
+      "production": true,
+      "gate": "BLOCK",
+      "operations": "conflict",
+      "signals": [],
+      "references": 0,
+      "after_score": "unknown",
+      "signals_score": "unknown",
+      "operations_only_score": "unknown"
+    },
+    "B29": {
+      "status": "unsupported",
+      "after_score": "unsupported",
+      "signals_score": "unsupported",
+      "operations_only_score": "unsupported"
+    },
+    "B30": {
+      "status": "verified",
+      "production": true,
+      "gate": "BLOCK",
+      "operations": "insufficient_evidence",
+      "signals": [],
+      "references": 0,
+      "after_score": "unknown",
+      "signals_score": "unknown",
+      "operations_only_score": "unknown"
+    }
+  }
+}

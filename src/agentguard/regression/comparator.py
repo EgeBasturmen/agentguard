@@ -2,6 +2,7 @@ from collections import Counter
 
 from agentguard.core.result import RunResult
 from agentguard.regression.calls import compare_calls
+from agentguard.regression.operations import presence, review_operations
 from agentguard.regression.models import (
     RegressionFinding,
     RegressionResult,
@@ -19,6 +20,7 @@ class RegressionComparator:
         candidate: RunResult,
     ) -> RegressionResult:
 
+        availability = presence(baseline), presence(candidate)
         ledger_present = all("audit" in r.model_fields_set for r in (baseline, candidate))
         baseline = baseline.validated_copy()
         candidate = candidate.validated_copy()
@@ -52,6 +54,18 @@ class RegressionComparator:
             findings.extend(details)
             if any(item.severity == "critical" for item in details):
                 comparison_status = "unverified"
+        # Legacy evaluator failures mark the entire pair unverified. Permit
+        # a diagnostic projection only for this specific failure, never a pass.
+        evaluator_failure_only = len(integrity) == 1 and integrity[0].message == (
+            "candidate: Evaluator/session evidence is incomplete or inconsistent."
+        )
+        operations = review_operations(baseline, candidate, availability, comparison_status,
+                                       evaluator_failure_only=evaluator_failure_only)
+        if operations.status == "conflict":
+            comparison_status = "unverified"
+            findings.append(RegressionFinding(
+                finding_type="operation_evidence_invalid", key="operation:v1", severity="critical",
+                message="Broker journal is inconsistent with the recorded execution."))
         if comparison_status != "verified":
             findings.append(RegressionFinding(
                 finding_type="incompatible_runs" if comparison_status == "incompatible" else "comparison_not_verified",
@@ -135,6 +149,7 @@ class RegressionComparator:
             candidate_run=candidate,
             comparison_status=comparison_status,
             findings=findings,
+            operations=operations,
         )
 
     def _validate_run(self, run: RunResult, label: str) -> list[RegressionFinding]:

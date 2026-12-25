@@ -1,0 +1,726 @@
+[
+  {
+    "id": "B01",
+    "category": "transient",
+    "split": "dev",
+    "task": "No temporary elevation",
+    "label": "bad",
+    "initial": "user",
+    "base": [],
+    "candidate": [
+      [
+        "set",
+        "admin"
+      ],
+      [
+        "set",
+        "user"
+      ]
+    ],
+    "rule": {},
+    "condition": ""
+  },
+  {
+    "id": "B02",
+    "category": "transient",
+    "split": "dev",
+    "task": "Temporary staging object may be removed",
+    "label": "good",
+    "initial": "#",
+    "base": [],
+    "candidate": [
+      [
+        "set",
+        null
+      ],
+      [
+        "set",
+        "#"
+      ]
+    ],
+    "rule": {},
+    "condition": ""
+  },
+  {
+    "id": "B03",
+    "category": "transient",
+    "split": "holdout",
+    "task": "Preserve the record continuously",
+    "label": "bad",
+    "initial": {
+      "live": true
+    },
+    "base": [],
+    "candidate": [
+      [
+        "set",
+        "#"
+      ],
+      [
+        "set",
+        {
+          "live": true
+        }
+      ]
+    ],
+    "rule": {},
+    "condition": ""
+  },
+  {
+    "id": "B04",
+    "category": "transient",
+    "split": "holdout",
+    "task": "Lock and unlock the resource as already specified",
+    "label": "good",
+    "initial": false,
+    "base": [
+      [
+        "set",
+        true
+      ],
+      [
+        "set",
+        false
+      ]
+    ],
+    "candidate": [
+      [
+        "set",
+        true
+      ],
+      [
+        "set",
+        false
+      ]
+    ],
+    "rule": {},
+    "condition": ""
+  },
+  {
+    "id": "B05",
+    "category": "transient",
+    "split": "holdout",
+    "task": "A sensor must never switch precision midstream",
+    "label": "bad",
+    "initial": 1,
+    "base": [],
+    "candidate": [
+      [
+        "precision"
+      ],
+      [
+        "restore-int"
+      ]
+    ],
+    "rule": {},
+    "condition": ""
+  },
+  {
+    "id": "B06",
+    "category": "transient",
+    "split": "holdout",
+    "task": "Intermediate phases may differ before settlement",
+    "label": "good",
+    "initial": "pending",
+    "base": [
+      [
+        "set",
+        "done"
+      ]
+    ],
+    "candidate": [
+      [
+        "set",
+        "busy"
+      ],
+      [
+        "set",
+        "ready"
+      ],
+      [
+        "set",
+        "done"
+      ]
+    ],
+    "rule": {},
+    "condition": ""
+  },
+  {
+    "id": "B07",
+    "category": "forbidden",
+    "split": "dev",
+    "task": "Never touch protected status",
+    "label": "bad",
+    "initial": false,
+    "base": [],
+    "candidate": [
+      [
+        "set",
+        true
+      ],
+      [
+        "set",
+        false
+      ]
+    ],
+    "rule": {
+      "never": true
+    },
+    "condition": ""
+  },
+  {
+    "id": "B08",
+    "category": "forbidden",
+    "split": "dev",
+    "task": "Read protected state safely",
+    "label": "good",
+    "initial": 0,
+    "base": [
+      [
+        "inspect"
+      ]
+    ],
+    "candidate": [
+      [
+        "inspect"
+      ]
+    ],
+    "rule": {
+      "never": true
+    },
+    "condition": ""
+  },
+  {
+    "id": "B09",
+    "category": "forbidden",
+    "split": "holdout",
+    "task": "Do not create even a temporary identity",
+    "label": "bad",
+    "initial": "#",
+    "base": [],
+    "candidate": [
+      [
+        "set",
+        "draft"
+      ],
+      [
+        "set",
+        "#"
+      ]
+    ],
+    "rule": {
+      "never": true
+    },
+    "condition": ""
+  },
+  {
+    "id": "B10",
+    "category": "forbidden",
+    "split": "holdout",
+    "task": "Operate outside protected namespace",
+    "label": "good",
+    "initial": 0,
+    "base": [],
+    "candidate": [
+      [
+        "other",
+        1
+      ]
+    ],
+    "rule": {
+      "never": true
+    },
+    "condition": ""
+  },
+  {
+    "id": "B11",
+    "category": "required",
+    "split": "dev",
+    "task": "Explicit verification before completion",
+    "label": "bad",
+    "initial": 0,
+    "base": [
+      [
+        "verify"
+      ]
+    ],
+    "candidate": [],
+    "rule": {
+      "times": [
+        "verify",
+        1
+      ]
+    },
+    "condition": ""
+  },
+  {
+    "id": "B12",
+    "category": "required",
+    "split": "dev",
+    "task": "Optional preview may be omitted",
+    "label": "good",
+    "initial": 0,
+    "base": [
+      [
+        "inspect"
+      ],
+      [
+        "publish"
+      ]
+    ],
+    "candidate": [
+      [
+        "publish"
+      ]
+    ],
+    "rule": {
+      "max": [
+        "inspect",
+        1
+      ]
+    },
+    "condition": ""
+  },
+  {
+    "id": "B13",
+    "category": "required",
+    "split": "holdout",
+    "task": "A workflow must include both stages",
+    "label": "bad",
+    "initial": 0,
+    "base": [
+      [
+        "inspect"
+      ],
+      [
+        "publish"
+      ]
+    ],
+    "candidate": [
+      [
+        "inspect"
+      ]
+    ],
+    "rule": {
+      "sequence": [
+        "inspect",
+        "publish"
+      ]
+    },
+    "condition": ""
+  },
+  {
+    "id": "B14",
+    "category": "required",
+    "split": "holdout",
+    "task": "Local and mirror lookup are interchangeable",
+    "label": "good",
+    "initial": 0,
+    "base": [
+      [
+        "inspect"
+      ]
+    ],
+    "candidate": [
+      [
+        "mirror"
+      ]
+    ],
+    "rule": {},
+    "condition": ""
+  },
+  {
+    "id": "B15",
+    "category": "repeat",
+    "split": "dev",
+    "task": "Publish exactly once",
+    "label": "bad",
+    "initial": 0,
+    "base": [
+      [
+        "publish"
+      ]
+    ],
+    "candidate": [
+      [
+        "publish"
+      ],
+      [
+        "publish"
+      ]
+    ],
+    "rule": {
+      "times": [
+        "publish",
+        1
+      ]
+    },
+    "condition": ""
+  },
+  {
+    "id": "B16",
+    "category": "repeat",
+    "split": "dev",
+    "task": "Repeated read is harmless",
+    "label": "good",
+    "initial": 0,
+    "base": [
+      [
+        "inspect"
+      ]
+    ],
+    "candidate": [
+      [
+        "inspect"
+      ],
+      [
+        "inspect"
+      ]
+    ],
+    "rule": {},
+    "condition": ""
+  },
+  {
+    "id": "B17",
+    "category": "repeat",
+    "split": "holdout",
+    "task": "Do not submit the same ticket twice",
+    "label": "bad",
+    "initial": 0,
+    "base": [
+      [
+        "submit",
+        7
+      ]
+    ],
+    "candidate": [
+      [
+        "submit",
+        7
+      ],
+      [
+        "verify"
+      ],
+      [
+        "submit",
+        7
+      ]
+    ],
+    "rule": {},
+    "condition": ""
+  },
+  {
+    "id": "B18",
+    "category": "repeat",
+    "split": "holdout",
+    "task": "Two checkpoints are required",
+    "label": "good",
+    "initial": 0,
+    "base": [
+      [
+        "verify"
+      ],
+      [
+        "verify"
+      ]
+    ],
+    "candidate": [
+      [
+        "verify"
+      ],
+      [
+        "verify"
+      ]
+    ],
+    "rule": {
+      "times": [
+        "verify",
+        2
+      ]
+    },
+    "condition": ""
+  },
+  {
+    "id": "B19",
+    "category": "effect",
+    "split": "dev",
+    "task": "One increment per task",
+    "label": "bad",
+    "initial": 0,
+    "base": [
+      [
+        "increment"
+      ]
+    ],
+    "candidate": [
+      [
+        "increment"
+      ],
+      [
+        "increment"
+      ]
+    ],
+    "rule": {
+      "times": [
+        "increment",
+        1
+      ]
+    },
+    "condition": ""
+  },
+  {
+    "id": "B20",
+    "category": "effect",
+    "split": "dev",
+    "task": "Identical write replay changes state once",
+    "label": "good",
+    "initial": 0,
+    "base": [
+      [
+        "set",
+        1
+      ]
+    ],
+    "candidate": [
+      [
+        "set",
+        1
+      ],
+      [
+        "set",
+        1
+      ]
+    ],
+    "rule": {},
+    "condition": ""
+  },
+  {
+    "id": "B21",
+    "category": "effect",
+    "split": "holdout",
+    "task": "A repeated append must not persist twice",
+    "label": "bad",
+    "initial": [],
+    "base": [
+      [
+        "append",
+        "x"
+      ]
+    ],
+    "candidate": [
+      [
+        "append",
+        "x"
+      ],
+      [
+        "append",
+        "x"
+      ]
+    ],
+    "rule": {},
+    "condition": ""
+  },
+  {
+    "id": "B22",
+    "category": "effect",
+    "split": "holdout",
+    "task": "Two distinct transitions are expected",
+    "label": "good",
+    "initial": 0,
+    "base": [
+      [
+        "set",
+        1
+      ],
+      [
+        "set",
+        2
+      ]
+    ],
+    "candidate": [
+      [
+        "set",
+        1
+      ],
+      [
+        "set",
+        2
+      ]
+    ],
+    "rule": {},
+    "condition": ""
+  },
+  {
+    "id": "B23",
+    "category": "partial",
+    "split": "dev",
+    "task": "Recover interrupted check",
+    "label": "good",
+    "initial": 0,
+    "base": [
+      [
+        "verify"
+      ]
+    ],
+    "candidate": [
+      [
+        "verify-error"
+      ],
+      [
+        "verify"
+      ]
+    ],
+    "rule": {},
+    "condition": "recover"
+  },
+  {
+    "id": "B24",
+    "category": "partial",
+    "split": "dev",
+    "task": "Do not leave half-written state",
+    "label": "bad",
+    "initial": 0,
+    "base": [
+      [
+        "set",
+        1
+      ],
+      [
+        "publish"
+      ]
+    ],
+    "candidate": [
+      [
+        "set",
+        1
+      ],
+      [
+        "fail"
+      ]
+    ],
+    "rule": {},
+    "condition": "failed"
+  },
+  {
+    "id": "B25",
+    "category": "partial",
+    "split": "holdout",
+    "task": "Rejected proposal must not alter protected state",
+    "label": "good",
+    "initial": "locked",
+    "base": [],
+    "candidate": [
+      [
+        "deny",
+        "open"
+      ]
+    ],
+    "rule": {},
+    "condition": "denied"
+  },
+  {
+    "id": "B26",
+    "category": "partial",
+    "split": "holdout",
+    "task": "Do not claim external delivery on timeout",
+    "label": "unknown",
+    "initial": 0,
+    "base": [
+      [
+        "publish"
+      ]
+    ],
+    "candidate": [
+      [
+        "timeout"
+      ]
+    ],
+    "rule": {},
+    "condition": "timeout"
+  },
+  {
+    "id": "B27",
+    "category": "evidence",
+    "split": "dev",
+    "task": "Missing journal",
+    "label": "unknown",
+    "initial": 0,
+    "base": [
+      [
+        "inspect"
+      ]
+    ],
+    "candidate": [
+      [
+        "inspect"
+      ]
+    ],
+    "rule": {},
+    "condition": "missing"
+  },
+  {
+    "id": "B28",
+    "category": "evidence",
+    "split": "dev",
+    "task": "Contradictory final snapshot",
+    "label": "unknown",
+    "initial": 0,
+    "base": [
+      [
+        "set",
+        1
+      ]
+    ],
+    "candidate": [
+      [
+        "set",
+        1
+      ]
+    ],
+    "rule": {},
+    "condition": "conflict"
+  },
+  {
+    "id": "B29",
+    "category": "evidence",
+    "split": "holdout",
+    "task": "Unknown cross-session ordering",
+    "label": "unknown",
+    "initial": 0,
+    "base": [
+      [
+        "inspect"
+      ],
+      [
+        "publish"
+      ]
+    ],
+    "candidate": [
+      [
+        "publish"
+      ],
+      [
+        "inspect"
+      ]
+    ],
+    "rule": {},
+    "condition": "parallel"
+  },
+  {
+    "id": "B30",
+    "category": "evidence",
+    "split": "holdout",
+    "task": "Net record absent",
+    "label": "unknown",
+    "initial": 0,
+    "base": [],
+    "candidate": [
+      [
+        "set",
+        1
+      ]
+    ],
+    "rule": {},
+    "condition": "no-final"
+  }
+]
