@@ -2,6 +2,7 @@ from collections import Counter
 
 from agentguard.core.result import RunResult
 from agentguard.regression.calls import compare_calls
+from agentguard.regression.sufficiency import assess
 from agentguard.regression.operations import presence, review_operations
 from agentguard.regression.models import (
     RegressionFinding,
@@ -20,10 +21,11 @@ class RegressionComparator:
         candidate: RunResult,
     ) -> RegressionResult:
 
-        availability = presence(baseline), presence(candidate)
+        originals = baseline, candidate
         ledger_present = all("audit" in r.model_fields_set for r in (baseline, candidate))
         baseline = baseline.validated_copy()
         candidate = candidate.validated_copy()
+        availability = tuple(presence(run) for run in originals)
         findings: list[RegressionFinding] = []
         integrity = self._validate_run(baseline, "baseline") + self._validate_run(candidate, "candidate")
         findings.extend(integrity)
@@ -49,7 +51,7 @@ class RegressionComparator:
             comparison_status = "incompatible"
         elif integrity or baseline.evaluation_status != "complete" or candidate.evaluation_status != "complete":
             comparison_status = "unverified"
-        if comparison_status == "verified":
+        if comparison_status == "verified" and all("traces" in r.model_fields_set for r in originals):
             details = compare_calls(baseline, candidate, ledger_present=ledger_present)
             findings.extend(details)
             if any(item.severity == "critical" for item in details):
@@ -142,7 +144,11 @@ class RegressionComparator:
         )
 
 
+        evidence = assess(originals, availability, comparison_status, findings, operations)
+        if evidence.status != "sufficient" and comparison_status == "verified":
+            comparison_status = "incompatible" if evidence.status == "incompatible" else "unverified"
         return RegressionResult(
+            evidence=evidence,
             baseline_name=baseline_name,
             candidate_name=candidate_name,
             baseline_run=baseline,

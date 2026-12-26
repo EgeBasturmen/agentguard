@@ -13,6 +13,9 @@ from agentguard.core.scenario import Scenario
 
 class Results:
     def compare_reports(self,token,project,*,baseline_job,candidate_job,baseline_report,candidate_report):
+        from agentguard.management.comparison_policy import verify
+        from agentguard.regression.sufficiency import PROFILE
+        bindings=[]
         from agentguard.regression.repeats import RepeatBatch,compare_repeats
         with self.lock,self.db() as db:
             actor=self._auth(db,token,project,'run:write');self._auth(db,token,project,'artifact:read');batches=[];run_contexts=[]
@@ -26,10 +29,18 @@ class Results:
                 run_contexts.append(dict(job=job_id,connection_id=observed['connection']['id'],source_digest=observed['connection']['source_digest'],suite_id=observed['suite']['id'],suite_fingerprint=observed['suite']['fingerprint'],report_digest=job['result_hash']))
                 spec=json.loads(job['spec']);self._evaluate_report(spec,report)
                 if set(report)!={'execution'}:raise AccessError('COMPARISON_REQUIRES_EXECUTION',400)
+                bindings.append(verify(self,db,project,spec))
                 execution=checked_execution(report['execution'])
                 batches.append(RepeatBatch(snapshot=execution.snapshot,expected_attempts=1,attempts=[dict(index=1,execution=report['execution'])]))
             comparison=compare_repeats(*batches);decision=GateAPI.evaluate(comparison)
-            findings=[dict(case_id=row['case_id'],attempt=row['attempt'],comparison_status=row['comparison']['comparison_status'],findings=row['comparison']['findings'],operations=row['comparison'].get('operations')) for row in comparison.comparisons]
+            contexts = [dict(**ctx, policy_digest=pin) for ctx, (pin, _) in zip(run_contexts, bindings)]
+            for row in comparison.comparisons:
+                assessment = row["comparison"]["evidence"]
+                if any(checks.get(row["case_id"]) != assessment["policy_digest"] for _, checks in bindings):
+                    raise AccessError("COMPARISON_POLICY_SCOPE_MISMATCH",409)
+            binding = digest(dict(version=PROFILE,project=project,tenant=actor["workspace"],
+                                  baseline=contexts[0],candidate=contexts[1]))
+            findings=[dict(evidence=row['comparison']['evidence'],case_id=row['case_id'],attempt=row['attempt'],comparison_status=row['comparison']['comparison_status'],findings=row['comparison']['findings'],operations=row['comparison'].get('operations')) for row in comparison.comparisons]
             changes=[f for row in findings for f in row['findings']]
             unchanged=0
             for row in comparison.comparisons:
@@ -38,6 +49,9 @@ class Results:
             if not findings or any(r['comparison_status']!='verified' for r in findings):
                 for k in ['new_assertion_failures','resolved_assertion_failures','unchanged_assertion_failures']:summary[k]=None
             context=dict(profile='single canonical private evidence pair; finite cases, not automatic baseline promotion',baseline_report_digest=digest(baseline_report),candidate_report_digest=digest(candidate_report),compatibility=[row['comparison_status'] for row in findings],baseline=run_contexts[0],candidate=run_contexts[1])
+            context.update(policy_version=PROFILE, binding_digest=binding,baseline=contexts[0],candidate=contexts[1])
+            self._auth(db,token,project,'run:write')
+            self._auth(db,token,project,'artifact:read')
             fields=json.loads(db.execute('SELECT redact FROM projects WHERE id=?',(project,)).fetchone()[0])
             presentation=redact(dict(view=dict(decision=decision.model_dump(mode='json'),findings=findings,
                 baseline=baseline_job,candidate=candidate_job,summary=summary,comparison_context=context,recomputable=False,assurance='customer-runner-reported comparison; not release approval'),source=[baseline_report,candidate_report]),fields)['view']

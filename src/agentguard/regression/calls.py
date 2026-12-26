@@ -127,7 +127,7 @@ def compare_calls(before: RunResult, after: RunResult, *, ledger_present: bool):
             args = canonical_json(event.arguments)
             size += len(args.encode("utf-8")) + len(event.tool_name.encode("utf-8"))
             if size > MAX_BYTES:
-                return [_unknown("Argument comparison limit exceeded.")]
+                return [_unknown("Argument comparison limit exceeded.").model_copy(update={"key": "broker:limit"})]
             keys.append((event.tool_name, args))
         signatures.append(keys)
         if not _consistent(run):
@@ -138,7 +138,7 @@ def compare_calls(before: RunResult, after: RunResult, *, ledger_present: bool):
     pairs, ambiguous = _pairs(left, right, signatures)
     findings = []
     if ambiguous:
-        findings.append(_unknown("Changed call set; remaining occurrence bindings ambiguous."))
+        findings.append(_unknown("Changed call set; remaining occurrence bindings ambiguous.").model_copy(update={"key": "broker:binding"}))
     old_count, new_count = map(Counter, signatures)
     peak = None
     inversion = False
@@ -166,11 +166,11 @@ def compare_calls(before: RunResult, after: RunResult, *, ledger_present: bool):
         if signatures[0][i] != signatures[1][j]:
             for path, target, old, new in _changes(a.arguments, b.arguments):
                 if len(findings) >= MAX_DETAILS:
-                    return findings + [_unknown("Comparison detail limit reached; coverage incomplete.")]
+                    return findings + [_unknown("Comparison detail limit reached; coverage incomplete.").model_copy(update={"key": "broker:limit"})]
                 findings.append(_finding("tool_arguments_changed",
                     "Possible resource selector changed." if target else "Submitted argument changed.",
                     dict(sequence=i+1, path=path, type=old, possible_target=target),
                     dict(sequence=j+1, path=path, type=new, possible_target=target)))
         if len(findings) >= MAX_DETAILS:
-            return findings + [_unknown("Comparison detail limit reached; coverage incomplete.")]
+            return findings + [_unknown("Comparison detail limit reached; coverage incomplete.").model_copy(update={"key": "broker:limit"})]
     return findings

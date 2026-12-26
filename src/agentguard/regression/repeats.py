@@ -195,6 +195,8 @@ def _assessment(baseline,candidate,now):
             comparison=apply_tolerance(comparison,policy,critical=identity in critical)
             if not comparison.passed:
                 reasons.append('blocking_comparison')
+                if comparison.evidence.status != 'sufficient':
+                    reasons.append('evidence:' + comparison.evidence.status)
                 reasons.extend('regression:'+f.finding_type for f in comparison.findings if f.severity in {'error','critical'})
             comparisons.append(dict(case_id=identity,attempt=index,comparison=comparison.model_dump(mode='json')))
         p_old=sum(row is not None and effective_pass(row) for row in old)

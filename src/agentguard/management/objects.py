@@ -1,6 +1,7 @@
 """Project-scoped configuration/review service reusing the local scenario repository."""
 import json
 import re
+from agentguard.management.comparison_policy import seal as policy_seal, verify as verify_policy
 from pathlib import Path
 from urllib.parse import urlsplit
 from agentguard.management.store import AccessError,identity,check_id,label,encode
@@ -54,11 +55,16 @@ class Objects:
         return dict(row)
 
     def _put(self,db,project,kind,value):
+        object_id=identity()
+        if kind=='suite':
+            spec=self._frozen_spec(db, project, value)
+            value=dict(value, comparison_policy=policy_seal(self, db, project, object_id, spec))
         reject_credentials(value);payload=encode(value)
         plan=PLANS[db.execute('SELECT plan FROM projects WHERE id=?',(project,)).fetchone()[0]]
         if len(payload.encode())>128*1024:raise AccessError('DEFINITION_TOO_LARGE',413)
         if db.execute('SELECT count(*) FROM objects WHERE project=?',(project,)).fetchone()[0]>=plan['objects'] or logical_storage(db,project)+len(payload.encode())>plan['storage']:raise AccessError('STORAGE_QUOTA',409)
-        object_id=identity();db.execute('INSERT INTO objects VALUES(?,?,?,?,?)',(object_id,project,kind,payload,self.clock()))
+        db.execute('INSERT INTO objects VALUES(?,?,?,?,?)',(object_id,project,kind,payload,self.clock()))
+        if kind=='suite':value.pop('comparison_policy')
         return dict(id=object_id,**value)
 
     def connect(self,token,project,name,runtime,*,artifact_digest=None,source_inspection=None,source_draft=None):
@@ -102,6 +108,7 @@ class Objects:
             result=[]
             for row in rows:
                 value=json.loads(row['payload'])
+                if kind=='suite':value.pop('comparison_policy',None)
                 if kind=='case':value=self._case_view(project,row['id'],value)
                 else:value=dict(id=row['id'],**value)
                 result.append(value)
@@ -205,6 +212,9 @@ class Objects:
 
     def _suite_spec(self,db,project,suite):
         value=json.loads(self._object(db,project,suite,'suite')['payload'])
+        return self._frozen_spec(db, project, value)
+
+    def _frozen_spec(self, db, project, value):
         from agentguard.generation.repository import Snapshot
         snapshot=Snapshot.model_validate(value['snapshot']);repo=self.scenario_repository(project);repo.check_snapshot(snapshot);cases=[]
         for pin in snapshot.cases:
@@ -219,7 +229,10 @@ class Objects:
     def bind_agent_version(self,token,project,suite,connection):
         with self.lock,self.db() as db:
             actor=self._auth(db,token,project,'suite:review');original=json.loads(self._object(db,project,suite,'suite')['payload'])
-            old=self._suite_spec(db,project,suite)['connection'];new=json.loads(self._object(db,project,connection,'connection')['payload'])
+            previous=self._suite_spec(db,project,suite)
+            verify_policy(self, db, project, dict(previous, suite_id=suite))
+            old=previous['connection'];new=json.loads(self._object(db,project,connection,'connection')['payload'])
             if old['runtime']!=new['runtime']:raise AccessError('RUNTIME_CONTRACT_CHANGED_REVIEW_NEW_CASES',409)
+            original.pop('comparison_policy',None)
             original['connection']=connection;result=self._put(db,project,'suite',original)
             self.event(db,actor['workspace'],project,actor['user'],'suite.bind_agent_version',result['id']);return result

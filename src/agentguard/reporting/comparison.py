@@ -22,6 +22,7 @@ def comparison_view(result: ComparisonResult) -> dict[str, Any]:
     def metrics(run):
         return {"assertions": len(run.assertions), "mutations": len(run.mutations), "traces": len(run.traces)}
     return {
+        "evidence": result.evidence.model_dump(mode="json") if result.evidence else None,
         "scenario": result.baseline_run.scenario_name,
         "baseline_agent": result.baseline_name,
         "candidate_agent": result.candidate_name,

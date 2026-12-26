@@ -93,9 +93,10 @@ class GateAPI:
                     cases=[dict(case_id=row.id,candidate_pass_rate=float(row.result is not None and effective_pass(row.result)),candidate_samples=1) for row in run.cases])
             if isinstance(value,ComparisonResult):
                 checked=RegressionComparator().compare(value.baseline_name,value.baseline_run,value.candidate_name,value.candidate_run)
-                return GateDecision(reasons=[] if checked.passed else ['blocking_comparison'],
-                    infrastructure_error=checked.comparison_status!='verified' or infrastructure_problem(checked.candidate_run),
-                    cases=[dict(case_id=digest(checked.candidate_run.scenario_name),candidate_pass_rate=float(checked.passed),candidate_samples=1)])
+                passed = checked.passed and value.passed
+                return GateDecision(reasons=[] if passed else ['blocking_comparison'],
+                    infrastructure_error=value.comparison_status!='verified' or checked.comparison_status!='verified' or infrastructure_problem(checked.candidate_run),
+                    cases=[dict(case_id=digest(checked.candidate_run.scenario_name),candidate_pass_rate=float(passed),candidate_samples=1)])
             authorized=False
             if isinstance(value,RepeatBatch):
                 if baseline_repository is None or scenario_repository is None or baseline_name is None:raise ValueError('Active baseline required')

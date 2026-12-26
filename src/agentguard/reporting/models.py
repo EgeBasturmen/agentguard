@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 from typing import Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, model_validator, model_serializer
 
 from agentguard.core.outcome import effective_pass
 from agentguard.core.result import RunResult
@@ -32,11 +32,41 @@ class RunReport(BaseModel):
             raise ValueError("Report contains duplicate assertion identities or mutation paths.")
         return self
 
+    @model_serializer(mode="wrap")
+    def preserve_presence(self, handler):
+        data = handler(self)
+        if "result" in data:
+            _preserve_missing(self.result, data["result"])
+        return data
+
     @classmethod
     def from_result(cls, result: RunResult, agent: str) -> "RunReport":
         # Validate mutable instances instead of trusting their current Python types.
-        checked = result.validated_copy()
+        raw = result.model_dump(mode="json")
+        _preserve_missing(result, raw)
+        checked = RunResult.model_validate_json(json.dumps(raw, allow_nan=False))
         return cls(agent=agent, verdict="PASS" if effective_pass(checked) else "FAIL", result=checked)
+
+
+def _preserve_missing(run, data):
+    # A report round trip may not upgrade absent evidence to a verified empty list.
+    if not isinstance(run, RunResult) or not isinstance(data, dict):
+        return
+    for field in ("traces", "mutations"):
+        if field not in run.model_fields_set and not getattr(run, field):
+            data.pop(field, None)
+    if not run.execution_context or run.execution_context.execution_mode != "controlled":
+        return
+    if "audit" not in run.model_fields_set and not run.audit:
+        data.pop("audit", None)
+    for event, item in zip(run.audit, data.get("audit", [])):
+        for field in ("effect_status", "mutations"):
+            if field not in event.model_fields_set and not event.mutations and event.effect_status == "none":
+                item.pop(field, None)
+        for m, value in zip(event.mutations, item.get("mutations", [])):
+            for field in ("before", "after"):
+                if field not in m.model_fields_set and getattr(m, field) is None:
+                    value.pop(field, None)
 
 
 def _unique_object(pairs):

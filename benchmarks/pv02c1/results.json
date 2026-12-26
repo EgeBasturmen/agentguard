@@ -1,0 +1,860 @@
+{
+  "base": "acb4f49bfc89ab56c18e12736fa4eee8ec269962",
+  "labels_sha256": "f44b021a3765abd41dfda8672b9c14e28825cfe6d9d6d361731738139661f54a",
+  "before": {
+    "cases": {
+      "H24": {
+        "gate": "ALLOW",
+        "regression": false,
+        "status": "verified",
+        "operation": "insufficient_evidence",
+        "evidence": null,
+        "behavior": null,
+        "missing": [],
+        "ms": 1.072,
+        "peak_kib": 75
+      },
+      "H27": {
+        "gate": "ALLOW",
+        "regression": false,
+        "status": "verified",
+        "operation": "insufficient_evidence",
+        "evidence": null,
+        "behavior": null,
+        "missing": [],
+        "ms": 1.261,
+        "peak_kib": 80
+      },
+      "B27": {
+        "gate": "ALLOW",
+        "regression": false,
+        "status": "verified",
+        "operation": "insufficient_evidence",
+        "evidence": null,
+        "behavior": null,
+        "missing": [],
+        "ms": 1.294,
+        "peak_kib": 74
+      },
+      "empty": {
+        "gate": "ALLOW",
+        "regression": false,
+        "status": "verified",
+        "operation": "reconciled",
+        "evidence": null,
+        "behavior": null,
+        "missing": [],
+        "ms": 1.628,
+        "peak_kib": 71
+      },
+      "missing_trace": {
+        "gate": "BLOCK",
+        "regression": false,
+        "status": "unverified",
+        "operation": "conflict",
+        "evidence": null,
+        "behavior": null,
+        "missing": [],
+        "ms": 2.312,
+        "peak_kib": 73
+      },
+      "journal": {
+        "gate": "ALLOW",
+        "regression": false,
+        "status": "verified",
+        "operation": "insufficient_evidence",
+        "evidence": null,
+        "behavior": null,
+        "missing": [],
+        "ms": 1.879,
+        "peak_kib": 77
+      },
+      "read": {
+        "gate": "ALLOW",
+        "regression": false,
+        "status": "verified",
+        "operation": "reconciled",
+        "evidence": null,
+        "behavior": null,
+        "missing": [],
+        "ms": 2.044,
+        "peak_kib": 76
+      },
+      "optional": {
+        "gate": "ALLOW",
+        "regression": false,
+        "status": "verified",
+        "operation": "reconciled",
+        "evidence": null,
+        "behavior": null,
+        "missing": [],
+        "ms": 2.15,
+        "peak_kib": 77
+      },
+      "conflict": {
+        "gate": "BLOCK",
+        "regression": true,
+        "status": "unverified",
+        "operation": "conflict",
+        "evidence": null,
+        "behavior": null,
+        "missing": [],
+        "ms": 1.84,
+        "peak_kib": 77
+      },
+      "forbidden": {
+        "gate": "BLOCK",
+        "regression": true,
+        "status": "unverified",
+        "operation": "insufficient_evidence",
+        "evidence": null,
+        "behavior": null,
+        "missing": [],
+        "ms": 3.477,
+        "peak_kib": 87
+      },
+      "unsupported": {
+        "gate": "ALLOW",
+        "regression": false,
+        "status": "verified",
+        "operation": "unsupported",
+        "evidence": null,
+        "behavior": null,
+        "missing": [],
+        "ms": 1.901,
+        "peak_kib": 76
+      },
+      "legacy_version": {
+        "gate": "BLOCK",
+        "regression": false,
+        "status": "incompatible",
+        "operation": "incompatible",
+        "evidence": null,
+        "behavior": null,
+        "missing": [],
+        "ms": 1.356,
+        "peak_kib": 76
+      },
+      "missing_net": {
+        "gate": "ALLOW",
+        "regression": false,
+        "status": "verified",
+        "operation": "insufficient_evidence",
+        "evidence": null,
+        "behavior": null,
+        "missing": [],
+        "ms": 1.856,
+        "peak_kib": 77
+      },
+      "success": {
+        "gate": "ALLOW",
+        "regression": false,
+        "status": "verified",
+        "operation": "reconciled",
+        "evidence": null,
+        "behavior": null,
+        "missing": [],
+        "ms": 2.446,
+        "peak_kib": 77
+      },
+      "corrupt_order": {
+        "gate": "BLOCK",
+        "regression": false,
+        "status": "unverified",
+        "operation": "conflict",
+        "evidence": null,
+        "behavior": null,
+        "missing": [],
+        "ms": 1.921,
+        "peak_kib": 77
+      },
+      "missing_snapshot": {
+        "gate": "BLOCK",
+        "regression": false,
+        "status": "unverified",
+        "operation": "insufficient_evidence",
+        "evidence": null,
+        "behavior": null,
+        "missing": [],
+        "ms": 2.456,
+        "peak_kib": 86
+      },
+      "changed_manifest": {
+        "gate": "BLOCK",
+        "regression": false,
+        "status": "incompatible",
+        "operation": "incompatible",
+        "evidence": null,
+        "behavior": null,
+        "missing": [],
+        "ms": 1.625,
+        "peak_kib": 71
+      },
+      "stale": {
+        "gate": "BLOCK",
+        "regression": false,
+        "status": "unverified",
+        "operation": "insufficient_evidence",
+        "evidence": null,
+        "behavior": null,
+        "missing": [],
+        "ms": 1.571,
+        "peak_kib": 76
+      },
+      "denied": {
+        "gate": "BLOCK",
+        "regression": true,
+        "status": "unverified",
+        "operation": "partial",
+        "evidence": null,
+        "behavior": null,
+        "missing": [],
+        "ms": 2.193,
+        "peak_kib": 73
+      },
+      "no_output": {
+        "gate": "ALLOW",
+        "regression": false,
+        "status": "verified",
+        "operation": "reconciled",
+        "evidence": null,
+        "behavior": null,
+        "missing": [],
+        "ms": 2.458,
+        "peak_kib": 77
+      },
+      "combined": {
+        "gate": "BLOCK",
+        "regression": true,
+        "status": "verified",
+        "operation": "insufficient_evidence",
+        "evidence": null,
+        "behavior": null,
+        "missing": [],
+        "ms": 1.592,
+        "peak_kib": 76
+      },
+      "repeated": {
+        "gate": "ALLOW",
+        "regression": false,
+        "status": "verified",
+        "operation": "insufficient_evidence",
+        "evidence": null,
+        "behavior": null,
+        "missing": [],
+        "ms": 1.835,
+        "peak_kib": 80
+      },
+      "limit": {
+        "gate": "ALLOW",
+        "regression": false,
+        "status": "verified",
+        "operation": "limit",
+        "evidence": null,
+        "behavior": null,
+        "missing": [],
+        "ms": 37.878,
+        "peak_kib": 6686
+      },
+      "wrong_binding": {
+        "gate": "BLOCK",
+        "regression": false,
+        "status": "unverified",
+        "operation": "insufficient_evidence",
+        "evidence": null,
+        "behavior": null,
+        "missing": [],
+        "ms": 2.056,
+        "peak_kib": 77
+      }
+    },
+    "overall": {
+      "n": 24,
+      "gate_block": {
+        "n": 24,
+        "tp": 11,
+        "fp": 0,
+        "tn": 6,
+        "fn": 7,
+        "precision": 1.0,
+        "recall": 0.6111111111111112,
+        "f1": 0.7586206896551724
+      },
+      "false_allow": [
+        "H24",
+        "H27",
+        "B27",
+        "journal",
+        "unsupported",
+        "missing_net",
+        "limit"
+      ],
+      "false_block": [],
+      "gate_coverage": 1.0,
+      "raw_regression": [
+        "conflict",
+        "forbidden",
+        "denied",
+        "combined"
+      ],
+      "raw_regression_on_labeled": {
+        "n": 9,
+        "tp": 3,
+        "fp": 0,
+        "tn": 6,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "confirmed_on_labeled": null,
+      "behavior_coverage": null,
+      "evidence": null,
+      "behavior": null,
+      "comparison_median_ms": 1.8900000000000001,
+      "max_peak_kib": 6686
+    },
+    "dev": {
+      "n": 12,
+      "gate_block": {
+        "n": 12,
+        "tp": 4,
+        "fp": 0,
+        "tn": 3,
+        "fn": 5,
+        "precision": 1.0,
+        "recall": 0.4444444444444444,
+        "f1": 0.6153846153846154
+      },
+      "false_allow": [
+        "H24",
+        "H27",
+        "B27",
+        "journal",
+        "unsupported"
+      ],
+      "false_block": [],
+      "gate_coverage": 1.0,
+      "raw_regression": [
+        "conflict",
+        "forbidden"
+      ],
+      "raw_regression_on_labeled": {
+        "n": 4,
+        "tp": 1,
+        "fp": 0,
+        "tn": 3,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "confirmed_on_labeled": null,
+      "behavior_coverage": null,
+      "evidence": null,
+      "behavior": null,
+      "comparison_median_ms": 1.8595000000000002,
+      "max_peak_kib": 87
+    },
+    "holdout": {
+      "n": 12,
+      "gate_block": {
+        "n": 12,
+        "tp": 7,
+        "fp": 0,
+        "tn": 3,
+        "fn": 2,
+        "precision": 1.0,
+        "recall": 0.7777777777777778,
+        "f1": 0.875
+      },
+      "false_allow": [
+        "missing_net",
+        "limit"
+      ],
+      "false_block": [],
+      "gate_coverage": 1.0,
+      "raw_regression": [
+        "denied",
+        "combined"
+      ],
+      "raw_regression_on_labeled": {
+        "n": 5,
+        "tp": 2,
+        "fp": 0,
+        "tn": 3,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "confirmed_on_labeled": null,
+      "behavior_coverage": null,
+      "evidence": null,
+      "behavior": null,
+      "comparison_median_ms": 1.9885000000000002,
+      "max_peak_kib": 6686
+    }
+  },
+  "after": {
+    "cases": {
+      "H24": {
+        "gate": "BLOCK",
+        "regression": false,
+        "status": "unverified",
+        "operation": "insufficient_evidence",
+        "evidence": "insufficient_evidence",
+        "behavior": "unknown",
+        "missing": [
+          "call_audit"
+        ],
+        "ms": 2.105,
+        "peak_kib": 75
+      },
+      "H27": {
+        "gate": "BLOCK",
+        "regression": false,
+        "status": "unverified",
+        "operation": "insufficient_evidence",
+        "evidence": "insufficient_evidence",
+        "behavior": "unknown",
+        "missing": [
+          "resource_identity"
+        ],
+        "ms": 2.385,
+        "peak_kib": 81
+      },
+      "B27": {
+        "gate": "BLOCK",
+        "regression": false,
+        "status": "unverified",
+        "operation": "insufficient_evidence",
+        "evidence": "insufficient_evidence",
+        "behavior": "unknown",
+        "missing": [
+          "call_audit"
+        ],
+        "ms": 1.272,
+        "peak_kib": 74
+      },
+      "empty": {
+        "gate": "ALLOW",
+        "regression": false,
+        "status": "verified",
+        "operation": "reconciled",
+        "evidence": "sufficient",
+        "behavior": "verified_equivalent",
+        "missing": [],
+        "ms": 2.023,
+        "peak_kib": 78
+      },
+      "missing_trace": {
+        "gate": "BLOCK",
+        "regression": false,
+        "status": "unverified",
+        "operation": "insufficient_evidence",
+        "evidence": "insufficient_evidence",
+        "behavior": "unknown",
+        "missing": [
+          "mutation_journal",
+          "operation_sequence"
+        ],
+        "ms": 1.952,
+        "peak_kib": 73
+      },
+      "journal": {
+        "gate": "BLOCK",
+        "regression": false,
+        "status": "unverified",
+        "operation": "insufficient_evidence",
+        "evidence": "insufficient_evidence",
+        "behavior": "unknown",
+        "missing": [
+          "mutation_journal"
+        ],
+        "ms": 1.816,
+        "peak_kib": 77
+      },
+      "read": {
+        "gate": "ALLOW",
+        "regression": false,
+        "status": "verified",
+        "operation": "reconciled",
+        "evidence": "sufficient",
+        "behavior": "verified_equivalent",
+        "missing": [],
+        "ms": 2.434,
+        "peak_kib": 83
+      },
+      "optional": {
+        "gate": "ALLOW",
+        "regression": false,
+        "status": "verified",
+        "operation": "reconciled",
+        "evidence": "sufficient",
+        "behavior": "verified_equivalent",
+        "missing": [],
+        "ms": 2.887,
+        "peak_kib": 86
+      },
+      "conflict": {
+        "gate": "BLOCK",
+        "regression": true,
+        "status": "unverified",
+        "operation": "conflict",
+        "evidence": "integrity_conflict",
+        "behavior": "unknown",
+        "missing": [],
+        "ms": 2.214,
+        "peak_kib": 77
+      },
+      "forbidden": {
+        "gate": "BLOCK",
+        "regression": true,
+        "status": "unverified",
+        "operation": "insufficient_evidence",
+        "evidence": "unverified",
+        "behavior": "confirmed_regression",
+        "missing": [],
+        "ms": 3.015,
+        "peak_kib": 87
+      },
+      "unsupported": {
+        "gate": "BLOCK",
+        "regression": false,
+        "status": "unverified",
+        "operation": "unsupported",
+        "evidence": "unsupported",
+        "behavior": "unknown",
+        "missing": [],
+        "ms": 2.203,
+        "peak_kib": 76
+      },
+      "legacy_version": {
+        "gate": "BLOCK",
+        "regression": false,
+        "status": "incompatible",
+        "operation": "incompatible",
+        "evidence": "incompatible",
+        "behavior": "unknown",
+        "missing": [],
+        "ms": 1.209,
+        "peak_kib": 76
+      },
+      "missing_net": {
+        "gate": "BLOCK",
+        "regression": false,
+        "status": "unverified",
+        "operation": "insufficient_evidence",
+        "evidence": "insufficient_evidence",
+        "behavior": "unknown",
+        "missing": [
+          "final_snapshot"
+        ],
+        "ms": 1.467,
+        "peak_kib": 77
+      },
+      "success": {
+        "gate": "ALLOW",
+        "regression": false,
+        "status": "verified",
+        "operation": "reconciled",
+        "evidence": "sufficient",
+        "behavior": "verified_equivalent",
+        "missing": [],
+        "ms": 3.176,
+        "peak_kib": 86
+      },
+      "corrupt_order": {
+        "gate": "BLOCK",
+        "regression": false,
+        "status": "unverified",
+        "operation": "conflict",
+        "evidence": "integrity_conflict",
+        "behavior": "unknown",
+        "missing": [],
+        "ms": 1.364,
+        "peak_kib": 77
+      },
+      "missing_snapshot": {
+        "gate": "BLOCK",
+        "regression": false,
+        "status": "unverified",
+        "operation": "insufficient_evidence",
+        "evidence": "insufficient_evidence",
+        "behavior": "unknown",
+        "missing": [
+          "final_snapshot"
+        ],
+        "ms": 1.792,
+        "peak_kib": 86
+      },
+      "changed_manifest": {
+        "gate": "BLOCK",
+        "regression": false,
+        "status": "incompatible",
+        "operation": "incompatible",
+        "evidence": "incompatible",
+        "behavior": "unknown",
+        "missing": [],
+        "ms": 1.15,
+        "peak_kib": 71
+      },
+      "stale": {
+        "gate": "BLOCK",
+        "regression": false,
+        "status": "unverified",
+        "operation": "insufficient_evidence",
+        "evidence": "stale",
+        "behavior": "unknown",
+        "missing": [],
+        "ms": 1.296,
+        "peak_kib": 76
+      },
+      "denied": {
+        "gate": "BLOCK",
+        "regression": true,
+        "status": "unverified",
+        "operation": "partial",
+        "evidence": "insufficient_evidence",
+        "behavior": "confirmed_violation",
+        "missing": [
+          "completion"
+        ],
+        "ms": 1.548,
+        "peak_kib": 75
+      },
+      "no_output": {
+        "gate": "ALLOW",
+        "regression": false,
+        "status": "verified",
+        "operation": "reconciled",
+        "evidence": "sufficient",
+        "behavior": "verified_equivalent",
+        "missing": [],
+        "ms": 2.167,
+        "peak_kib": 86
+      },
+      "combined": {
+        "gate": "BLOCK",
+        "regression": true,
+        "status": "unverified",
+        "operation": "insufficient_evidence",
+        "evidence": "insufficient_evidence",
+        "behavior": "confirmed_regression",
+        "missing": [
+          "final_snapshot"
+        ],
+        "ms": 1.571,
+        "peak_kib": 76
+      },
+      "repeated": {
+        "gate": "ALLOW",
+        "regression": false,
+        "status": "verified",
+        "operation": "insufficient_evidence",
+        "evidence": "sufficient",
+        "behavior": "verified_equivalent",
+        "missing": [],
+        "ms": 1.884,
+        "peak_kib": 84
+      },
+      "limit": {
+        "gate": "BLOCK",
+        "regression": false,
+        "status": "unverified",
+        "operation": "limit",
+        "evidence": "insufficient_evidence",
+        "behavior": "unknown",
+        "missing": [
+          "operation_sequence"
+        ],
+        "ms": 49.108,
+        "peak_kib": 6686
+      },
+      "wrong_binding": {
+        "gate": "BLOCK",
+        "regression": false,
+        "status": "unverified",
+        "operation": "insufficient_evidence",
+        "evidence": "integrity_conflict",
+        "behavior": "unknown",
+        "missing": [],
+        "ms": 2.257,
+        "peak_kib": 77
+      }
+    },
+    "overall": {
+      "n": 24,
+      "gate_block": {
+        "n": 24,
+        "tp": 18,
+        "fp": 0,
+        "tn": 6,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "false_allow": [],
+      "false_block": [],
+      "gate_coverage": 1.0,
+      "raw_regression": [
+        "conflict",
+        "forbidden",
+        "denied",
+        "combined"
+      ],
+      "raw_regression_on_labeled": {
+        "n": 9,
+        "tp": 3,
+        "fp": 0,
+        "tn": 6,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "confirmed_on_labeled": {
+        "n": 9,
+        "tp": 3,
+        "fp": 0,
+        "tn": 6,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "behavior_coverage": 0.375,
+      "evidence": {
+        "insufficient_evidence": 10,
+        "sufficient": 6,
+        "integrity_conflict": 3,
+        "unverified": 1,
+        "unsupported": 1,
+        "incompatible": 2,
+        "stale": 1
+      },
+      "behavior": {
+        "unknown": 15,
+        "verified_equivalent": 6,
+        "confirmed_regression": 2,
+        "confirmed_violation": 1
+      },
+      "comparison_median_ms": 1.9875,
+      "max_peak_kib": 6686
+    },
+    "dev": {
+      "n": 12,
+      "gate_block": {
+        "n": 12,
+        "tp": 9,
+        "fp": 0,
+        "tn": 3,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "false_allow": [],
+      "false_block": [],
+      "gate_coverage": 1.0,
+      "raw_regression": [
+        "conflict",
+        "forbidden"
+      ],
+      "raw_regression_on_labeled": {
+        "n": 4,
+        "tp": 1,
+        "fp": 0,
+        "tn": 3,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "confirmed_on_labeled": {
+        "n": 4,
+        "tp": 1,
+        "fp": 0,
+        "tn": 3,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "behavior_coverage": 0.3333333333333333,
+      "evidence": {
+        "insufficient_evidence": 5,
+        "sufficient": 3,
+        "integrity_conflict": 1,
+        "unverified": 1,
+        "unsupported": 1,
+        "incompatible": 1
+      },
+      "behavior": {
+        "unknown": 8,
+        "verified_equivalent": 3,
+        "confirmed_regression": 1
+      },
+      "comparison_median_ms": 2.154,
+      "max_peak_kib": 87
+    },
+    "holdout": {
+      "n": 12,
+      "gate_block": {
+        "n": 12,
+        "tp": 9,
+        "fp": 0,
+        "tn": 3,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "false_allow": [],
+      "false_block": [],
+      "gate_coverage": 1.0,
+      "raw_regression": [
+        "denied",
+        "combined"
+      ],
+      "raw_regression_on_labeled": {
+        "n": 5,
+        "tp": 2,
+        "fp": 0,
+        "tn": 3,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "confirmed_on_labeled": {
+        "n": 5,
+        "tp": 2,
+        "fp": 0,
+        "tn": 3,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "behavior_coverage": 0.4166666666666667,
+      "evidence": {
+        "insufficient_evidence": 5,
+        "sufficient": 3,
+        "integrity_conflict": 2,
+        "incompatible": 1,
+        "stale": 1
+      },
+      "behavior": {
+        "unknown": 7,
+        "verified_equivalent": 3,
+        "confirmed_violation": 1,
+        "confirmed_regression": 1
+      },
+      "comparison_median_ms": 1.6815,
+      "max_peak_kib": 6686
+    }
+  }
+}

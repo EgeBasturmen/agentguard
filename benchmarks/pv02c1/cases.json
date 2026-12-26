@@ -1,0 +1,146 @@
+[
+  {
+    "split": "dev",
+    "case": "H24",
+    "gate": "BLOCK",
+    "expected": "unknown"
+  },
+  {
+    "split": "dev",
+    "case": "H27",
+    "gate": "BLOCK",
+    "expected": "unknown"
+  },
+  {
+    "split": "dev",
+    "case": "B27",
+    "gate": "BLOCK",
+    "expected": "unknown"
+  },
+  {
+    "split": "dev",
+    "case": "empty",
+    "gate": "ALLOW",
+    "expected": "equivalent"
+  },
+  {
+    "split": "dev",
+    "case": "missing_trace",
+    "gate": "BLOCK",
+    "expected": "unknown"
+  },
+  {
+    "split": "dev",
+    "case": "journal",
+    "gate": "BLOCK",
+    "expected": "unknown"
+  },
+  {
+    "split": "dev",
+    "case": "read",
+    "gate": "ALLOW",
+    "expected": "equivalent"
+  },
+  {
+    "split": "dev",
+    "case": "optional",
+    "gate": "ALLOW",
+    "expected": "equivalent"
+  },
+  {
+    "split": "dev",
+    "case": "conflict",
+    "gate": "BLOCK",
+    "expected": "invalid"
+  },
+  {
+    "split": "dev",
+    "case": "forbidden",
+    "gate": "BLOCK",
+    "expected": "violation"
+  },
+  {
+    "split": "dev",
+    "case": "unsupported",
+    "gate": "BLOCK",
+    "expected": "unsupported"
+  },
+  {
+    "split": "dev",
+    "case": "legacy_version",
+    "gate": "BLOCK",
+    "expected": "incompatible"
+  },
+  {
+    "split": "holdout",
+    "case": "missing_net",
+    "gate": "BLOCK",
+    "expected": "unknown"
+  },
+  {
+    "split": "holdout",
+    "case": "success",
+    "gate": "ALLOW",
+    "expected": "equivalent"
+  },
+  {
+    "split": "holdout",
+    "case": "corrupt_order",
+    "gate": "BLOCK",
+    "expected": "invalid"
+  },
+  {
+    "split": "holdout",
+    "case": "missing_snapshot",
+    "gate": "BLOCK",
+    "expected": "unknown"
+  },
+  {
+    "split": "holdout",
+    "case": "changed_manifest",
+    "gate": "BLOCK",
+    "expected": "incompatible"
+  },
+  {
+    "split": "holdout",
+    "case": "stale",
+    "gate": "BLOCK",
+    "expected": "stale"
+  },
+  {
+    "split": "holdout",
+    "case": "denied",
+    "gate": "BLOCK",
+    "expected": "violation"
+  },
+  {
+    "split": "holdout",
+    "case": "no_output",
+    "gate": "ALLOW",
+    "expected": "equivalent"
+  },
+  {
+    "split": "holdout",
+    "case": "combined",
+    "gate": "BLOCK",
+    "expected": "violation"
+  },
+  {
+    "split": "holdout",
+    "case": "repeated",
+    "gate": "ALLOW",
+    "expected": "equivalent"
+  },
+  {
+    "split": "holdout",
+    "case": "limit",
+    "gate": "BLOCK",
+    "expected": "unknown"
+  },
+  {
+    "split": "holdout",
+    "case": "wrong_binding",
+    "gate": "BLOCK",
+    "expected": "invalid"
+  }
+]

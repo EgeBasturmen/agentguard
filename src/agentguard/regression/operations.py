@@ -24,7 +24,7 @@ def presence(run):
     """Capture omissions before validated_copy materializes Pydantic defaults."""
     if len(run.audit) > MAX_CALLS or sum(len(e.mutations) for e in run.audit) > MAX_CHANGES:
         return "limit"
-    if "audit" not in run.model_fields_set:
+    if not {"audit", "traces"} <= run.model_fields_set:
         return "missing"
     if "mutations" not in run.model_fields_set:
         return "no_final"

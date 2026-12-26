@@ -6,6 +6,7 @@ from pydantic import BaseModel, ConfigDict, Field, computed_field
 
 from agentguard.core.outcome import effective_pass
 from agentguard.core.result import RunResult
+from agentguard.regression.sufficiency import EvidenceAssessment
 
 
 RegressionType = Literal[
@@ -75,6 +76,7 @@ class ComparisonResult(BaseModel):
     baseline_run: RunResult
     candidate_run: RunResult
     comparison_status: Literal["verified", "incompatible", "unverified"]
+    evidence: EvidenceAssessment | None = None
     operations: OperationReview | None = None
     findings: list[RegressionFinding] = Field(default_factory=list)
 
@@ -97,13 +99,14 @@ class ComparisonResult(BaseModel):
     @computed_field
     @property
     def no_regression(self) -> bool:
-        return self.comparison_status == "verified" and not self.regression_detected
+        return self.comparison_status == "verified" and self.evidence is not None and self.evidence.status == "sufficient" and not self.regression_detected
 
     @computed_field
     @property
     def passed(self) -> bool:
         return (
             self.comparison_status == "verified"
+            and self.evidence is not None and self.evidence.status == "sufficient"
             and self.blocking_regressions == 0
             and effective_pass(self.candidate_run)
         )
@@ -117,6 +120,8 @@ class ComparisonResult(BaseModel):
     @property
     def failure_reasons(self) -> list[str]:
         reasons = [f.message for f in self.findings if f.severity in {"error", "critical"}]
+        if not self.evidence or self.evidence.status != "sufficient":
+            reasons.append("Comparison evidence could not be verified.")
         if not effective_pass(self.candidate_run):
             reasons.append("Candidate run did not pass execution, evaluation and cleanup checks.")
         return reasons
