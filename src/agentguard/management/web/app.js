@@ -22,7 +22,7 @@ const downloadUrls=new Set();
 const el=id=>document.getElementById(id);
 const text=(node,value)=>{node.textContent=typeof value==='string'?value:JSON.stringify(value,null,2);};
 function node(tag,value){const n=document.createElement(tag);if(value!==undefined)text(n,value);return n;}
-function clearPrivate(resetForms=false){viewEpoch++;resetDiscovery();resetWorkspace(resetForms);resetRunState(resetForms);resetAuthoring(resetForms);resetScenarioState(resetForms);resetConnectionWizard(resetForms);for(const id of ['runner-status','cases','runs','evidence','enrollment','comparison','usage','pilot','connections','suites','funnel','operations','account-info'])el(id).replaceChildren();el('delete-account').querySelector('button').disabled=true;renderGenerationContext();currentCases=[];updateExecutionButtons();for(const url of downloadUrls)URL.revokeObjectURL(url);downloadUrls.clear();if(resetForms){delete document.body.dataset.workspaceView;delete document.body.dataset.scenarioMode;for(const form of document.querySelectorAll('form'))if(form.id!=='login')form.reset();}}
+function clearPrivate(resetForms=false){viewEpoch++;resetVariation();resetDiscovery();resetWorkspace(resetForms);resetRunState(resetForms);resetAuthoring(resetForms);resetScenarioState(resetForms);resetConnectionWizard(resetForms);for(const id of ['runner-status','cases','runs','evidence','enrollment','comparison','usage','pilot','connections','suites','funnel','operations','account-info'])el(id).replaceChildren();el('delete-account').querySelector('button').disabled=true;renderGenerationContext();currentCases=[];updateExecutionButtons();for(const url of downloadUrls)URL.revokeObjectURL(url);downloadUrls.clear();if(resetForms){delete document.body.dataset.workspaceView;delete document.body.dataset.scenarioMode;for(const form of document.querySelectorAll('form'))if(form.id!=='login')form.reset();}}
 function staleView(){const error=Error('STALE_VIEW_DISCARDED');error.stale=true;return error;}
 function resetDiscovery(){if(discoveryDashboard)discoveryDashboard.reset();discoveryVersion++;discoveryIntent={busy:false,key:null,connection:null};el('discovery-analyze').disabled=false;el('discovery-rows').replaceChildren();text(el('discovery-state'),'Henüz kontrol edilmedi; keşif kullanılabilirliği bilinmiyor.');el('discovery-refresh').disabled=false;}
 function renderTopology(output,inventory){
@@ -411,7 +411,46 @@ el('enroll').addEventListener('submit',action(async()=>{
 el('enrollment-retry').addEventListener('click',()=>{enrollmentIntent.unknown=false;el('enroll').querySelector('button').disabled=false;el('enrollment-retry').hidden=true;text(el('enrollment-status'),'Yeni kod oluşturma için açık izin verildi. Önceki kod varsa süresi dolana kadar ayrı kalır; runner kaydı veya credential üretilmedi.');});
 el('hide-enrollment').addEventListener('click',()=>text(el('enrollment'),''));
 el('generate').addEventListener('submit',action(generateScenarioGroup));
-el('freeze').addEventListener('submit',action(async()=>{const cases=Array.from(document.querySelectorAll('input[data-case]:checked')).map(input=>input.dataset.case);await api(path('suites'),{name:el('suite-name').value,cases});select('suites',await api(path('suites')),'name');}));
+function selectedCases(){
+ return Array.from(document.querySelectorAll('input[data-case]:checked')).map(input=>input.dataset.case);
+}
+let variationCase=null;
+function resetVariation(){
+ variationCase=null;
+ el('variation-kind').value='';
+ el('variation-preview').hidden=true;
+ el('variation-confirm').checked=false;
+ el('variation-settings').open=false;
+}
+el('cases').addEventListener('change',resetVariation);
+el('variation-kind').addEventListener('change',()=>{
+ const kind=el('variation-kind').value;
+ el('variation-confirm').checked=false;
+ el('variation-preview').hidden=!kind;
+ text(el('variation-description'),({
+  read_repeat:'Aynı dosya ve aynı parametrelerle art arda bir ek okuma. Başka bir işlem araya giremez.',
+  unordered:'Birbirinden bağımsız olduğunu onayladığınız farklı dosyalar art arda okunurken yalnız sıra değişebilir.',
+  local_replay:'İlk yazma bir değişiklik oluşturmalı. Hemen sonraki aynı yazma ikinci bir değişiklik oluşturmamalı.'
+ })[kind]||'');
+});
+el('variation-confirm').addEventListener('change',()=>{
+ const cases=selectedCases();
+ variationCase=el('variation-confirm').checked && cases.length===1 ? cases[0] : null;
+ if(!variationCase)el('variation-confirm').checked=false;
+});
+el('freeze').addEventListener('submit',action(async()=>{
+ const cases=selectedCases(),kind=el('variation-kind').value;
+ const body={name:el('suite-name').value,cases};
+ if(kind){
+  if(!el('variation-confirm').checked || cases.length!==1 || cases[0]!==variationCase)
+   throw Error('Tek bir onaylı senaryo seçip karşılaştırma istisnasını onaylayın.');
+  body.variation={version:'bound-variations-v2',kind,tools:[kind==='local_replay'?'file.write':'file.read']};
+  if(kind!=='unordered')body.variation.limit=2;
+ }
+ await api(path('suites'),body);
+ resetVariation();
+ select('suites',await api(path('suites')),'name');
+}));
 function renderSuiteContext(){const suite=suiteMetadata.get(el('suites').value);const source=suite?.connection_id||suite?.connection;const name=workspaceData?.connections?.items?.find(c=>c.id===source)?.name;text(el('suite-context'),suite?'Paketin kayıtlı bağlantısı: '+(name||'Bu yanıtta adı bildirilmedi')+'. Üstteki agent seçimi paketi kendiliğinden değiştirmez.':'Önce geçerli onaylı bir test paketi oluşturun.');el('suite-bind-version').disabled=versionBinding.busy||versionBinding.unknown||!suite||!el('connections').value||workspaceData?.permissions?.can_bind_version===false;}
 el('connections').addEventListener('change',renderSuiteContext);
 el('suites').addEventListener('change',()=>{if(versionBinding.unknown&&versionBinding.checked){versionBinding.unknown=false;versionBinding.checked=false;el('suite-bind-check').hidden=true;text(el('suite-bind-status'),'Paketleri inceleyip açıkça bir kayıt seçtiniz. Önceki bağlama isteği otomatik tekrarlanmadı.');}renderSuiteContext();updateExecutionButtons();});

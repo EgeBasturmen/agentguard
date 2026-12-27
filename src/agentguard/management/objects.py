@@ -57,8 +57,11 @@ class Objects:
     def _put(self,db,project,kind,value):
         object_id=identity()
         if kind=='suite':
+            # Controller-only input. Never persist or return a second unsigned policy.
+            value = dict(value)
+            variation = value.pop('_requested_variation', None)
             spec=self._frozen_spec(db, project, value)
-            value=dict(value, comparison_policy=policy_seal(self, db, project, object_id, spec))
+            value=dict(value, comparison_policy=policy_seal(self, db, project, object_id, spec, variation))
         reject_credentials(value);payload=encode(value)
         plan=PLANS[db.execute('SELECT plan FROM projects WHERE id=?',(project,)).fetchone()[0]]
         if len(payload.encode())>128*1024:raise AccessError('DEFINITION_TOO_LARGE',413)
@@ -199,7 +202,7 @@ class Objects:
             self.scenario_repository(project).retire(case['id'],case['revision'])
             self.event(db,actor['workspace'],project,actor['user'],'scenario.retire',case_id);return dict(retired=True)
 
-    def freeze_suite(self,token,project,name,cases):
+    def freeze_suite(self,token,project,name,cases,*,variation=None):
         if not isinstance(cases,list) or not 1<=len(cases)<=20 or len(cases)!=len(set(cases)):raise AccessError('INVALID_SUITE_MEMBERS',400)
         with self.lock,self.db() as db:
             actor=self._auth(db,token,project,'suite:review');pins=[];connections=set()
@@ -207,7 +210,7 @@ class Objects:
                 payload=json.loads(self._object(db,project,case_id,'case')['payload']);case=payload['case'];connections.add(payload['connection']);pins.append((case['id'],case['revision']))
             if len(connections)!=1:raise AccessError('SUITE_REQUIRES_ONE_AGENT_VERSION',400)
             snapshot=self.scenario_repository(project).freeze(label(name),pins)
-            result=self._put(db,project,'suite',dict(name=name,snapshot=snapshot.model_dump(mode='json'),connection=connections.pop()))
+            result=self._put(db,project,'suite',dict(name=name,snapshot=snapshot.model_dump(mode='json'),connection=connections.pop(),_requested_variation=variation))
             self.event(db,actor['workspace'],project,actor['user'],'suite.freeze',result['id']);return result
 
     def _suite_spec(self,db,project,suite):
@@ -230,9 +233,11 @@ class Objects:
         with self.lock,self.db() as db:
             actor=self._auth(db,token,project,'suite:review');original=json.loads(self._object(db,project,suite,'suite')['payload'])
             previous=self._suite_spec(db,project,suite)
-            verify_policy(self, db, project, dict(previous, suite_id=suite))
+            _, _, variation = verify_policy(self, db, project, dict(previous, suite_id=suite))
             old=previous['connection'];new=json.loads(self._object(db,project,connection,'connection')['payload'])
             if old['runtime']!=new['runtime']:raise AccessError('RUNTIME_CONTRACT_CHANGED_REVIEW_NEW_CASES',409)
             original.pop('comparison_policy',None)
-            original['connection']=connection;result=self._put(db,project,'suite',original)
+            original['connection']=connection
+            original['_requested_variation']=variation
+            result=self._put(db,project,'suite',original)
             self.event(db,actor['workspace'],project,actor['user'],'suite.bind_agent_version',result['id']);return result

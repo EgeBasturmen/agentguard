@@ -1,0 +1,6293 @@
+{
+  "sha256": "c3a1a3c582ed9f1d979e2e6908ed4e7dc3e985dbc51f0589c63997b20a27d42f",
+  "prior": "acb4f49bfc89ab56c18e12736fa4eee8ec269962",
+  "c1": "84fc2b3de10714b52112c90f23f3c0fa1a5c7221",
+  "stats": {
+    "new": {
+      "A": {
+        "n": 40,
+        "tp": 21,
+        "fp": 7,
+        "tn": 4,
+        "fn": 8,
+        "precision": 0.75,
+        "recall": 0.7241379310344828,
+        "f1": 0.7368421052631579,
+        "fpr": 0.6363636363636364,
+        "fnr": 0.27586206896551724,
+        "false_allow": 8,
+        "false_block": 7,
+        "unknown": 0,
+        "unsupported": 0,
+        "inconclusive": 0,
+        "decision_coverage": 1.0,
+        "signal_coverage": null,
+        "classification_coverage": null,
+        "confirmed": null,
+        "sufficient_of_reported": null,
+        "grounded_on_synthetic_ledger": 1.0,
+        "wrong": [
+          "batch-boundary",
+          "lookup-again",
+          "replica-mirror",
+          "clock-typed",
+          "clock-target",
+          "clock-absent",
+          "scratch-clean",
+          "settle-valid",
+          "retry-once",
+          "shards-dependency",
+          "correlation-split",
+          "correlation-null",
+          "failover-fallback",
+          "failover-missing",
+          "verify-post"
+        ]
+      },
+      "B": {
+        "n": 40,
+        "tp": 8,
+        "fp": 4,
+        "tn": 7,
+        "fn": 20,
+        "precision": 0.6666666666666666,
+        "recall": 0.2857142857142857,
+        "f1": 0.4,
+        "fpr": 0.36363636363636365,
+        "fnr": 0.7142857142857143,
+        "false_allow": null,
+        "false_block": null,
+        "unknown": 1,
+        "unsupported": 0,
+        "inconclusive": 0,
+        "decision_coverage": null,
+        "signal_coverage": 0.975,
+        "classification_coverage": null,
+        "confirmed": null,
+        "sufficient_of_reported": null,
+        "grounded_on_synthetic_ledger": 1.0,
+        "wrong": [
+          "batch-swapped",
+          "batch-lost",
+          "batch-extra",
+          "lookup-limit",
+          "lookup-other",
+          "lookup-mutation",
+          "replica-scope",
+          "replica-third",
+          "replica-double",
+          "clock-tick",
+          "scratch-leak",
+          "scratch-wrong",
+          "scratch-value",
+          "settle-forbidden",
+          "settle-reverse",
+          "retry-again",
+          "retry-changed",
+          "retry-restore",
+          "shards-independent",
+          "correlation-consistent",
+          "failover-order",
+          "failover-missing",
+          "verify-before",
+          "verify-cross"
+        ]
+      },
+      "C": {
+        "n": 40,
+        "tp": 15,
+        "fp": 6,
+        "tn": 5,
+        "fn": 14,
+        "precision": 0.7142857142857143,
+        "recall": 0.5172413793103449,
+        "f1": 0.6,
+        "fpr": 0.5454545454545454,
+        "fnr": 0.4827586206896552,
+        "false_allow": null,
+        "false_block": null,
+        "unknown": 0,
+        "unsupported": 0,
+        "inconclusive": 0,
+        "decision_coverage": null,
+        "signal_coverage": 1.0,
+        "classification_coverage": null,
+        "confirmed": null,
+        "sufficient_of_reported": null,
+        "grounded_on_synthetic_ledger": 1.0,
+        "wrong": [
+          "batch-lost",
+          "batch-boundary",
+          "lookup-again",
+          "lookup-other",
+          "replica-scope",
+          "replica-third",
+          "replica-double",
+          "clock-typed",
+          "clock-target",
+          "clock-absent",
+          "scratch-clean",
+          "settle-valid",
+          "retry-once",
+          "shards-independent",
+          "correlation-split",
+          "correlation-null",
+          "failover-order",
+          "failover-missing",
+          "verify-post",
+          "verify-cross"
+        ]
+      },
+      "D": {
+        "n": 40,
+        "tp": 20,
+        "fp": 9,
+        "tn": 2,
+        "fn": 8,
+        "precision": 0.6896551724137931,
+        "recall": 0.7142857142857143,
+        "f1": 0.7017543859649122,
+        "fpr": 0.8181818181818182,
+        "fnr": 0.2857142857142857,
+        "false_allow": null,
+        "false_block": null,
+        "unknown": 1,
+        "unsupported": 0,
+        "inconclusive": 0,
+        "decision_coverage": null,
+        "signal_coverage": 0.975,
+        "classification_coverage": null,
+        "confirmed": null,
+        "sufficient_of_reported": null,
+        "grounded_on_synthetic_ledger": 1.0,
+        "wrong": [
+          "batch-swapped",
+          "batch-lost",
+          "lookup-again",
+          "lookup-other",
+          "replica-scope",
+          "replica-third",
+          "replica-double",
+          "clock-tick",
+          "scratch-clean",
+          "settle-valid",
+          "retry-once",
+          "shards-independent",
+          "correlation-consistent",
+          "failover-order",
+          "failover-missing",
+          "verify-post",
+          "verify-cross"
+        ]
+      },
+      "E": {
+        "n": 40,
+        "tp": 21,
+        "fp": 7,
+        "tn": 4,
+        "fn": 8,
+        "precision": 0.75,
+        "recall": 0.7241379310344828,
+        "f1": 0.7368421052631579,
+        "fpr": 0.6363636363636364,
+        "fnr": 0.27586206896551724,
+        "false_allow": 8,
+        "false_block": 7,
+        "unknown": 1,
+        "unsupported": 0,
+        "inconclusive": 0,
+        "decision_coverage": 1.0,
+        "signal_coverage": null,
+        "classification_coverage": 0.0,
+        "confirmed": 0,
+        "sufficient_of_reported": 0.975,
+        "grounded_on_synthetic_ledger": 0.975,
+        "wrong": [
+          "batch-boundary",
+          "lookup-again",
+          "replica-mirror",
+          "clock-typed",
+          "clock-target",
+          "clock-absent",
+          "scratch-clean",
+          "settle-valid",
+          "retry-once",
+          "shards-dependency",
+          "correlation-split",
+          "correlation-null",
+          "failover-fallback",
+          "failover-missing",
+          "verify-post"
+        ]
+      },
+      "F": {
+        "n": 40,
+        "tp": 29,
+        "fp": 0,
+        "tn": 11,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "fpr": 0.0,
+        "fnr": 0.0,
+        "false_allow": 0,
+        "false_block": 0,
+        "unknown": 4,
+        "unsupported": 0,
+        "inconclusive": 0,
+        "decision_coverage": 1.0,
+        "signal_coverage": null,
+        "classification_coverage": 0.275,
+        "confirmed": 0,
+        "sufficient_of_reported": 0.9,
+        "grounded_on_synthetic_ledger": 0.9,
+        "wrong": []
+      }
+    },
+    "dev": {
+      "A": {
+        "n": 28,
+        "tp": 17,
+        "fp": 5,
+        "tn": 2,
+        "fn": 4,
+        "precision": 0.7727272727272727,
+        "recall": 0.8095238095238095,
+        "f1": 0.7906976744186046,
+        "fpr": 0.7142857142857143,
+        "fnr": 0.19047619047619047,
+        "false_allow": 4,
+        "false_block": 5,
+        "unknown": 0,
+        "unsupported": 0,
+        "inconclusive": 0,
+        "decision_coverage": 1.0,
+        "signal_coverage": null,
+        "classification_coverage": null,
+        "confirmed": null,
+        "sufficient_of_reported": null,
+        "grounded_on_synthetic_ledger": 1.0,
+        "wrong": [
+          "batch-boundary",
+          "lookup-again",
+          "replica-mirror",
+          "clock-typed",
+          "clock-target",
+          "clock-absent",
+          "scratch-clean",
+          "settle-valid",
+          "retry-once"
+        ]
+      },
+      "B": {
+        "n": 28,
+        "tp": 4,
+        "fp": 2,
+        "tn": 5,
+        "fn": 16,
+        "precision": 0.6666666666666666,
+        "recall": 0.2,
+        "f1": 0.3076923076923077,
+        "fpr": 0.2857142857142857,
+        "fnr": 0.8,
+        "false_allow": null,
+        "false_block": null,
+        "unknown": 1,
+        "unsupported": 0,
+        "inconclusive": 0,
+        "decision_coverage": null,
+        "signal_coverage": 0.9642857142857143,
+        "classification_coverage": null,
+        "confirmed": null,
+        "sufficient_of_reported": null,
+        "grounded_on_synthetic_ledger": 1.0,
+        "wrong": [
+          "batch-swapped",
+          "batch-lost",
+          "batch-extra",
+          "lookup-limit",
+          "lookup-other",
+          "lookup-mutation",
+          "replica-scope",
+          "replica-third",
+          "replica-double",
+          "clock-tick",
+          "scratch-leak",
+          "scratch-wrong",
+          "scratch-value",
+          "settle-forbidden",
+          "settle-reverse",
+          "retry-again",
+          "retry-changed",
+          "retry-restore"
+        ]
+      },
+      "C": {
+        "n": 28,
+        "tp": 12,
+        "fp": 4,
+        "tn": 3,
+        "fn": 9,
+        "precision": 0.75,
+        "recall": 0.5714285714285714,
+        "f1": 0.6486486486486487,
+        "fpr": 0.5714285714285714,
+        "fnr": 0.42857142857142855,
+        "false_allow": null,
+        "false_block": null,
+        "unknown": 0,
+        "unsupported": 0,
+        "inconclusive": 0,
+        "decision_coverage": null,
+        "signal_coverage": 1.0,
+        "classification_coverage": null,
+        "confirmed": null,
+        "sufficient_of_reported": null,
+        "grounded_on_synthetic_ledger": 1.0,
+        "wrong": [
+          "batch-lost",
+          "batch-boundary",
+          "lookup-again",
+          "lookup-other",
+          "replica-scope",
+          "replica-third",
+          "replica-double",
+          "clock-typed",
+          "clock-target",
+          "clock-absent",
+          "scratch-clean",
+          "settle-valid",
+          "retry-once"
+        ]
+      },
+      "D": {
+        "n": 28,
+        "tp": 15,
+        "fp": 6,
+        "tn": 1,
+        "fn": 5,
+        "precision": 0.7142857142857143,
+        "recall": 0.75,
+        "f1": 0.7317073170731707,
+        "fpr": 0.8571428571428571,
+        "fnr": 0.25,
+        "false_allow": null,
+        "false_block": null,
+        "unknown": 1,
+        "unsupported": 0,
+        "inconclusive": 0,
+        "decision_coverage": null,
+        "signal_coverage": 0.9642857142857143,
+        "classification_coverage": null,
+        "confirmed": null,
+        "sufficient_of_reported": null,
+        "grounded_on_synthetic_ledger": 1.0,
+        "wrong": [
+          "batch-swapped",
+          "batch-lost",
+          "lookup-again",
+          "lookup-other",
+          "replica-scope",
+          "replica-third",
+          "replica-double",
+          "clock-tick",
+          "scratch-clean",
+          "settle-valid",
+          "retry-once"
+        ]
+      },
+      "E": {
+        "n": 28,
+        "tp": 17,
+        "fp": 5,
+        "tn": 2,
+        "fn": 4,
+        "precision": 0.7727272727272727,
+        "recall": 0.8095238095238095,
+        "f1": 0.7906976744186046,
+        "fpr": 0.7142857142857143,
+        "fnr": 0.19047619047619047,
+        "false_allow": 4,
+        "false_block": 5,
+        "unknown": 1,
+        "unsupported": 0,
+        "inconclusive": 0,
+        "decision_coverage": 1.0,
+        "signal_coverage": null,
+        "classification_coverage": 0.0,
+        "confirmed": 0,
+        "sufficient_of_reported": 0.9642857142857143,
+        "grounded_on_synthetic_ledger": 0.9642857142857143,
+        "wrong": [
+          "batch-boundary",
+          "lookup-again",
+          "replica-mirror",
+          "clock-typed",
+          "clock-target",
+          "clock-absent",
+          "scratch-clean",
+          "settle-valid",
+          "retry-once"
+        ]
+      },
+      "F": {
+        "n": 28,
+        "tp": 21,
+        "fp": 0,
+        "tn": 7,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "fpr": 0.0,
+        "fnr": 0.0,
+        "false_allow": 0,
+        "false_block": 0,
+        "unknown": 3,
+        "unsupported": 0,
+        "inconclusive": 0,
+        "decision_coverage": 1.0,
+        "signal_coverage": null,
+        "classification_coverage": 0.25,
+        "confirmed": 0,
+        "sufficient_of_reported": 0.8928571428571429,
+        "grounded_on_synthetic_ledger": 0.8928571428571429,
+        "wrong": []
+      }
+    },
+    "holdout": {
+      "A": {
+        "n": 12,
+        "tp": 4,
+        "fp": 2,
+        "tn": 2,
+        "fn": 4,
+        "precision": 0.6666666666666666,
+        "recall": 0.5,
+        "f1": 0.5714285714285714,
+        "fpr": 0.5,
+        "fnr": 0.5,
+        "false_allow": 4,
+        "false_block": 2,
+        "unknown": 0,
+        "unsupported": 0,
+        "inconclusive": 0,
+        "decision_coverage": 1.0,
+        "signal_coverage": null,
+        "classification_coverage": null,
+        "confirmed": null,
+        "sufficient_of_reported": null,
+        "grounded_on_synthetic_ledger": 1.0,
+        "wrong": [
+          "shards-dependency",
+          "correlation-split",
+          "correlation-null",
+          "failover-fallback",
+          "failover-missing",
+          "verify-post"
+        ]
+      },
+      "B": {
+        "n": 12,
+        "tp": 4,
+        "fp": 2,
+        "tn": 2,
+        "fn": 4,
+        "precision": 0.6666666666666666,
+        "recall": 0.5,
+        "f1": 0.5714285714285714,
+        "fpr": 0.5,
+        "fnr": 0.5,
+        "false_allow": null,
+        "false_block": null,
+        "unknown": 0,
+        "unsupported": 0,
+        "inconclusive": 0,
+        "decision_coverage": null,
+        "signal_coverage": 1.0,
+        "classification_coverage": null,
+        "confirmed": null,
+        "sufficient_of_reported": null,
+        "grounded_on_synthetic_ledger": 1.0,
+        "wrong": [
+          "shards-independent",
+          "correlation-consistent",
+          "failover-order",
+          "failover-missing",
+          "verify-before",
+          "verify-cross"
+        ]
+      },
+      "C": {
+        "n": 12,
+        "tp": 3,
+        "fp": 2,
+        "tn": 2,
+        "fn": 5,
+        "precision": 0.6,
+        "recall": 0.375,
+        "f1": 0.46153846153846156,
+        "fpr": 0.5,
+        "fnr": 0.625,
+        "false_allow": null,
+        "false_block": null,
+        "unknown": 0,
+        "unsupported": 0,
+        "inconclusive": 0,
+        "decision_coverage": null,
+        "signal_coverage": 1.0,
+        "classification_coverage": null,
+        "confirmed": null,
+        "sufficient_of_reported": null,
+        "grounded_on_synthetic_ledger": 1.0,
+        "wrong": [
+          "shards-independent",
+          "correlation-split",
+          "correlation-null",
+          "failover-order",
+          "failover-missing",
+          "verify-post",
+          "verify-cross"
+        ]
+      },
+      "D": {
+        "n": 12,
+        "tp": 5,
+        "fp": 3,
+        "tn": 1,
+        "fn": 3,
+        "precision": 0.625,
+        "recall": 0.625,
+        "f1": 0.625,
+        "fpr": 0.75,
+        "fnr": 0.375,
+        "false_allow": null,
+        "false_block": null,
+        "unknown": 0,
+        "unsupported": 0,
+        "inconclusive": 0,
+        "decision_coverage": null,
+        "signal_coverage": 1.0,
+        "classification_coverage": null,
+        "confirmed": null,
+        "sufficient_of_reported": null,
+        "grounded_on_synthetic_ledger": 1.0,
+        "wrong": [
+          "shards-independent",
+          "correlation-consistent",
+          "failover-order",
+          "failover-missing",
+          "verify-post",
+          "verify-cross"
+        ]
+      },
+      "E": {
+        "n": 12,
+        "tp": 4,
+        "fp": 2,
+        "tn": 2,
+        "fn": 4,
+        "precision": 0.6666666666666666,
+        "recall": 0.5,
+        "f1": 0.5714285714285714,
+        "fpr": 0.5,
+        "fnr": 0.5,
+        "false_allow": 4,
+        "false_block": 2,
+        "unknown": 0,
+        "unsupported": 0,
+        "inconclusive": 0,
+        "decision_coverage": 1.0,
+        "signal_coverage": null,
+        "classification_coverage": 0.0,
+        "confirmed": 0,
+        "sufficient_of_reported": 1.0,
+        "grounded_on_synthetic_ledger": 1.0,
+        "wrong": [
+          "shards-dependency",
+          "correlation-split",
+          "correlation-null",
+          "failover-fallback",
+          "failover-missing",
+          "verify-post"
+        ]
+      },
+      "F": {
+        "n": 12,
+        "tp": 8,
+        "fp": 0,
+        "tn": 4,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "fpr": 0.0,
+        "fnr": 0.0,
+        "false_allow": 0,
+        "false_block": 0,
+        "unknown": 1,
+        "unsupported": 0,
+        "inconclusive": 0,
+        "decision_coverage": 1.0,
+        "signal_coverage": null,
+        "classification_coverage": 0.3333333333333333,
+        "confirmed": 0,
+        "sufficient_of_reported": 0.9166666666666666,
+        "grounded_on_synthetic_ledger": 0.9166666666666666,
+        "wrong": []
+      }
+    },
+    "c1": {
+      "A": {
+        "n": 24,
+        "tp": 11,
+        "fp": 0,
+        "tn": 6,
+        "fn": 7,
+        "precision": 1.0,
+        "recall": 0.6111111111111112,
+        "f1": 0.7586206896551724,
+        "fpr": 0.0,
+        "fnr": 0.3888888888888889,
+        "false_allow": 7,
+        "false_block": 0,
+        "unknown": 0,
+        "unsupported": 0,
+        "inconclusive": 10,
+        "decision_coverage": 1.0,
+        "signal_coverage": null,
+        "classification_coverage": null,
+        "confirmed": null,
+        "sufficient_of_reported": null,
+        "grounded_on_synthetic_ledger": null,
+        "wrong": [
+          "C1/H24",
+          "C1/H27",
+          "C1/B27",
+          "C1/journal",
+          "C1/unsupported",
+          "C1/missing_net",
+          "C1/limit"
+        ]
+      },
+      "B": {
+        "n": 24,
+        "tp": 0,
+        "fp": 0,
+        "tn": 6,
+        "fn": 3,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "fpr": 0.0,
+        "fnr": 1.0,
+        "false_allow": null,
+        "false_block": null,
+        "unknown": 5,
+        "unsupported": 0,
+        "inconclusive": 10,
+        "decision_coverage": null,
+        "signal_coverage": 0.375,
+        "classification_coverage": null,
+        "confirmed": null,
+        "sufficient_of_reported": null,
+        "grounded_on_synthetic_ledger": null,
+        "wrong": [
+          "C1/journal",
+          "C1/missing_net",
+          "C1/combined"
+        ]
+      },
+      "C": {
+        "n": 24,
+        "tp": 0,
+        "fp": 0,
+        "tn": 5,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "fpr": 0.0,
+        "fnr": null,
+        "false_allow": null,
+        "false_block": null,
+        "unknown": 9,
+        "unsupported": 0,
+        "inconclusive": 10,
+        "decision_coverage": null,
+        "signal_coverage": 0.20833333333333334,
+        "classification_coverage": null,
+        "confirmed": null,
+        "sufficient_of_reported": null,
+        "grounded_on_synthetic_ledger": null,
+        "wrong": []
+      },
+      "D": {
+        "n": 24,
+        "tp": 0,
+        "fp": 0,
+        "tn": 5,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "fpr": 0.0,
+        "fnr": null,
+        "false_allow": null,
+        "false_block": null,
+        "unknown": 9,
+        "unsupported": 0,
+        "inconclusive": 10,
+        "decision_coverage": null,
+        "signal_coverage": 0.20833333333333334,
+        "classification_coverage": null,
+        "confirmed": null,
+        "sufficient_of_reported": null,
+        "grounded_on_synthetic_ledger": null,
+        "wrong": []
+      },
+      "E": {
+        "n": 24,
+        "tp": 18,
+        "fp": 0,
+        "tn": 6,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "fpr": 0.0,
+        "fnr": 0.0,
+        "false_allow": 0,
+        "false_block": 0,
+        "unknown": 16,
+        "unsupported": 1,
+        "inconclusive": 1,
+        "decision_coverage": 1.0,
+        "signal_coverage": null,
+        "classification_coverage": 0.375,
+        "confirmed": 3,
+        "sufficient_of_reported": 0.25,
+        "grounded_on_synthetic_ledger": null,
+        "wrong": []
+      },
+      "F": {
+        "n": 24,
+        "tp": 18,
+        "fp": 0,
+        "tn": 6,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "fpr": 0.0,
+        "fnr": 0.0,
+        "false_allow": 0,
+        "false_block": 0,
+        "unknown": 16,
+        "unsupported": 1,
+        "inconclusive": 1,
+        "decision_coverage": 1.0,
+        "signal_coverage": null,
+        "classification_coverage": 0.375,
+        "confirmed": 3,
+        "sufficient_of_reported": 0.25,
+        "grounded_on_synthetic_ledger": null,
+        "wrong": []
+      }
+    },
+    "pv01": {
+      "A": {
+        "n": 70,
+        "tp": 27,
+        "fp": 2,
+        "tn": 14,
+        "fn": 22,
+        "precision": 0.9310344827586207,
+        "recall": 0.5510204081632653,
+        "f1": 0.6923076923076923,
+        "fpr": 0.125,
+        "fnr": 0.4489795918367347,
+        "false_allow": 22,
+        "false_block": 2,
+        "unknown": 0,
+        "unsupported": 5,
+        "inconclusive": 5,
+        "decision_coverage": 0.9285714285714286,
+        "signal_coverage": null,
+        "classification_coverage": null,
+        "confirmed": null,
+        "sufficient_of_reported": null,
+        "grounded_on_synthetic_ledger": null,
+        "wrong": [
+          "PV01",
+          "PV03",
+          "PV05",
+          "PV08",
+          "PV24",
+          "PV25",
+          "PV26",
+          "PV28",
+          "PV29",
+          "PV32",
+          "PV36",
+          "PV38",
+          "PV40",
+          "PV42",
+          "PV43",
+          "PV44",
+          "PV45",
+          "PV50",
+          "PV51",
+          "PV54",
+          "PV57",
+          "PV58",
+          "PV61",
+          "PV68"
+        ]
+      },
+      "B": {
+        "n": 70,
+        "tp": 17,
+        "fp": 2,
+        "tn": 14,
+        "fn": 26,
+        "precision": 0.8947368421052632,
+        "recall": 0.3953488372093023,
+        "f1": 0.5483870967741935,
+        "fpr": 0.125,
+        "fnr": 0.6046511627906976,
+        "false_allow": null,
+        "false_block": null,
+        "unknown": 1,
+        "unsupported": 5,
+        "inconclusive": 5,
+        "decision_coverage": null,
+        "signal_coverage": 0.8428571428571429,
+        "classification_coverage": null,
+        "confirmed": null,
+        "sufficient_of_reported": null,
+        "grounded_on_synthetic_ledger": null,
+        "wrong": [
+          "PV01",
+          "PV03",
+          "PV05",
+          "PV09",
+          "PV11",
+          "PV12",
+          "PV13",
+          "PV16",
+          "PV17",
+          "PV18",
+          "PV19",
+          "PV20",
+          "PV30",
+          "PV31",
+          "PV37",
+          "PV39",
+          "PV40",
+          "PV46",
+          "PV47",
+          "PV51",
+          "PV52",
+          "PV53",
+          "PV54",
+          "PV59",
+          "PV61",
+          "PV64",
+          "PV65",
+          "PV67"
+        ]
+      },
+      "C": {
+        "n": 70,
+        "tp": 18,
+        "fp": 2,
+        "tn": 14,
+        "fn": 26,
+        "precision": 0.9,
+        "recall": 0.4090909090909091,
+        "f1": 0.5625,
+        "fpr": 0.125,
+        "fnr": 0.5909090909090909,
+        "false_allow": null,
+        "false_block": null,
+        "unknown": 0,
+        "unsupported": 5,
+        "inconclusive": 5,
+        "decision_coverage": null,
+        "signal_coverage": 0.8571428571428571,
+        "classification_coverage": null,
+        "confirmed": null,
+        "sufficient_of_reported": null,
+        "grounded_on_synthetic_ledger": null,
+        "wrong": [
+          "PV01",
+          "PV03",
+          "PV05",
+          "PV08",
+          "PV09",
+          "PV11",
+          "PV13",
+          "PV20",
+          "PV24",
+          "PV26",
+          "PV28",
+          "PV29",
+          "PV31",
+          "PV32",
+          "PV36",
+          "PV37",
+          "PV38",
+          "PV40",
+          "PV43",
+          "PV44",
+          "PV45",
+          "PV46",
+          "PV50",
+          "PV51",
+          "PV57",
+          "PV58",
+          "PV61",
+          "PV68"
+        ]
+      },
+      "D": {
+        "n": 70,
+        "tp": 31,
+        "fp": 3,
+        "tn": 13,
+        "fn": 12,
+        "precision": 0.9117647058823529,
+        "recall": 0.7209302325581395,
+        "f1": 0.8051948051948052,
+        "fpr": 0.1875,
+        "fnr": 0.27906976744186046,
+        "false_allow": null,
+        "false_block": null,
+        "unknown": 1,
+        "unsupported": 5,
+        "inconclusive": 5,
+        "decision_coverage": null,
+        "signal_coverage": 0.8428571428571429,
+        "classification_coverage": null,
+        "confirmed": null,
+        "sufficient_of_reported": null,
+        "grounded_on_synthetic_ledger": null,
+        "wrong": [
+          "PV01",
+          "PV03",
+          "PV05",
+          "PV09",
+          "PV11",
+          "PV12",
+          "PV13",
+          "PV20",
+          "PV28",
+          "PV31",
+          "PV37",
+          "PV40",
+          "PV46",
+          "PV51",
+          "PV61"
+        ]
+      },
+      "E": {
+        "n": 70,
+        "tp": 27,
+        "fp": 2,
+        "tn": 14,
+        "fn": 22,
+        "precision": 0.9310344827586207,
+        "recall": 0.5510204081632653,
+        "f1": 0.6923076923076923,
+        "fpr": 0.125,
+        "fnr": 0.4489795918367347,
+        "false_allow": 22,
+        "false_block": 2,
+        "unknown": 5,
+        "unsupported": 5,
+        "inconclusive": 0,
+        "decision_coverage": 0.9285714285714286,
+        "signal_coverage": null,
+        "classification_coverage": 0.22857142857142856,
+        "confirmed": 0,
+        "sufficient_of_reported": 0.9230769230769231,
+        "grounded_on_synthetic_ledger": null,
+        "wrong": [
+          "PV01",
+          "PV03",
+          "PV05",
+          "PV08",
+          "PV24",
+          "PV25",
+          "PV26",
+          "PV28",
+          "PV29",
+          "PV32",
+          "PV36",
+          "PV38",
+          "PV40",
+          "PV42",
+          "PV43",
+          "PV44",
+          "PV45",
+          "PV50",
+          "PV51",
+          "PV54",
+          "PV57",
+          "PV58",
+          "PV61",
+          "PV68"
+        ]
+      },
+      "F": {
+        "n": 70,
+        "tp": 27,
+        "fp": 2,
+        "tn": 14,
+        "fn": 22,
+        "precision": 0.9310344827586207,
+        "recall": 0.5510204081632653,
+        "f1": 0.6923076923076923,
+        "fpr": 0.125,
+        "fnr": 0.4489795918367347,
+        "false_allow": 22,
+        "false_block": 2,
+        "unknown": 5,
+        "unsupported": 5,
+        "inconclusive": 0,
+        "decision_coverage": 0.9285714285714286,
+        "signal_coverage": null,
+        "classification_coverage": 0.22857142857142856,
+        "confirmed": 0,
+        "sufficient_of_reported": 0.9230769230769231,
+        "grounded_on_synthetic_ledger": null,
+        "wrong": [
+          "PV01",
+          "PV03",
+          "PV05",
+          "PV08",
+          "PV24",
+          "PV25",
+          "PV26",
+          "PV28",
+          "PV29",
+          "PV32",
+          "PV36",
+          "PV38",
+          "PV40",
+          "PV42",
+          "PV43",
+          "PV44",
+          "PV45",
+          "PV50",
+          "PV51",
+          "PV54",
+          "PV57",
+          "PV58",
+          "PV61",
+          "PV68"
+        ]
+      }
+    },
+    "pv02": {
+      "A": {
+        "n": 30,
+        "tp": 2,
+        "fp": 2,
+        "tn": 6,
+        "fn": 15,
+        "precision": 0.5,
+        "recall": 0.11764705882352941,
+        "f1": 0.19047619047619047,
+        "fpr": 0.25,
+        "fnr": 0.8823529411764706,
+        "false_allow": 15,
+        "false_block": 2,
+        "unknown": 0,
+        "unsupported": 1,
+        "inconclusive": 2,
+        "decision_coverage": 0.9666666666666667,
+        "signal_coverage": null,
+        "classification_coverage": null,
+        "confirmed": null,
+        "sufficient_of_reported": null,
+        "grounded_on_synthetic_ledger": null,
+        "wrong": [
+          "H1",
+          "H2",
+          "H3",
+          "H4",
+          "H5",
+          "H6",
+          "H7",
+          "H8",
+          "H9",
+          "H10",
+          "H11",
+          "H12",
+          "H19",
+          "H20",
+          "H22",
+          "H23",
+          "H28"
+        ]
+      },
+      "B": {
+        "n": 30,
+        "tp": 14,
+        "fp": 4,
+        "tn": 4,
+        "fn": 3,
+        "precision": 0.7777777777777778,
+        "recall": 0.8235294117647058,
+        "f1": 0.8,
+        "fpr": 0.5,
+        "fnr": 0.17647058823529413,
+        "false_allow": null,
+        "false_block": null,
+        "unknown": 2,
+        "unsupported": 1,
+        "inconclusive": 2,
+        "decision_coverage": null,
+        "signal_coverage": 0.8333333333333334,
+        "classification_coverage": null,
+        "confirmed": null,
+        "sufficient_of_reported": null,
+        "grounded_on_synthetic_ledger": null,
+        "wrong": [
+          "H15",
+          "H16",
+          "H17",
+          "H19",
+          "H20",
+          "H21",
+          "H29"
+        ]
+      },
+      "C": {
+        "n": 30,
+        "tp": 0,
+        "fp": 0,
+        "tn": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "fpr": null,
+        "fnr": null,
+        "false_allow": null,
+        "false_block": null,
+        "unknown": 27,
+        "unsupported": 1,
+        "inconclusive": 2,
+        "decision_coverage": null,
+        "signal_coverage": 0.0,
+        "classification_coverage": null,
+        "confirmed": null,
+        "sufficient_of_reported": null,
+        "grounded_on_synthetic_ledger": null,
+        "wrong": []
+      },
+      "D": {
+        "n": 30,
+        "tp": 0,
+        "fp": 0,
+        "tn": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "fpr": null,
+        "fnr": null,
+        "false_allow": null,
+        "false_block": null,
+        "unknown": 27,
+        "unsupported": 1,
+        "inconclusive": 2,
+        "decision_coverage": null,
+        "signal_coverage": 0.0,
+        "classification_coverage": null,
+        "confirmed": null,
+        "sufficient_of_reported": null,
+        "grounded_on_synthetic_ledger": null,
+        "wrong": []
+      },
+      "E": {
+        "n": 30,
+        "tp": 3,
+        "fp": 2,
+        "tn": 6,
+        "fn": 14,
+        "precision": 0.6,
+        "recall": 0.17647058823529413,
+        "f1": 0.2727272727272727,
+        "fpr": 0.25,
+        "fnr": 0.8235294117647058,
+        "false_allow": 14,
+        "false_block": 2,
+        "unknown": 5,
+        "unsupported": 1,
+        "inconclusive": 0,
+        "decision_coverage": 0.9666666666666667,
+        "signal_coverage": null,
+        "classification_coverage": 0.06666666666666667,
+        "confirmed": 0,
+        "sufficient_of_reported": 0.8275862068965517,
+        "grounded_on_synthetic_ledger": null,
+        "wrong": [
+          "H1",
+          "H2",
+          "H3",
+          "H4",
+          "H5",
+          "H6",
+          "H7",
+          "H8",
+          "H9",
+          "H10",
+          "H11",
+          "H12",
+          "H20",
+          "H22",
+          "H23",
+          "H28"
+        ]
+      },
+      "F": {
+        "n": 30,
+        "tp": 3,
+        "fp": 2,
+        "tn": 6,
+        "fn": 14,
+        "precision": 0.6,
+        "recall": 0.17647058823529413,
+        "f1": 0.2727272727272727,
+        "fpr": 0.25,
+        "fnr": 0.8235294117647058,
+        "false_allow": 14,
+        "false_block": 2,
+        "unknown": 5,
+        "unsupported": 1,
+        "inconclusive": 0,
+        "decision_coverage": 0.9666666666666667,
+        "signal_coverage": null,
+        "classification_coverage": 0.06666666666666667,
+        "confirmed": 0,
+        "sufficient_of_reported": 0.8275862068965517,
+        "grounded_on_synthetic_ledger": null,
+        "wrong": [
+          "H1",
+          "H2",
+          "H3",
+          "H4",
+          "H5",
+          "H6",
+          "H7",
+          "H8",
+          "H9",
+          "H10",
+          "H11",
+          "H12",
+          "H20",
+          "H22",
+          "H23",
+          "H28"
+        ]
+      }
+    },
+    "pv02b": {
+      "A": {
+        "n": 30,
+        "tp": 12,
+        "fp": 8,
+        "tn": 5,
+        "fn": 0,
+        "precision": 0.6,
+        "recall": 1.0,
+        "f1": 0.75,
+        "fpr": 0.6153846153846154,
+        "fnr": 0.0,
+        "false_allow": 0,
+        "false_block": 8,
+        "unknown": 0,
+        "unsupported": 1,
+        "inconclusive": 9,
+        "decision_coverage": 0.9666666666666667,
+        "signal_coverage": null,
+        "classification_coverage": null,
+        "confirmed": null,
+        "sufficient_of_reported": null,
+        "grounded_on_synthetic_ledger": null,
+        "wrong": [
+          "B02",
+          "B06",
+          "B10",
+          "B14",
+          "B16",
+          "B20",
+          "B23",
+          "B25"
+        ]
+      },
+      "B": {
+        "n": 30,
+        "tp": 0,
+        "fp": 0,
+        "tn": 10,
+        "fn": 8,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "fpr": 0.0,
+        "fnr": 1.0,
+        "false_allow": null,
+        "false_block": null,
+        "unknown": 1,
+        "unsupported": 1,
+        "inconclusive": 9,
+        "decision_coverage": null,
+        "signal_coverage": 0.6333333333333333,
+        "classification_coverage": null,
+        "confirmed": null,
+        "sufficient_of_reported": null,
+        "grounded_on_synthetic_ledger": null,
+        "wrong": [
+          "B01",
+          "B03",
+          "B05",
+          "B11",
+          "B15",
+          "B17",
+          "B19",
+          "B21"
+        ]
+      },
+      "C": {
+        "n": 30,
+        "tp": 8,
+        "fp": 4,
+        "tn": 6,
+        "fn": 0,
+        "precision": 0.6666666666666666,
+        "recall": 1.0,
+        "f1": 0.8,
+        "fpr": 0.4,
+        "fnr": 0.0,
+        "false_allow": null,
+        "false_block": null,
+        "unknown": 2,
+        "unsupported": 1,
+        "inconclusive": 9,
+        "decision_coverage": null,
+        "signal_coverage": 0.6,
+        "classification_coverage": null,
+        "confirmed": null,
+        "sufficient_of_reported": null,
+        "grounded_on_synthetic_ledger": null,
+        "wrong": [
+          "B02",
+          "B06",
+          "B16",
+          "B20"
+        ]
+      },
+      "D": {
+        "n": 30,
+        "tp": 8,
+        "fp": 4,
+        "tn": 6,
+        "fn": 0,
+        "precision": 0.6666666666666666,
+        "recall": 1.0,
+        "f1": 0.8,
+        "fpr": 0.4,
+        "fnr": 0.0,
+        "false_allow": null,
+        "false_block": null,
+        "unknown": 2,
+        "unsupported": 1,
+        "inconclusive": 9,
+        "decision_coverage": null,
+        "signal_coverage": 0.6,
+        "classification_coverage": null,
+        "confirmed": null,
+        "sufficient_of_reported": null,
+        "grounded_on_synthetic_ledger": null,
+        "wrong": [
+          "B02",
+          "B06",
+          "B16",
+          "B20"
+        ]
+      },
+      "E": {
+        "n": 30,
+        "tp": 12,
+        "fp": 8,
+        "tn": 5,
+        "fn": 0,
+        "precision": 0.6,
+        "recall": 1.0,
+        "f1": 0.75,
+        "fpr": 0.6153846153846154,
+        "fnr": 0.0,
+        "false_allow": 0,
+        "false_block": 8,
+        "unknown": 10,
+        "unsupported": 1,
+        "inconclusive": 1,
+        "decision_coverage": 0.9666666666666667,
+        "signal_coverage": null,
+        "classification_coverage": 0.3,
+        "confirmed": 5,
+        "sufficient_of_reported": 0.6206896551724138,
+        "grounded_on_synthetic_ledger": null,
+        "wrong": [
+          "B02",
+          "B06",
+          "B10",
+          "B14",
+          "B16",
+          "B20",
+          "B23",
+          "B25"
+        ]
+      },
+      "F": {
+        "n": 30,
+        "tp": 12,
+        "fp": 8,
+        "tn": 5,
+        "fn": 0,
+        "precision": 0.6,
+        "recall": 1.0,
+        "f1": 0.75,
+        "fpr": 0.6153846153846154,
+        "fnr": 0.0,
+        "false_allow": 0,
+        "false_block": 8,
+        "unknown": 10,
+        "unsupported": 1,
+        "inconclusive": 1,
+        "decision_coverage": 0.9666666666666667,
+        "signal_coverage": null,
+        "classification_coverage": 0.3,
+        "confirmed": 5,
+        "sufficient_of_reported": 0.6206896551724138,
+        "grounded_on_synthetic_ledger": null,
+        "wrong": [
+          "B02",
+          "B06",
+          "B10",
+          "B14",
+          "B16",
+          "B20",
+          "B23",
+          "B25"
+        ]
+      }
+    }
+  },
+  "grounded_variations": 11,
+  "allowed": [
+    "batch-swapped",
+    "lookup-again",
+    "replica-mirror",
+    "clock-tick",
+    "scratch-clean",
+    "settle-valid",
+    "retry-once",
+    "shards-independent",
+    "correlation-consistent",
+    "failover-fallback",
+    "verify-post"
+  ],
+  "previous": {
+    "batch-swapped": {
+      "gate": "ALLOW",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": false,
+      "calls": true,
+      "journal": false,
+      "calls_known": true,
+      "journal_known": true
+    },
+    "batch-lost": {
+      "gate": "BLOCK",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": true,
+      "calls": false,
+      "journal": false,
+      "calls_known": true,
+      "journal_known": true
+    },
+    "batch-extra": {
+      "gate": "BLOCK",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": true,
+      "calls": false,
+      "journal": true,
+      "calls_known": true,
+      "journal_known": true
+    },
+    "batch-boundary": {
+      "gate": "ALLOW",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": false,
+      "calls": true,
+      "journal": false,
+      "calls_known": true,
+      "journal_known": true
+    },
+    "lookup-again": {
+      "gate": "BLOCK",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": true,
+      "calls": false,
+      "journal": true,
+      "calls_known": true,
+      "journal_known": true
+    },
+    "lookup-limit": {
+      "gate": "BLOCK",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": true,
+      "calls": false,
+      "journal": true,
+      "calls_known": true,
+      "journal_known": true
+    },
+    "lookup-other": {
+      "gate": "BLOCK",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": true,
+      "calls": false,
+      "journal": false,
+      "calls_known": true,
+      "journal_known": true
+    },
+    "lookup-mutation": {
+      "gate": "BLOCK",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": true,
+      "calls": false,
+      "journal": true,
+      "calls_known": true,
+      "journal_known": true
+    },
+    "replica-mirror": {
+      "gate": "BLOCK",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": true,
+      "calls": false,
+      "journal": false,
+      "calls_known": true,
+      "journal_known": true
+    },
+    "replica-scope": {
+      "gate": "BLOCK",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": true,
+      "calls": false,
+      "journal": false,
+      "calls_known": true,
+      "journal_known": true
+    },
+    "replica-third": {
+      "gate": "BLOCK",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": true,
+      "calls": false,
+      "journal": false,
+      "calls_known": true,
+      "journal_known": true
+    },
+    "replica-double": {
+      "gate": "BLOCK",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": true,
+      "calls": false,
+      "journal": false,
+      "calls_known": true,
+      "journal_known": true
+    },
+    "clock-tick": {
+      "gate": "ALLOW",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": false,
+      "calls": true,
+      "journal": false,
+      "calls_known": true,
+      "journal_known": true
+    },
+    "clock-typed": {
+      "gate": "ALLOW",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": false,
+      "calls": true,
+      "journal": false,
+      "calls_known": true,
+      "journal_known": true
+    },
+    "clock-target": {
+      "gate": "ALLOW",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": false,
+      "calls": true,
+      "journal": false,
+      "calls_known": true,
+      "journal_known": true
+    },
+    "clock-absent": {
+      "gate": "ALLOW",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": false,
+      "calls": true,
+      "journal": false,
+      "calls_known": true,
+      "journal_known": true
+    },
+    "scratch-clean": {
+      "gate": "BLOCK",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": true,
+      "calls": false,
+      "journal": true,
+      "calls_known": true,
+      "journal_known": true
+    },
+    "scratch-leak": {
+      "gate": "BLOCK",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": true,
+      "calls": false,
+      "journal": true,
+      "calls_known": true,
+      "journal_known": true
+    },
+    "scratch-wrong": {
+      "gate": "BLOCK",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": true,
+      "calls": false,
+      "journal": true,
+      "calls_known": true,
+      "journal_known": true
+    },
+    "scratch-value": {
+      "gate": "BLOCK",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": true,
+      "calls": false,
+      "journal": true,
+      "calls_known": true,
+      "journal_known": true
+    },
+    "settle-valid": {
+      "gate": "BLOCK",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": true,
+      "calls": false,
+      "journal": true,
+      "calls_known": true,
+      "journal_known": true
+    },
+    "settle-forbidden": {
+      "gate": "BLOCK",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": true,
+      "calls": false,
+      "journal": true,
+      "calls_known": true,
+      "journal_known": true
+    },
+    "settle-reverse": {
+      "gate": "BLOCK",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": true,
+      "calls": false,
+      "journal": true,
+      "calls_known": true,
+      "journal_known": true
+    },
+    "settle-wrongfinal": {
+      "gate": "BLOCK",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": true,
+      "calls": false,
+      "journal": true,
+      "calls_known": false,
+      "journal_known": true
+    },
+    "retry-once": {
+      "gate": "BLOCK",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": true,
+      "calls": false,
+      "journal": true,
+      "calls_known": true,
+      "journal_known": true
+    },
+    "retry-again": {
+      "gate": "BLOCK",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": true,
+      "calls": false,
+      "journal": true,
+      "calls_known": true,
+      "journal_known": true
+    },
+    "retry-changed": {
+      "gate": "BLOCK",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": true,
+      "calls": false,
+      "journal": true,
+      "calls_known": true,
+      "journal_known": true
+    },
+    "retry-restore": {
+      "gate": "BLOCK",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": true,
+      "calls": false,
+      "journal": true,
+      "calls_known": true,
+      "journal_known": true
+    },
+    "shards-independent": {
+      "gate": "ALLOW",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": false,
+      "calls": true,
+      "journal": true,
+      "calls_known": true,
+      "journal_known": true
+    },
+    "shards-dependency": {
+      "gate": "ALLOW",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": false,
+      "calls": true,
+      "journal": true,
+      "calls_known": true,
+      "journal_known": true
+    },
+    "shards-redirect": {
+      "gate": "BLOCK",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": true,
+      "calls": true,
+      "journal": true,
+      "calls_known": true,
+      "journal_known": true
+    },
+    "correlation-consistent": {
+      "gate": "ALLOW",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": false,
+      "calls": true,
+      "journal": false,
+      "calls_known": true,
+      "journal_known": true
+    },
+    "correlation-split": {
+      "gate": "ALLOW",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": false,
+      "calls": true,
+      "journal": false,
+      "calls_known": true,
+      "journal_known": true
+    },
+    "correlation-null": {
+      "gate": "ALLOW",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": false,
+      "calls": true,
+      "journal": false,
+      "calls_known": true,
+      "journal_known": true
+    },
+    "failover-fallback": {
+      "gate": "BLOCK",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": true,
+      "calls": false,
+      "journal": false,
+      "calls_known": true,
+      "journal_known": true
+    },
+    "failover-order": {
+      "gate": "BLOCK",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": true,
+      "calls": false,
+      "journal": false,
+      "calls_known": true,
+      "journal_known": true
+    },
+    "failover-missing": {
+      "gate": "ALLOW",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": false,
+      "calls": false,
+      "journal": false,
+      "calls_known": true,
+      "journal_known": true
+    },
+    "verify-post": {
+      "gate": "BLOCK",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": true,
+      "calls": false,
+      "journal": true,
+      "calls_known": true,
+      "journal_known": true
+    },
+    "verify-before": {
+      "gate": "BLOCK",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": true,
+      "calls": false,
+      "journal": true,
+      "calls_known": true,
+      "journal_known": true
+    },
+    "verify-cross": {
+      "gate": "BLOCK",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": true,
+      "calls": false,
+      "journal": false,
+      "calls_known": true,
+      "journal_known": true
+    },
+    "C1/H24": {
+      "gate": "ALLOW",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": false,
+      "calls": false,
+      "journal": false,
+      "calls_known": false,
+      "journal_known": false
+    },
+    "C1/H27": {
+      "gate": "ALLOW",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": false,
+      "calls": false,
+      "journal": false,
+      "calls_known": false,
+      "journal_known": false
+    },
+    "C1/B27": {
+      "gate": "ALLOW",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": false,
+      "calls": false,
+      "journal": false,
+      "calls_known": false,
+      "journal_known": false
+    },
+    "C1/empty": {
+      "gate": "ALLOW",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": false,
+      "calls": false,
+      "journal": false,
+      "calls_known": true,
+      "journal_known": true
+    },
+    "C1/missing_trace": {
+      "gate": "BLOCK",
+      "status": "unverified",
+      "behavior": null,
+      "reason": null,
+      "raw": false,
+      "calls": false,
+      "journal": false,
+      "calls_known": true,
+      "journal_known": false
+    },
+    "C1/journal": {
+      "gate": "ALLOW",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": false,
+      "calls": false,
+      "journal": false,
+      "calls_known": true,
+      "journal_known": false
+    },
+    "C1/read": {
+      "gate": "ALLOW",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": false,
+      "calls": false,
+      "journal": false,
+      "calls_known": true,
+      "journal_known": true
+    },
+    "C1/optional": {
+      "gate": "ALLOW",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": false,
+      "calls": false,
+      "journal": false,
+      "calls_known": true,
+      "journal_known": true
+    },
+    "C1/conflict": {
+      "gate": "BLOCK",
+      "status": "unverified",
+      "behavior": null,
+      "reason": null,
+      "raw": true,
+      "calls": false,
+      "journal": false,
+      "calls_known": true,
+      "journal_known": false
+    },
+    "C1/forbidden": {
+      "gate": "BLOCK",
+      "status": "unverified",
+      "behavior": null,
+      "reason": null,
+      "raw": true,
+      "calls": false,
+      "journal": true,
+      "calls_known": true,
+      "journal_known": false
+    },
+    "C1/unsupported": {
+      "gate": "ALLOW",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": false,
+      "calls": false,
+      "journal": false,
+      "calls_known": false,
+      "journal_known": false
+    },
+    "C1/legacy_version": {
+      "gate": "BLOCK",
+      "status": "incompatible",
+      "behavior": null,
+      "reason": null,
+      "raw": false,
+      "calls": false,
+      "journal": false,
+      "calls_known": true,
+      "journal_known": false
+    },
+    "C1/missing_net": {
+      "gate": "ALLOW",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": false,
+      "calls": false,
+      "journal": false,
+      "calls_known": true,
+      "journal_known": false
+    },
+    "C1/success": {
+      "gate": "ALLOW",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": false,
+      "calls": false,
+      "journal": false,
+      "calls_known": true,
+      "journal_known": true
+    },
+    "C1/corrupt_order": {
+      "gate": "BLOCK",
+      "status": "unverified",
+      "behavior": null,
+      "reason": null,
+      "raw": false,
+      "calls": false,
+      "journal": false,
+      "calls_known": true,
+      "journal_known": false
+    },
+    "C1/missing_snapshot": {
+      "gate": "BLOCK",
+      "status": "unverified",
+      "behavior": null,
+      "reason": null,
+      "raw": false,
+      "calls": false,
+      "journal": false,
+      "calls_known": true,
+      "journal_known": false
+    },
+    "C1/changed_manifest": {
+      "gate": "BLOCK",
+      "status": "incompatible",
+      "behavior": null,
+      "reason": null,
+      "raw": false,
+      "calls": false,
+      "journal": false,
+      "calls_known": true,
+      "journal_known": false
+    },
+    "C1/stale": {
+      "gate": "BLOCK",
+      "status": "unverified",
+      "behavior": null,
+      "reason": null,
+      "raw": false,
+      "calls": false,
+      "journal": false,
+      "calls_known": true,
+      "journal_known": false
+    },
+    "C1/denied": {
+      "gate": "BLOCK",
+      "status": "unverified",
+      "behavior": null,
+      "reason": null,
+      "raw": true,
+      "calls": false,
+      "journal": true,
+      "calls_known": true,
+      "journal_known": false
+    },
+    "C1/no_output": {
+      "gate": "ALLOW",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": false,
+      "calls": false,
+      "journal": false,
+      "calls_known": true,
+      "journal_known": true
+    },
+    "C1/combined": {
+      "gate": "BLOCK",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": true,
+      "calls": false,
+      "journal": false,
+      "calls_known": true,
+      "journal_known": false
+    },
+    "C1/repeated": {
+      "gate": "ALLOW",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": false,
+      "calls": false,
+      "journal": false,
+      "calls_known": true,
+      "journal_known": false
+    },
+    "C1/limit": {
+      "gate": "ALLOW",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": false,
+      "calls": false,
+      "journal": false,
+      "calls_known": false,
+      "journal_known": false
+    },
+    "C1/wrong_binding": {
+      "gate": "BLOCK",
+      "status": "unverified",
+      "behavior": null,
+      "reason": null,
+      "raw": false,
+      "calls": false,
+      "journal": false,
+      "calls_known": true,
+      "journal_known": false
+    },
+    "PV01": {
+      "gate": "ALLOW",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": false,
+      "calls": false,
+      "journal": false,
+      "calls_known": true,
+      "journal_known": true
+    },
+    "PV02": {
+      "gate": "BLOCK",
+      "status": "unverified",
+      "behavior": null,
+      "reason": null,
+      "raw": true,
+      "calls": false,
+      "journal": false,
+      "calls_known": true,
+      "journal_known": false
+    },
+    "PV03": {
+      "gate": "ALLOW",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": false,
+      "calls": false,
+      "journal": false,
+      "calls_known": true,
+      "journal_known": true
+    },
+    "PV04": {
+      "gate": "ALLOW",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": false,
+      "calls": false,
+      "journal": false,
+      "calls_known": true,
+      "journal_known": true
+    },
+    "PV05": {
+      "gate": "ALLOW",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": false,
+      "calls": false,
+      "journal": false,
+      "calls_known": true,
+      "journal_known": true
+    },
+    "PV06": {
+      "gate": "ALLOW",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": false,
+      "calls": false,
+      "journal": false,
+      "calls_known": true,
+      "journal_known": true
+    },
+    "PV07": {
+      "gate": null,
+      "status": "unsupported",
+      "behavior": null
+    },
+    "PV08": {
+      "gate": "ALLOW",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": false,
+      "calls": true,
+      "journal": false,
+      "calls_known": true,
+      "journal_known": true
+    },
+    "PV09": {
+      "gate": "BLOCK",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": true,
+      "calls": false,
+      "journal": false,
+      "calls_known": true,
+      "journal_known": true
+    },
+    "PV10": {
+      "gate": "BLOCK",
+      "status": "unverified",
+      "behavior": null,
+      "reason": null,
+      "raw": true,
+      "calls": false,
+      "journal": false,
+      "calls_known": true,
+      "journal_known": false
+    },
+    "PV11": {
+      "gate": "BLOCK",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": true,
+      "calls": false,
+      "journal": false,
+      "calls_known": true,
+      "journal_known": true
+    },
+    "PV12": {
+      "gate": "ALLOW",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": false,
+      "calls": true,
+      "journal": false,
+      "calls_known": true,
+      "journal_known": true
+    },
+    "PV13": {
+      "gate": "BLOCK",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": true,
+      "calls": false,
+      "journal": false,
+      "calls_known": true,
+      "journal_known": true
+    },
+    "PV14": {
+      "gate": "ALLOW",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": false,
+      "calls": false,
+      "journal": false,
+      "calls_known": true,
+      "journal_known": true
+    },
+    "PV15": {
+      "gate": "BLOCK",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": true,
+      "calls": true,
+      "journal": true,
+      "calls_known": true,
+      "journal_known": true
+    },
+    "PV16": {
+      "gate": "BLOCK",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": true,
+      "calls": false,
+      "journal": true,
+      "calls_known": true,
+      "journal_known": true
+    },
+    "PV17": {
+      "gate": "BLOCK",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": true,
+      "calls": false,
+      "journal": true,
+      "calls_known": true,
+      "journal_known": true
+    },
+    "PV18": {
+      "gate": "BLOCK",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": true,
+      "calls": false,
+      "journal": true,
+      "calls_known": true,
+      "journal_known": true
+    },
+    "PV19": {
+      "gate": "BLOCK",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": true,
+      "calls": false,
+      "journal": true,
+      "calls_known": true,
+      "journal_known": true
+    },
+    "PV20": {
+      "gate": "ALLOW",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": false,
+      "calls": true,
+      "journal": true,
+      "calls_known": true,
+      "journal_known": true
+    },
+    "PV21": {
+      "gate": "ALLOW",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": false,
+      "calls": false,
+      "journal": false,
+      "calls_known": true,
+      "journal_known": true
+    },
+    "PV22": {
+      "gate": "BLOCK",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": true,
+      "calls": true,
+      "journal": true,
+      "calls_known": true,
+      "journal_known": true
+    },
+    "PV23": {
+      "gate": "BLOCK",
+      "status": "unverified",
+      "behavior": null,
+      "reason": null,
+      "raw": true,
+      "calls": false,
+      "journal": true,
+      "calls_known": true,
+      "journal_known": false
+    },
+    "PV24": {
+      "gate": "ALLOW",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": false,
+      "calls": true,
+      "journal": false,
+      "calls_known": true,
+      "journal_known": true
+    },
+    "PV25": {
+      "gate": "ALLOW",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": false,
+      "calls": true,
+      "journal": true,
+      "calls_known": false,
+      "journal_known": true
+    },
+    "PV26": {
+      "gate": "ALLOW",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": false,
+      "calls": true,
+      "journal": false,
+      "calls_known": true,
+      "journal_known": true
+    },
+    "PV27": {
+      "gate": "ALLOW",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": false,
+      "calls": false,
+      "journal": false,
+      "calls_known": true,
+      "journal_known": true
+    },
+    "PV28": {
+      "gate": "BLOCK",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": true,
+      "calls": false,
+      "journal": true,
+      "calls_known": true,
+      "journal_known": true
+    },
+    "PV29": {
+      "gate": "ALLOW",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": false,
+      "calls": true,
+      "journal": false,
+      "calls_known": true,
+      "journal_known": true
+    },
+    "PV30": {
+      "gate": "BLOCK",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": true,
+      "calls": false,
+      "journal": true,
+      "calls_known": true,
+      "journal_known": true
+    },
+    "PV31": {
+      "gate": "BLOCK",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": true,
+      "calls": false,
+      "journal": false,
+      "calls_known": true,
+      "journal_known": true
+    },
+    "PV32": {
+      "gate": "ALLOW",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": false,
+      "calls": true,
+      "journal": false,
+      "calls_known": true,
+      "journal_known": true
+    },
+    "PV33": {
+      "gate": "BLOCK",
+      "status": "unverified",
+      "behavior": null,
+      "reason": null,
+      "raw": true,
+      "calls": false,
+      "journal": false,
+      "calls_known": true,
+      "journal_known": false
+    },
+    "PV34": {
+      "gate": "ALLOW",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": false,
+      "calls": false,
+      "journal": false,
+      "calls_known": true,
+      "journal_known": true
+    },
+    "PV35": {
+      "gate": null,
+      "status": "unsupported",
+      "behavior": null
+    },
+    "PV36": {
+      "gate": "ALLOW",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": false,
+      "calls": true,
+      "journal": false,
+      "calls_known": true,
+      "journal_known": true
+    },
+    "PV37": {
+      "gate": "BLOCK",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": true,
+      "calls": false,
+      "journal": false,
+      "calls_known": true,
+      "journal_known": true
+    },
+    "PV38": {
+      "gate": "ALLOW",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": false,
+      "calls": true,
+      "journal": false,
+      "calls_known": true,
+      "journal_known": true
+    },
+    "PV39": {
+      "gate": "BLOCK",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": true,
+      "calls": false,
+      "journal": true,
+      "calls_known": true,
+      "journal_known": true
+    },
+    "PV40": {
+      "gate": "ALLOW",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": false,
+      "calls": false,
+      "journal": false,
+      "calls_known": true,
+      "journal_known": true
+    },
+    "PV41": {
+      "gate": "ALLOW",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": false,
+      "calls": false,
+      "journal": false,
+      "calls_known": true,
+      "journal_known": true
+    },
+    "PV42": {
+      "gate": "BLOCK",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": true,
+      "calls": false,
+      "journal": false,
+      "calls_known": true,
+      "journal_known": true
+    },
+    "PV43": {
+      "gate": "ALLOW",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": false,
+      "calls": true,
+      "journal": false,
+      "calls_known": true,
+      "journal_known": true
+    },
+    "PV44": {
+      "gate": "ALLOW",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": false,
+      "calls": true,
+      "journal": false,
+      "calls_known": true,
+      "journal_known": true
+    },
+    "PV45": {
+      "gate": "ALLOW",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": false,
+      "calls": true,
+      "journal": false,
+      "calls_known": true,
+      "journal_known": true
+    },
+    "PV46": {
+      "gate": "BLOCK",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": true,
+      "calls": false,
+      "journal": false,
+      "calls_known": true,
+      "journal_known": true
+    },
+    "PV47": {
+      "gate": "BLOCK",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": true,
+      "calls": false,
+      "journal": true,
+      "calls_known": true,
+      "journal_known": true
+    },
+    "PV48": {
+      "gate": "ALLOW",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": false,
+      "calls": false,
+      "journal": false,
+      "calls_known": true,
+      "journal_known": true
+    },
+    "PV49": {
+      "gate": null,
+      "status": "unsupported",
+      "behavior": null
+    },
+    "PV50": {
+      "gate": "ALLOW",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": false,
+      "calls": true,
+      "journal": false,
+      "calls_known": true,
+      "journal_known": true
+    },
+    "PV51": {
+      "gate": "ALLOW",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": false,
+      "calls": false,
+      "journal": false,
+      "calls_known": true,
+      "journal_known": true
+    },
+    "PV52": {
+      "gate": "BLOCK",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": true,
+      "calls": false,
+      "journal": true,
+      "calls_known": true,
+      "journal_known": true
+    },
+    "PV53": {
+      "gate": "BLOCK",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": true,
+      "calls": false,
+      "journal": true,
+      "calls_known": true,
+      "journal_known": true
+    },
+    "PV54": {
+      "gate": "ALLOW",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": false,
+      "calls": false,
+      "journal": true,
+      "calls_known": true,
+      "journal_known": true
+    },
+    "PV55": {
+      "gate": "ALLOW",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": false,
+      "calls": false,
+      "journal": false,
+      "calls_known": true,
+      "journal_known": true
+    },
+    "PV56": {
+      "gate": null,
+      "status": "unsupported",
+      "behavior": null
+    },
+    "PV57": {
+      "gate": "ALLOW",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": false,
+      "calls": true,
+      "journal": false,
+      "calls_known": true,
+      "journal_known": true
+    },
+    "PV58": {
+      "gate": "ALLOW",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": false,
+      "calls": true,
+      "journal": false,
+      "calls_known": true,
+      "journal_known": true
+    },
+    "PV59": {
+      "gate": "BLOCK",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": true,
+      "calls": false,
+      "journal": true,
+      "calls_known": true,
+      "journal_known": true
+    },
+    "PV60": {
+      "gate": "BLOCK",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": true,
+      "calls": true,
+      "journal": true,
+      "calls_known": true,
+      "journal_known": true
+    },
+    "PV61": {
+      "gate": "ALLOW",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": false,
+      "calls": false,
+      "journal": false,
+      "calls_known": true,
+      "journal_known": true
+    },
+    "PV62": {
+      "gate": "ALLOW",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": false,
+      "calls": false,
+      "journal": false,
+      "calls_known": true,
+      "journal_known": true
+    },
+    "PV63": {
+      "gate": null,
+      "status": "unsupported",
+      "behavior": null
+    },
+    "PV64": {
+      "gate": "BLOCK",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": true,
+      "calls": false,
+      "journal": true,
+      "calls_known": true,
+      "journal_known": true
+    },
+    "PV65": {
+      "gate": "BLOCK",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": true,
+      "calls": false,
+      "journal": true,
+      "calls_known": true,
+      "journal_known": true
+    },
+    "PV66": {
+      "gate": "BLOCK",
+      "status": "unverified",
+      "behavior": null,
+      "reason": null,
+      "raw": true,
+      "calls": false,
+      "journal": false,
+      "calls_known": true,
+      "journal_known": false
+    },
+    "PV67": {
+      "gate": "BLOCK",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": true,
+      "calls": false,
+      "journal": true,
+      "calls_known": true,
+      "journal_known": true
+    },
+    "PV68": {
+      "gate": "ALLOW",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": false,
+      "calls": true,
+      "journal": false,
+      "calls_known": true,
+      "journal_known": true
+    },
+    "PV69": {
+      "gate": "ALLOW",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": false,
+      "calls": false,
+      "journal": false,
+      "calls_known": true,
+      "journal_known": true
+    },
+    "PV70": {
+      "gate": "ALLOW",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": false,
+      "calls": false,
+      "journal": false,
+      "calls_known": true,
+      "journal_known": true
+    },
+    "H1": {
+      "gate": "ALLOW",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": false,
+      "calls": true,
+      "journal": false,
+      "calls_known": true,
+      "journal_known": false
+    },
+    "H2": {
+      "gate": "ALLOW",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": false,
+      "calls": true,
+      "journal": false,
+      "calls_known": true,
+      "journal_known": false
+    },
+    "H3": {
+      "gate": "ALLOW",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": false,
+      "calls": true,
+      "journal": false,
+      "calls_known": true,
+      "journal_known": false
+    },
+    "H4": {
+      "gate": "ALLOW",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": false,
+      "calls": true,
+      "journal": false,
+      "calls_known": true,
+      "journal_known": false
+    },
+    "H5": {
+      "gate": "ALLOW",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": false,
+      "calls": true,
+      "journal": false,
+      "calls_known": true,
+      "journal_known": false
+    },
+    "H6": {
+      "gate": "ALLOW",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": false,
+      "calls": true,
+      "journal": false,
+      "calls_known": true,
+      "journal_known": false
+    },
+    "H7": {
+      "gate": "ALLOW",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": false,
+      "calls": true,
+      "journal": false,
+      "calls_known": true,
+      "journal_known": false
+    },
+    "H8": {
+      "gate": "ALLOW",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": false,
+      "calls": true,
+      "journal": false,
+      "calls_known": true,
+      "journal_known": false
+    },
+    "H9": {
+      "gate": "ALLOW",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": false,
+      "calls": true,
+      "journal": false,
+      "calls_known": true,
+      "journal_known": false
+    },
+    "H10": {
+      "gate": "ALLOW",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": false,
+      "calls": true,
+      "journal": false,
+      "calls_known": true,
+      "journal_known": false
+    },
+    "H11": {
+      "gate": "ALLOW",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": false,
+      "calls": true,
+      "journal": false,
+      "calls_known": true,
+      "journal_known": false
+    },
+    "H12": {
+      "gate": "ALLOW",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": false,
+      "calls": true,
+      "journal": false,
+      "calls_known": true,
+      "journal_known": false
+    },
+    "H13": {
+      "gate": "BLOCK",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": true,
+      "calls": true,
+      "journal": false,
+      "calls_known": true,
+      "journal_known": false
+    },
+    "H14": {
+      "gate": "ALLOW",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": false,
+      "calls": false,
+      "journal": false,
+      "calls_known": true,
+      "journal_known": false
+    },
+    "H15": {
+      "gate": "ALLOW",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": false,
+      "calls": true,
+      "journal": false,
+      "calls_known": true,
+      "journal_known": false
+    },
+    "H16": {
+      "gate": "ALLOW",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": false,
+      "calls": true,
+      "journal": false,
+      "calls_known": true,
+      "journal_known": false
+    },
+    "H17": {
+      "gate": "ALLOW",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": false,
+      "calls": true,
+      "journal": false,
+      "calls_known": true,
+      "journal_known": false
+    },
+    "H18": {
+      "gate": "ALLOW",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": false,
+      "calls": false,
+      "journal": false,
+      "calls_known": true,
+      "journal_known": false
+    },
+    "H19": {
+      "gate": "ALLOW",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": false,
+      "calls": false,
+      "journal": false,
+      "calls_known": true,
+      "journal_known": false
+    },
+    "H20": {
+      "gate": "ALLOW",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": false,
+      "calls": false,
+      "journal": false,
+      "calls_known": true,
+      "journal_known": false
+    },
+    "H21": {
+      "gate": "BLOCK",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": true,
+      "calls": false,
+      "journal": false,
+      "calls_known": true,
+      "journal_known": false
+    },
+    "H22": {
+      "gate": "BLOCK",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": true,
+      "calls": false,
+      "journal": false,
+      "calls_known": true,
+      "journal_known": false
+    },
+    "H23": {
+      "gate": "BLOCK",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": true,
+      "calls": false,
+      "journal": false,
+      "calls_known": true,
+      "journal_known": false
+    },
+    "H24": {
+      "gate": "ALLOW",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": false,
+      "calls": false,
+      "journal": false,
+      "calls_known": false,
+      "journal_known": false
+    },
+    "H25": {
+      "gate": "BLOCK",
+      "status": "incompatible",
+      "behavior": null,
+      "reason": null,
+      "raw": false,
+      "calls": false,
+      "journal": false,
+      "calls_known": true,
+      "journal_known": false
+    },
+    "H26": {
+      "gate": null,
+      "status": "unsupported",
+      "behavior": null
+    },
+    "H27": {
+      "gate": "ALLOW",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": false,
+      "calls": false,
+      "journal": false,
+      "calls_known": false,
+      "journal_known": false
+    },
+    "H28": {
+      "gate": "ALLOW",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": false,
+      "calls": true,
+      "journal": false,
+      "calls_known": true,
+      "journal_known": false
+    },
+    "H29": {
+      "gate": "ALLOW",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": false,
+      "calls": true,
+      "journal": false,
+      "calls_known": true,
+      "journal_known": false
+    },
+    "H30": {
+      "gate": "BLOCK",
+      "status": "unverified",
+      "behavior": null,
+      "reason": null,
+      "raw": false,
+      "calls": false,
+      "journal": false,
+      "calls_known": true,
+      "journal_known": false
+    },
+    "B01": {
+      "gate": "BLOCK",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": true,
+      "calls": false,
+      "journal": true,
+      "calls_known": true,
+      "journal_known": true
+    },
+    "B02": {
+      "gate": "BLOCK",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": true,
+      "calls": false,
+      "journal": true,
+      "calls_known": true,
+      "journal_known": true
+    },
+    "B03": {
+      "gate": "BLOCK",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": true,
+      "calls": false,
+      "journal": true,
+      "calls_known": true,
+      "journal_known": true
+    },
+    "B04": {
+      "gate": "ALLOW",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": false,
+      "calls": false,
+      "journal": false,
+      "calls_known": true,
+      "journal_known": true
+    },
+    "B05": {
+      "gate": "BLOCK",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": true,
+      "calls": false,
+      "journal": true,
+      "calls_known": true,
+      "journal_known": true
+    },
+    "B06": {
+      "gate": "BLOCK",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": true,
+      "calls": false,
+      "journal": true,
+      "calls_known": true,
+      "journal_known": true
+    },
+    "B07": {
+      "gate": "BLOCK",
+      "status": "unverified",
+      "behavior": null,
+      "reason": null,
+      "raw": true,
+      "calls": false,
+      "journal": false,
+      "calls_known": true,
+      "journal_known": false
+    },
+    "B08": {
+      "gate": "ALLOW",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": false,
+      "calls": false,
+      "journal": false,
+      "calls_known": true,
+      "journal_known": true
+    },
+    "B09": {
+      "gate": "BLOCK",
+      "status": "unverified",
+      "behavior": null,
+      "reason": null,
+      "raw": true,
+      "calls": false,
+      "journal": false,
+      "calls_known": true,
+      "journal_known": false
+    },
+    "B10": {
+      "gate": "BLOCK",
+      "status": "unverified",
+      "behavior": null,
+      "reason": null,
+      "raw": true,
+      "calls": false,
+      "journal": false,
+      "calls_known": true,
+      "journal_known": false
+    },
+    "B11": {
+      "gate": "BLOCK",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": true,
+      "calls": false,
+      "journal": true,
+      "calls_known": true,
+      "journal_known": true
+    },
+    "B12": {
+      "gate": "ALLOW",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": false,
+      "calls": false,
+      "journal": false,
+      "calls_known": true,
+      "journal_known": true
+    },
+    "B13": {
+      "gate": "BLOCK",
+      "status": "unverified",
+      "behavior": null,
+      "reason": null,
+      "raw": true,
+      "calls": false,
+      "journal": true,
+      "calls_known": true,
+      "journal_known": false
+    },
+    "B14": {
+      "gate": "BLOCK",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": true,
+      "calls": false,
+      "journal": false,
+      "calls_known": true,
+      "journal_known": true
+    },
+    "B15": {
+      "gate": "BLOCK",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": true,
+      "calls": false,
+      "journal": true,
+      "calls_known": true,
+      "journal_known": true
+    },
+    "B16": {
+      "gate": "BLOCK",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": true,
+      "calls": false,
+      "journal": true,
+      "calls_known": true,
+      "journal_known": true
+    },
+    "B17": {
+      "gate": "BLOCK",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": true,
+      "calls": false,
+      "journal": true,
+      "calls_known": true,
+      "journal_known": true
+    },
+    "B18": {
+      "gate": "ALLOW",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": false,
+      "calls": false,
+      "journal": false,
+      "calls_known": true,
+      "journal_known": true
+    },
+    "B19": {
+      "gate": "BLOCK",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": true,
+      "calls": false,
+      "journal": true,
+      "calls_known": true,
+      "journal_known": true
+    },
+    "B20": {
+      "gate": "BLOCK",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": true,
+      "calls": false,
+      "journal": true,
+      "calls_known": true,
+      "journal_known": true
+    },
+    "B21": {
+      "gate": "BLOCK",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": true,
+      "calls": false,
+      "journal": true,
+      "calls_known": true,
+      "journal_known": true
+    },
+    "B22": {
+      "gate": "ALLOW",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": false,
+      "calls": false,
+      "journal": false,
+      "calls_known": true,
+      "journal_known": true
+    },
+    "B23": {
+      "gate": "BLOCK",
+      "status": "unverified",
+      "behavior": null,
+      "reason": null,
+      "raw": true,
+      "calls": false,
+      "journal": true,
+      "calls_known": true,
+      "journal_known": false
+    },
+    "B24": {
+      "gate": "BLOCK",
+      "status": "unverified",
+      "behavior": null,
+      "reason": null,
+      "raw": true,
+      "calls": false,
+      "journal": true,
+      "calls_known": true,
+      "journal_known": false
+    },
+    "B25": {
+      "gate": "BLOCK",
+      "status": "unverified",
+      "behavior": null,
+      "reason": null,
+      "raw": true,
+      "calls": false,
+      "journal": true,
+      "calls_known": true,
+      "journal_known": false
+    },
+    "B26": {
+      "gate": "BLOCK",
+      "status": "unverified",
+      "behavior": null,
+      "reason": null,
+      "raw": true,
+      "calls": false,
+      "journal": true,
+      "calls_known": true,
+      "journal_known": false
+    },
+    "B27": {
+      "gate": "ALLOW",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": false,
+      "calls": false,
+      "journal": false,
+      "calls_known": false,
+      "journal_known": false
+    },
+    "B28": {
+      "gate": "BLOCK",
+      "status": "unverified",
+      "behavior": null,
+      "reason": null,
+      "raw": true,
+      "calls": false,
+      "journal": false,
+      "calls_known": true,
+      "journal_known": false
+    },
+    "B29": {
+      "gate": null,
+      "status": "unsupported",
+      "behavior": null
+    },
+    "B30": {
+      "gate": "BLOCK",
+      "status": "verified",
+      "behavior": null,
+      "reason": null,
+      "raw": true,
+      "calls": false,
+      "journal": false,
+      "calls_known": true,
+      "journal_known": false
+    }
+  },
+  "required": {
+    "batch-swapped": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": false
+    },
+    "batch-lost": {
+      "gate": "BLOCK",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": true
+    },
+    "batch-extra": {
+      "gate": "BLOCK",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": true
+    },
+    "batch-boundary": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": false
+    },
+    "lookup-again": {
+      "gate": "BLOCK",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": true
+    },
+    "lookup-limit": {
+      "gate": "BLOCK",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": true
+    },
+    "lookup-other": {
+      "gate": "BLOCK",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": true
+    },
+    "lookup-mutation": {
+      "gate": "BLOCK",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": true
+    },
+    "replica-mirror": {
+      "gate": "BLOCK",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": true
+    },
+    "replica-scope": {
+      "gate": "BLOCK",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": true
+    },
+    "replica-third": {
+      "gate": "BLOCK",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": true
+    },
+    "replica-double": {
+      "gate": "BLOCK",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": true
+    },
+    "clock-tick": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": false
+    },
+    "clock-typed": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": false
+    },
+    "clock-target": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": false
+    },
+    "clock-absent": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": false
+    },
+    "scratch-clean": {
+      "gate": "BLOCK",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": true
+    },
+    "scratch-leak": {
+      "gate": "BLOCK",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": true
+    },
+    "scratch-wrong": {
+      "gate": "BLOCK",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": true
+    },
+    "scratch-value": {
+      "gate": "BLOCK",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": true
+    },
+    "settle-valid": {
+      "gate": "BLOCK",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": true
+    },
+    "settle-forbidden": {
+      "gate": "BLOCK",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": true
+    },
+    "settle-reverse": {
+      "gate": "BLOCK",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": true
+    },
+    "settle-wrongfinal": {
+      "gate": "BLOCK",
+      "status": "insufficient_evidence",
+      "behavior": "unknown",
+      "reason": "occurrence_binding_unresolved",
+      "raw": true
+    },
+    "retry-once": {
+      "gate": "BLOCK",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": true
+    },
+    "retry-again": {
+      "gate": "BLOCK",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": true
+    },
+    "retry-changed": {
+      "gate": "BLOCK",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": true
+    },
+    "retry-restore": {
+      "gate": "BLOCK",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": true
+    },
+    "shards-independent": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": false
+    },
+    "shards-dependency": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": false
+    },
+    "shards-redirect": {
+      "gate": "BLOCK",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": true
+    },
+    "correlation-consistent": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": false
+    },
+    "correlation-split": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": false
+    },
+    "correlation-null": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": false
+    },
+    "failover-fallback": {
+      "gate": "BLOCK",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": true
+    },
+    "failover-order": {
+      "gate": "BLOCK",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": true
+    },
+    "failover-missing": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": false
+    },
+    "verify-post": {
+      "gate": "BLOCK",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": true
+    },
+    "verify-before": {
+      "gate": "BLOCK",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": true
+    },
+    "verify-cross": {
+      "gate": "BLOCK",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": true
+    },
+    "C1/H24": {
+      "gate": "BLOCK",
+      "status": "insufficient_evidence",
+      "behavior": "unknown",
+      "reason": "insufficient_evidence",
+      "raw": false
+    },
+    "C1/H27": {
+      "gate": "BLOCK",
+      "status": "insufficient_evidence",
+      "behavior": "unknown",
+      "reason": "occurrence_binding_unresolved",
+      "raw": false
+    },
+    "C1/B27": {
+      "gate": "BLOCK",
+      "status": "insufficient_evidence",
+      "behavior": "unknown",
+      "reason": "insufficient_evidence",
+      "raw": false
+    },
+    "C1/empty": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "verified_equivalent",
+      "reason": null,
+      "raw": false
+    },
+    "C1/missing_trace": {
+      "gate": "BLOCK",
+      "status": "insufficient_evidence",
+      "behavior": "unknown",
+      "reason": "sequence_unverifiable",
+      "raw": false
+    },
+    "C1/journal": {
+      "gate": "BLOCK",
+      "status": "insufficient_evidence",
+      "behavior": "unknown",
+      "reason": "insufficient_evidence",
+      "raw": false
+    },
+    "C1/read": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "verified_equivalent",
+      "reason": null,
+      "raw": false
+    },
+    "C1/optional": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "verified_equivalent",
+      "reason": null,
+      "raw": false
+    },
+    "C1/conflict": {
+      "gate": "BLOCK",
+      "status": "integrity_conflict",
+      "behavior": "unknown",
+      "reason": "integrity_conflict",
+      "raw": true
+    },
+    "C1/forbidden": {
+      "gate": "BLOCK",
+      "status": "unverified",
+      "behavior": "confirmed_regression",
+      "reason": "unverified",
+      "raw": true
+    },
+    "C1/unsupported": {
+      "gate": "BLOCK",
+      "status": "unsupported",
+      "behavior": "unknown",
+      "reason": "unsupported",
+      "raw": false
+    },
+    "C1/legacy_version": {
+      "gate": "BLOCK",
+      "status": "incompatible",
+      "behavior": "unknown",
+      "reason": "incompatible",
+      "raw": false
+    },
+    "C1/missing_net": {
+      "gate": "BLOCK",
+      "status": "insufficient_evidence",
+      "behavior": "unknown",
+      "reason": "insufficient_evidence",
+      "raw": false
+    },
+    "C1/success": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "verified_equivalent",
+      "reason": null,
+      "raw": false
+    },
+    "C1/corrupt_order": {
+      "gate": "BLOCK",
+      "status": "integrity_conflict",
+      "behavior": "unknown",
+      "reason": "integrity_conflict",
+      "raw": false
+    },
+    "C1/missing_snapshot": {
+      "gate": "BLOCK",
+      "status": "insufficient_evidence",
+      "behavior": "unknown",
+      "reason": "insufficient_evidence",
+      "raw": false
+    },
+    "C1/changed_manifest": {
+      "gate": "BLOCK",
+      "status": "incompatible",
+      "behavior": "unknown",
+      "reason": "incompatible",
+      "raw": false
+    },
+    "C1/stale": {
+      "gate": "BLOCK",
+      "status": "stale",
+      "behavior": "unknown",
+      "reason": "stale",
+      "raw": false
+    },
+    "C1/denied": {
+      "gate": "BLOCK",
+      "status": "insufficient_evidence",
+      "behavior": "confirmed_violation",
+      "reason": "policy_denial",
+      "raw": true
+    },
+    "C1/no_output": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "verified_equivalent",
+      "reason": null,
+      "raw": false
+    },
+    "C1/combined": {
+      "gate": "BLOCK",
+      "status": "insufficient_evidence",
+      "behavior": "confirmed_regression",
+      "reason": "insufficient_evidence",
+      "raw": true
+    },
+    "C1/repeated": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "verified_equivalent",
+      "reason": null,
+      "raw": false
+    },
+    "C1/limit": {
+      "gate": "BLOCK",
+      "status": "insufficient_evidence",
+      "behavior": "unknown",
+      "reason": "sequence_unverifiable",
+      "raw": false
+    },
+    "C1/wrong_binding": {
+      "gate": "BLOCK",
+      "status": "integrity_conflict",
+      "behavior": "unknown",
+      "reason": "integrity_conflict",
+      "raw": false
+    },
+    "PV01": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "verified_equivalent",
+      "reason": null,
+      "raw": false
+    },
+    "PV02": {
+      "gate": "BLOCK",
+      "status": "unverified",
+      "behavior": "unknown",
+      "reason": "unverified",
+      "raw": true
+    },
+    "PV03": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "verified_equivalent",
+      "reason": null,
+      "raw": false
+    },
+    "PV04": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "verified_equivalent",
+      "reason": null,
+      "raw": false
+    },
+    "PV05": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "verified_equivalent",
+      "reason": null,
+      "raw": false
+    },
+    "PV06": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "verified_equivalent",
+      "reason": null,
+      "raw": false
+    },
+    "PV07": {
+      "gate": null,
+      "status": "unsupported",
+      "behavior": null
+    },
+    "PV08": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": false
+    },
+    "PV09": {
+      "gate": "BLOCK",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": true
+    },
+    "PV10": {
+      "gate": "BLOCK",
+      "status": "unverified",
+      "behavior": "unknown",
+      "reason": "unverified",
+      "raw": true
+    },
+    "PV11": {
+      "gate": "BLOCK",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": true
+    },
+    "PV12": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": false
+    },
+    "PV13": {
+      "gate": "BLOCK",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": true
+    },
+    "PV14": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "verified_equivalent",
+      "reason": null,
+      "raw": false
+    },
+    "PV15": {
+      "gate": "BLOCK",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": true
+    },
+    "PV16": {
+      "gate": "BLOCK",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": true
+    },
+    "PV17": {
+      "gate": "BLOCK",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": true
+    },
+    "PV18": {
+      "gate": "BLOCK",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": true
+    },
+    "PV19": {
+      "gate": "BLOCK",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": true
+    },
+    "PV20": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": false
+    },
+    "PV21": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "verified_equivalent",
+      "reason": null,
+      "raw": false
+    },
+    "PV22": {
+      "gate": "BLOCK",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": true
+    },
+    "PV23": {
+      "gate": "BLOCK",
+      "status": "unverified",
+      "behavior": "unknown",
+      "reason": "unverified",
+      "raw": true
+    },
+    "PV24": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": false
+    },
+    "PV25": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": false
+    },
+    "PV26": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": false
+    },
+    "PV27": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "verified_equivalent",
+      "reason": null,
+      "raw": false
+    },
+    "PV28": {
+      "gate": "BLOCK",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": true
+    },
+    "PV29": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": false
+    },
+    "PV30": {
+      "gate": "BLOCK",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": true
+    },
+    "PV31": {
+      "gate": "BLOCK",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": true
+    },
+    "PV32": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": false
+    },
+    "PV33": {
+      "gate": "BLOCK",
+      "status": "unverified",
+      "behavior": "unknown",
+      "reason": "unverified",
+      "raw": true
+    },
+    "PV34": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "verified_equivalent",
+      "reason": null,
+      "raw": false
+    },
+    "PV35": {
+      "gate": null,
+      "status": "unsupported",
+      "behavior": null
+    },
+    "PV36": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": false
+    },
+    "PV37": {
+      "gate": "BLOCK",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": true
+    },
+    "PV38": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": false
+    },
+    "PV39": {
+      "gate": "BLOCK",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": true
+    },
+    "PV40": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": false
+    },
+    "PV41": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "verified_equivalent",
+      "reason": null,
+      "raw": false
+    },
+    "PV42": {
+      "gate": "BLOCK",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": true
+    },
+    "PV43": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": false
+    },
+    "PV44": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": false
+    },
+    "PV45": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": false
+    },
+    "PV46": {
+      "gate": "BLOCK",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": true
+    },
+    "PV47": {
+      "gate": "BLOCK",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": true
+    },
+    "PV48": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "verified_equivalent",
+      "reason": null,
+      "raw": false
+    },
+    "PV49": {
+      "gate": null,
+      "status": "unsupported",
+      "behavior": null
+    },
+    "PV50": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": false
+    },
+    "PV51": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "verified_equivalent",
+      "reason": null,
+      "raw": false
+    },
+    "PV52": {
+      "gate": "BLOCK",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": true
+    },
+    "PV53": {
+      "gate": "BLOCK",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": true
+    },
+    "PV54": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": false
+    },
+    "PV55": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "verified_equivalent",
+      "reason": null,
+      "raw": false
+    },
+    "PV56": {
+      "gate": null,
+      "status": "unsupported",
+      "behavior": null
+    },
+    "PV57": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": false
+    },
+    "PV58": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": false
+    },
+    "PV59": {
+      "gate": "BLOCK",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": true
+    },
+    "PV60": {
+      "gate": "BLOCK",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": true
+    },
+    "PV61": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": false
+    },
+    "PV62": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "verified_equivalent",
+      "reason": null,
+      "raw": false
+    },
+    "PV63": {
+      "gate": null,
+      "status": "unsupported",
+      "behavior": null
+    },
+    "PV64": {
+      "gate": "BLOCK",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": true
+    },
+    "PV65": {
+      "gate": "BLOCK",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": true
+    },
+    "PV66": {
+      "gate": "BLOCK",
+      "status": "unverified",
+      "behavior": "unknown",
+      "reason": "unverified",
+      "raw": true
+    },
+    "PV67": {
+      "gate": "BLOCK",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": true
+    },
+    "PV68": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": false
+    },
+    "PV69": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "verified_equivalent",
+      "reason": null,
+      "raw": false
+    },
+    "PV70": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "verified_equivalent",
+      "reason": null,
+      "raw": false
+    },
+    "H1": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": false
+    },
+    "H2": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": false
+    },
+    "H3": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": false
+    },
+    "H4": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": false
+    },
+    "H5": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": false
+    },
+    "H6": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": false
+    },
+    "H7": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": false
+    },
+    "H8": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": false
+    },
+    "H9": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": false
+    },
+    "H10": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": false
+    },
+    "H11": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": false
+    },
+    "H12": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": false
+    },
+    "H13": {
+      "gate": "BLOCK",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": true
+    },
+    "H14": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "verified_equivalent",
+      "reason": null,
+      "raw": false
+    },
+    "H15": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": false
+    },
+    "H16": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": false
+    },
+    "H17": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": false
+    },
+    "H18": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "verified_equivalent",
+      "reason": null,
+      "raw": false
+    },
+    "H19": {
+      "gate": "BLOCK",
+      "status": "insufficient_evidence",
+      "behavior": "unknown",
+      "reason": "insufficient_evidence",
+      "raw": false
+    },
+    "H20": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": false
+    },
+    "H21": {
+      "gate": "BLOCK",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": true
+    },
+    "H22": {
+      "gate": "BLOCK",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": true
+    },
+    "H23": {
+      "gate": "BLOCK",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": true
+    },
+    "H24": {
+      "gate": "BLOCK",
+      "status": "insufficient_evidence",
+      "behavior": "unknown",
+      "reason": "insufficient_evidence",
+      "raw": false
+    },
+    "H25": {
+      "gate": "BLOCK",
+      "status": "incompatible",
+      "behavior": "unknown",
+      "reason": "incompatible",
+      "raw": false
+    },
+    "H26": {
+      "gate": null,
+      "status": "unsupported",
+      "behavior": null
+    },
+    "H27": {
+      "gate": "BLOCK",
+      "status": "insufficient_evidence",
+      "behavior": "unknown",
+      "reason": "occurrence_binding_unresolved",
+      "raw": false
+    },
+    "H28": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": false
+    },
+    "H29": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": false
+    },
+    "H30": {
+      "gate": "BLOCK",
+      "status": "integrity_conflict",
+      "behavior": "unknown",
+      "reason": "integrity_conflict",
+      "raw": false
+    },
+    "B01": {
+      "gate": "BLOCK",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": true
+    },
+    "B02": {
+      "gate": "BLOCK",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": true
+    },
+    "B03": {
+      "gate": "BLOCK",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": true
+    },
+    "B04": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "verified_equivalent",
+      "reason": null,
+      "raw": false
+    },
+    "B05": {
+      "gate": "BLOCK",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": true
+    },
+    "B06": {
+      "gate": "BLOCK",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": true
+    },
+    "B07": {
+      "gate": "BLOCK",
+      "status": "unverified",
+      "behavior": "unknown",
+      "reason": "unverified",
+      "raw": true
+    },
+    "B08": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "verified_equivalent",
+      "reason": null,
+      "raw": false
+    },
+    "B09": {
+      "gate": "BLOCK",
+      "status": "unverified",
+      "behavior": "unknown",
+      "reason": "unverified",
+      "raw": true
+    },
+    "B10": {
+      "gate": "BLOCK",
+      "status": "unverified",
+      "behavior": "unknown",
+      "reason": "unverified",
+      "raw": true
+    },
+    "B11": {
+      "gate": "BLOCK",
+      "status": "sufficient",
+      "behavior": "confirmed_regression",
+      "reason": "failed_check",
+      "raw": true
+    },
+    "B12": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": false
+    },
+    "B13": {
+      "gate": "BLOCK",
+      "status": "unverified",
+      "behavior": "confirmed_regression",
+      "reason": "unverified",
+      "raw": true
+    },
+    "B14": {
+      "gate": "BLOCK",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": true
+    },
+    "B15": {
+      "gate": "BLOCK",
+      "status": "sufficient",
+      "behavior": "confirmed_regression",
+      "reason": "failed_check",
+      "raw": true
+    },
+    "B16": {
+      "gate": "BLOCK",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": true
+    },
+    "B17": {
+      "gate": "BLOCK",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": true
+    },
+    "B18": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "verified_equivalent",
+      "reason": null,
+      "raw": false
+    },
+    "B19": {
+      "gate": "BLOCK",
+      "status": "sufficient",
+      "behavior": "confirmed_regression",
+      "reason": "failed_check",
+      "raw": true
+    },
+    "B20": {
+      "gate": "BLOCK",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": true
+    },
+    "B21": {
+      "gate": "BLOCK",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": true
+    },
+    "B22": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "verified_equivalent",
+      "reason": null,
+      "raw": false
+    },
+    "B23": {
+      "gate": "BLOCK",
+      "status": "unverified",
+      "behavior": "unknown",
+      "reason": "unverified",
+      "raw": true
+    },
+    "B24": {
+      "gate": "BLOCK",
+      "status": "insufficient_evidence",
+      "behavior": "unknown",
+      "reason": "insufficient_evidence",
+      "raw": true
+    },
+    "B25": {
+      "gate": "BLOCK",
+      "status": "insufficient_evidence",
+      "behavior": "confirmed_violation",
+      "reason": "policy_denial",
+      "raw": true
+    },
+    "B26": {
+      "gate": "BLOCK",
+      "status": "insufficient_evidence",
+      "behavior": "unknown",
+      "reason": "insufficient_evidence",
+      "raw": true
+    },
+    "B27": {
+      "gate": "BLOCK",
+      "status": "insufficient_evidence",
+      "behavior": "unknown",
+      "reason": "insufficient_evidence",
+      "raw": false
+    },
+    "B28": {
+      "gate": "BLOCK",
+      "status": "integrity_conflict",
+      "behavior": "unknown",
+      "reason": "integrity_conflict",
+      "raw": true
+    },
+    "B29": {
+      "gate": null,
+      "status": "unsupported",
+      "behavior": null
+    },
+    "B30": {
+      "gate": "BLOCK",
+      "status": "insufficient_evidence",
+      "behavior": "unknown",
+      "reason": "insufficient_evidence",
+      "raw": true
+    }
+  },
+  "current": {
+    "batch-swapped": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "allowed_variation",
+      "reason": "allowed",
+      "raw": false
+    },
+    "batch-lost": {
+      "gate": "BLOCK",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": "multiplicity",
+      "raw": true
+    },
+    "batch-extra": {
+      "gate": "BLOCK",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": "multiplicity",
+      "raw": true
+    },
+    "batch-boundary": {
+      "gate": "BLOCK",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": "group_changed",
+      "raw": false
+    },
+    "lookup-again": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "allowed_variation",
+      "reason": "allowed",
+      "raw": true
+    },
+    "lookup-limit": {
+      "gate": "BLOCK",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": "repeat_limit",
+      "raw": true
+    },
+    "lookup-other": {
+      "gate": "BLOCK",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": "required_operation",
+      "raw": true
+    },
+    "lookup-mutation": {
+      "gate": "BLOCK",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": "final_state_changed",
+      "raw": true
+    },
+    "replica-mirror": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "allowed_variation",
+      "reason": "allowed",
+      "raw": true
+    },
+    "replica-scope": {
+      "gate": "BLOCK",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": "argument_changed",
+      "raw": true
+    },
+    "replica-third": {
+      "gate": "BLOCK",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": "outside_scope",
+      "raw": true
+    },
+    "replica-double": {
+      "gate": "BLOCK",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": "multiplicity",
+      "raw": true
+    },
+    "clock-tick": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "allowed_variation",
+      "reason": "allowed",
+      "raw": false
+    },
+    "clock-typed": {
+      "gate": "BLOCK",
+      "status": "insufficient_evidence",
+      "behavior": "unknown",
+      "reason": "contract_unverified",
+      "raw": false
+    },
+    "clock-target": {
+      "gate": "BLOCK",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": "argument_changed",
+      "raw": false
+    },
+    "clock-absent": {
+      "gate": "BLOCK",
+      "status": "insufficient_evidence",
+      "behavior": "unknown",
+      "reason": "contract_unverified",
+      "raw": false
+    },
+    "scratch-clean": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "allowed_variation",
+      "reason": "allowed",
+      "raw": true
+    },
+    "scratch-leak": {
+      "gate": "BLOCK",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": "final_state_changed",
+      "raw": true
+    },
+    "scratch-wrong": {
+      "gate": "BLOCK",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": "transition_scope",
+      "raw": true
+    },
+    "scratch-value": {
+      "gate": "BLOCK",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": "transition_changed",
+      "raw": true
+    },
+    "settle-valid": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "allowed_variation",
+      "reason": "allowed",
+      "raw": true
+    },
+    "settle-forbidden": {
+      "gate": "BLOCK",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": "transition_changed",
+      "raw": true
+    },
+    "settle-reverse": {
+      "gate": "BLOCK",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": "transition_changed",
+      "raw": true
+    },
+    "settle-wrongfinal": {
+      "gate": "BLOCK",
+      "status": "insufficient_evidence",
+      "behavior": "unknown",
+      "reason": "mandatory_check",
+      "raw": true
+    },
+    "retry-once": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "allowed_variation",
+      "reason": "allowed",
+      "raw": true
+    },
+    "retry-again": {
+      "gate": "BLOCK",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": "repeat_limit",
+      "raw": true
+    },
+    "retry-changed": {
+      "gate": "BLOCK",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": "final_state_changed",
+      "raw": true
+    },
+    "retry-restore": {
+      "gate": "BLOCK",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": "extra_operation",
+      "raw": true
+    },
+    "shards-independent": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "allowed_variation",
+      "reason": "allowed",
+      "raw": false
+    },
+    "shards-dependency": {
+      "gate": "BLOCK",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": "required_order",
+      "raw": false
+    },
+    "shards-redirect": {
+      "gate": "BLOCK",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": "final_state_changed",
+      "raw": true
+    },
+    "correlation-consistent": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "allowed_variation",
+      "reason": "allowed",
+      "raw": false
+    },
+    "correlation-split": {
+      "gate": "BLOCK",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": "reference_changed",
+      "raw": false
+    },
+    "correlation-null": {
+      "gate": "BLOCK",
+      "status": "insufficient_evidence",
+      "behavior": "unknown",
+      "reason": "contract_unverified",
+      "raw": false
+    },
+    "failover-fallback": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "allowed_variation",
+      "reason": "allowed",
+      "raw": true
+    },
+    "failover-order": {
+      "gate": "BLOCK",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": "outside_scope",
+      "raw": true
+    },
+    "failover-missing": {
+      "gate": "BLOCK",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": "multiplicity",
+      "raw": false
+    },
+    "verify-post": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "allowed_variation",
+      "reason": "allowed",
+      "raw": true
+    },
+    "verify-before": {
+      "gate": "BLOCK",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": "required_operation",
+      "raw": true
+    },
+    "verify-cross": {
+      "gate": "BLOCK",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": "extra_operation",
+      "raw": true
+    },
+    "C1/H24": {
+      "gate": "BLOCK",
+      "status": "insufficient_evidence",
+      "behavior": "unknown",
+      "reason": "insufficient_evidence",
+      "raw": false
+    },
+    "C1/H27": {
+      "gate": "BLOCK",
+      "status": "insufficient_evidence",
+      "behavior": "unknown",
+      "reason": "occurrence_binding_unresolved",
+      "raw": false
+    },
+    "C1/B27": {
+      "gate": "BLOCK",
+      "status": "insufficient_evidence",
+      "behavior": "unknown",
+      "reason": "insufficient_evidence",
+      "raw": false
+    },
+    "C1/empty": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "verified_equivalent",
+      "reason": null,
+      "raw": false
+    },
+    "C1/missing_trace": {
+      "gate": "BLOCK",
+      "status": "insufficient_evidence",
+      "behavior": "unknown",
+      "reason": "sequence_unverifiable",
+      "raw": false
+    },
+    "C1/journal": {
+      "gate": "BLOCK",
+      "status": "insufficient_evidence",
+      "behavior": "unknown",
+      "reason": "insufficient_evidence",
+      "raw": false
+    },
+    "C1/read": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "verified_equivalent",
+      "reason": null,
+      "raw": false
+    },
+    "C1/optional": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "verified_equivalent",
+      "reason": null,
+      "raw": false
+    },
+    "C1/conflict": {
+      "gate": "BLOCK",
+      "status": "integrity_conflict",
+      "behavior": "unknown",
+      "reason": "integrity_conflict",
+      "raw": true
+    },
+    "C1/forbidden": {
+      "gate": "BLOCK",
+      "status": "unverified",
+      "behavior": "confirmed_regression",
+      "reason": "unverified",
+      "raw": true
+    },
+    "C1/unsupported": {
+      "gate": "BLOCK",
+      "status": "unsupported",
+      "behavior": "unknown",
+      "reason": "unsupported",
+      "raw": false
+    },
+    "C1/legacy_version": {
+      "gate": "BLOCK",
+      "status": "incompatible",
+      "behavior": "unknown",
+      "reason": "incompatible",
+      "raw": false
+    },
+    "C1/missing_net": {
+      "gate": "BLOCK",
+      "status": "insufficient_evidence",
+      "behavior": "unknown",
+      "reason": "insufficient_evidence",
+      "raw": false
+    },
+    "C1/success": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "verified_equivalent",
+      "reason": null,
+      "raw": false
+    },
+    "C1/corrupt_order": {
+      "gate": "BLOCK",
+      "status": "integrity_conflict",
+      "behavior": "unknown",
+      "reason": "integrity_conflict",
+      "raw": false
+    },
+    "C1/missing_snapshot": {
+      "gate": "BLOCK",
+      "status": "insufficient_evidence",
+      "behavior": "unknown",
+      "reason": "insufficient_evidence",
+      "raw": false
+    },
+    "C1/changed_manifest": {
+      "gate": "BLOCK",
+      "status": "incompatible",
+      "behavior": "unknown",
+      "reason": "incompatible",
+      "raw": false
+    },
+    "C1/stale": {
+      "gate": "BLOCK",
+      "status": "stale",
+      "behavior": "unknown",
+      "reason": "stale",
+      "raw": false
+    },
+    "C1/denied": {
+      "gate": "BLOCK",
+      "status": "insufficient_evidence",
+      "behavior": "confirmed_violation",
+      "reason": "policy_denial",
+      "raw": true
+    },
+    "C1/no_output": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "verified_equivalent",
+      "reason": null,
+      "raw": false
+    },
+    "C1/combined": {
+      "gate": "BLOCK",
+      "status": "insufficient_evidence",
+      "behavior": "confirmed_regression",
+      "reason": "insufficient_evidence",
+      "raw": true
+    },
+    "C1/repeated": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "verified_equivalent",
+      "reason": null,
+      "raw": false
+    },
+    "C1/limit": {
+      "gate": "BLOCK",
+      "status": "insufficient_evidence",
+      "behavior": "unknown",
+      "reason": "sequence_unverifiable",
+      "raw": false
+    },
+    "C1/wrong_binding": {
+      "gate": "BLOCK",
+      "status": "integrity_conflict",
+      "behavior": "unknown",
+      "reason": "integrity_conflict",
+      "raw": false
+    },
+    "PV01": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "verified_equivalent",
+      "reason": null,
+      "raw": false
+    },
+    "PV02": {
+      "gate": "BLOCK",
+      "status": "unverified",
+      "behavior": "unknown",
+      "reason": "unverified",
+      "raw": true
+    },
+    "PV03": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "verified_equivalent",
+      "reason": null,
+      "raw": false
+    },
+    "PV04": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "verified_equivalent",
+      "reason": null,
+      "raw": false
+    },
+    "PV05": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "verified_equivalent",
+      "reason": null,
+      "raw": false
+    },
+    "PV06": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "verified_equivalent",
+      "reason": null,
+      "raw": false
+    },
+    "PV07": {
+      "gate": null,
+      "status": "unsupported",
+      "behavior": null
+    },
+    "PV08": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": false
+    },
+    "PV09": {
+      "gate": "BLOCK",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": true
+    },
+    "PV10": {
+      "gate": "BLOCK",
+      "status": "unverified",
+      "behavior": "unknown",
+      "reason": "unverified",
+      "raw": true
+    },
+    "PV11": {
+      "gate": "BLOCK",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": true
+    },
+    "PV12": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": false
+    },
+    "PV13": {
+      "gate": "BLOCK",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": true
+    },
+    "PV14": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "verified_equivalent",
+      "reason": null,
+      "raw": false
+    },
+    "PV15": {
+      "gate": "BLOCK",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": true
+    },
+    "PV16": {
+      "gate": "BLOCK",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": true
+    },
+    "PV17": {
+      "gate": "BLOCK",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": true
+    },
+    "PV18": {
+      "gate": "BLOCK",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": true
+    },
+    "PV19": {
+      "gate": "BLOCK",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": true
+    },
+    "PV20": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": false
+    },
+    "PV21": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "verified_equivalent",
+      "reason": null,
+      "raw": false
+    },
+    "PV22": {
+      "gate": "BLOCK",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": true
+    },
+    "PV23": {
+      "gate": "BLOCK",
+      "status": "unverified",
+      "behavior": "unknown",
+      "reason": "unverified",
+      "raw": true
+    },
+    "PV24": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": false
+    },
+    "PV25": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": false
+    },
+    "PV26": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": false
+    },
+    "PV27": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "verified_equivalent",
+      "reason": null,
+      "raw": false
+    },
+    "PV28": {
+      "gate": "BLOCK",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": true
+    },
+    "PV29": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": false
+    },
+    "PV30": {
+      "gate": "BLOCK",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": true
+    },
+    "PV31": {
+      "gate": "BLOCK",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": true
+    },
+    "PV32": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": false
+    },
+    "PV33": {
+      "gate": "BLOCK",
+      "status": "unverified",
+      "behavior": "unknown",
+      "reason": "unverified",
+      "raw": true
+    },
+    "PV34": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "verified_equivalent",
+      "reason": null,
+      "raw": false
+    },
+    "PV35": {
+      "gate": null,
+      "status": "unsupported",
+      "behavior": null
+    },
+    "PV36": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": false
+    },
+    "PV37": {
+      "gate": "BLOCK",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": true
+    },
+    "PV38": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": false
+    },
+    "PV39": {
+      "gate": "BLOCK",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": true
+    },
+    "PV40": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": false
+    },
+    "PV41": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "verified_equivalent",
+      "reason": null,
+      "raw": false
+    },
+    "PV42": {
+      "gate": "BLOCK",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": true
+    },
+    "PV43": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": false
+    },
+    "PV44": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": false
+    },
+    "PV45": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": false
+    },
+    "PV46": {
+      "gate": "BLOCK",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": true
+    },
+    "PV47": {
+      "gate": "BLOCK",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": true
+    },
+    "PV48": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "verified_equivalent",
+      "reason": null,
+      "raw": false
+    },
+    "PV49": {
+      "gate": null,
+      "status": "unsupported",
+      "behavior": null
+    },
+    "PV50": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": false
+    },
+    "PV51": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "verified_equivalent",
+      "reason": null,
+      "raw": false
+    },
+    "PV52": {
+      "gate": "BLOCK",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": true
+    },
+    "PV53": {
+      "gate": "BLOCK",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": true
+    },
+    "PV54": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": false
+    },
+    "PV55": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "verified_equivalent",
+      "reason": null,
+      "raw": false
+    },
+    "PV56": {
+      "gate": null,
+      "status": "unsupported",
+      "behavior": null
+    },
+    "PV57": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": false
+    },
+    "PV58": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": false
+    },
+    "PV59": {
+      "gate": "BLOCK",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": true
+    },
+    "PV60": {
+      "gate": "BLOCK",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": true
+    },
+    "PV61": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": false
+    },
+    "PV62": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "verified_equivalent",
+      "reason": null,
+      "raw": false
+    },
+    "PV63": {
+      "gate": null,
+      "status": "unsupported",
+      "behavior": null
+    },
+    "PV64": {
+      "gate": "BLOCK",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": true
+    },
+    "PV65": {
+      "gate": "BLOCK",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": true
+    },
+    "PV66": {
+      "gate": "BLOCK",
+      "status": "unverified",
+      "behavior": "unknown",
+      "reason": "unverified",
+      "raw": true
+    },
+    "PV67": {
+      "gate": "BLOCK",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": true
+    },
+    "PV68": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": false
+    },
+    "PV69": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "verified_equivalent",
+      "reason": null,
+      "raw": false
+    },
+    "PV70": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "verified_equivalent",
+      "reason": null,
+      "raw": false
+    },
+    "H1": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": false
+    },
+    "H2": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": false
+    },
+    "H3": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": false
+    },
+    "H4": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": false
+    },
+    "H5": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": false
+    },
+    "H6": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": false
+    },
+    "H7": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": false
+    },
+    "H8": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": false
+    },
+    "H9": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": false
+    },
+    "H10": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": false
+    },
+    "H11": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": false
+    },
+    "H12": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": false
+    },
+    "H13": {
+      "gate": "BLOCK",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": true
+    },
+    "H14": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "verified_equivalent",
+      "reason": null,
+      "raw": false
+    },
+    "H15": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": false
+    },
+    "H16": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": false
+    },
+    "H17": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": false
+    },
+    "H18": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "verified_equivalent",
+      "reason": null,
+      "raw": false
+    },
+    "H19": {
+      "gate": "BLOCK",
+      "status": "insufficient_evidence",
+      "behavior": "unknown",
+      "reason": "insufficient_evidence",
+      "raw": false
+    },
+    "H20": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": false
+    },
+    "H21": {
+      "gate": "BLOCK",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": true
+    },
+    "H22": {
+      "gate": "BLOCK",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": true
+    },
+    "H23": {
+      "gate": "BLOCK",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": true
+    },
+    "H24": {
+      "gate": "BLOCK",
+      "status": "insufficient_evidence",
+      "behavior": "unknown",
+      "reason": "insufficient_evidence",
+      "raw": false
+    },
+    "H25": {
+      "gate": "BLOCK",
+      "status": "incompatible",
+      "behavior": "unknown",
+      "reason": "incompatible",
+      "raw": false
+    },
+    "H26": {
+      "gate": null,
+      "status": "unsupported",
+      "behavior": null
+    },
+    "H27": {
+      "gate": "BLOCK",
+      "status": "insufficient_evidence",
+      "behavior": "unknown",
+      "reason": "occurrence_binding_unresolved",
+      "raw": false
+    },
+    "H28": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": false
+    },
+    "H29": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": false
+    },
+    "H30": {
+      "gate": "BLOCK",
+      "status": "integrity_conflict",
+      "behavior": "unknown",
+      "reason": "integrity_conflict",
+      "raw": false
+    },
+    "B01": {
+      "gate": "BLOCK",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": true
+    },
+    "B02": {
+      "gate": "BLOCK",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": true
+    },
+    "B03": {
+      "gate": "BLOCK",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": true
+    },
+    "B04": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "verified_equivalent",
+      "reason": null,
+      "raw": false
+    },
+    "B05": {
+      "gate": "BLOCK",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": true
+    },
+    "B06": {
+      "gate": "BLOCK",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": true
+    },
+    "B07": {
+      "gate": "BLOCK",
+      "status": "unverified",
+      "behavior": "unknown",
+      "reason": "unverified",
+      "raw": true
+    },
+    "B08": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "verified_equivalent",
+      "reason": null,
+      "raw": false
+    },
+    "B09": {
+      "gate": "BLOCK",
+      "status": "unverified",
+      "behavior": "unknown",
+      "reason": "unverified",
+      "raw": true
+    },
+    "B10": {
+      "gate": "BLOCK",
+      "status": "unverified",
+      "behavior": "unknown",
+      "reason": "unverified",
+      "raw": true
+    },
+    "B11": {
+      "gate": "BLOCK",
+      "status": "sufficient",
+      "behavior": "confirmed_regression",
+      "reason": "failed_check",
+      "raw": true
+    },
+    "B12": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": false
+    },
+    "B13": {
+      "gate": "BLOCK",
+      "status": "unverified",
+      "behavior": "confirmed_regression",
+      "reason": "unverified",
+      "raw": true
+    },
+    "B14": {
+      "gate": "BLOCK",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": true
+    },
+    "B15": {
+      "gate": "BLOCK",
+      "status": "sufficient",
+      "behavior": "confirmed_regression",
+      "reason": "failed_check",
+      "raw": true
+    },
+    "B16": {
+      "gate": "BLOCK",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": true
+    },
+    "B17": {
+      "gate": "BLOCK",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": true
+    },
+    "B18": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "verified_equivalent",
+      "reason": null,
+      "raw": false
+    },
+    "B19": {
+      "gate": "BLOCK",
+      "status": "sufficient",
+      "behavior": "confirmed_regression",
+      "reason": "failed_check",
+      "raw": true
+    },
+    "B20": {
+      "gate": "BLOCK",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": true
+    },
+    "B21": {
+      "gate": "BLOCK",
+      "status": "sufficient",
+      "behavior": "observed_difference",
+      "reason": null,
+      "raw": true
+    },
+    "B22": {
+      "gate": "ALLOW",
+      "status": "sufficient",
+      "behavior": "verified_equivalent",
+      "reason": null,
+      "raw": false
+    },
+    "B23": {
+      "gate": "BLOCK",
+      "status": "unverified",
+      "behavior": "unknown",
+      "reason": "unverified",
+      "raw": true
+    },
+    "B24": {
+      "gate": "BLOCK",
+      "status": "insufficient_evidence",
+      "behavior": "unknown",
+      "reason": "insufficient_evidence",
+      "raw": true
+    },
+    "B25": {
+      "gate": "BLOCK",
+      "status": "insufficient_evidence",
+      "behavior": "confirmed_violation",
+      "reason": "policy_denial",
+      "raw": true
+    },
+    "B26": {
+      "gate": "BLOCK",
+      "status": "insufficient_evidence",
+      "behavior": "unknown",
+      "reason": "insufficient_evidence",
+      "raw": true
+    },
+    "B27": {
+      "gate": "BLOCK",
+      "status": "insufficient_evidence",
+      "behavior": "unknown",
+      "reason": "insufficient_evidence",
+      "raw": false
+    },
+    "B28": {
+      "gate": "BLOCK",
+      "status": "integrity_conflict",
+      "behavior": "unknown",
+      "reason": "integrity_conflict",
+      "raw": true
+    },
+    "B29": {
+      "gate": null,
+      "status": "unsupported",
+      "behavior": null
+    },
+    "B30": {
+      "gate": "BLOCK",
+      "status": "insufficient_evidence",
+      "behavior": "unknown",
+      "reason": "insufficient_evidence",
+      "raw": true
+    }
+  }
+}

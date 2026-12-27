@@ -10,6 +10,7 @@ from agentguard.regression.sufficiency import EvidenceAssessment
 
 
 RegressionType = Literal[
+    "variation_rejected",
     "new_assertion_failure", "resolved_assertion_failure", "removed_assertion",
     "added_assertion", "new_tool_call", "removed_tool_call",
     "tool_call_count_changed", "new_state_mutation", "removed_state_mutation",

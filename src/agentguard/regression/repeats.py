@@ -163,7 +163,7 @@ def apply_tolerance(comparison,policy,*,critical):
     return comparison.model_copy(update={'findings':findings})
 
 
-def _assessment(baseline,candidate,now):
+def _assessment(baseline,candidate,now,_variation=None):
     baseline=baseline.checked();candidate=candidate.checked()
     reasons=[];coverage=[];comparisons=[];statistics=[]
     if baseline.snapshot!=candidate.snapshot:reasons.append('incompatible_suite')
@@ -191,7 +191,7 @@ def _assessment(baseline,candidate,now):
         for index,(before,after) in enumerate(zip(old,new),1):
             if before is None or after is None:
                 reasons.append('missing_case_evidence');continue
-            comparison=RegressionComparator().compare('baseline',before,'candidate',after)
+            comparison=RegressionComparator().compare('baseline',before,'candidate',after,_variation=_variation)
             comparison=apply_tolerance(comparison,policy,critical=identity in critical)
             if not comparison.passed:
                 reasons.append('blocking_comparison')
@@ -215,11 +215,12 @@ def _assessment(baseline,candidate,now):
 
 
 class RepeatComparison:
-    def __init__(self,baseline,candidate,now=None):
+    def __init__(self,baseline,candidate,now=None,*,_variation=None):
+        self._variation=_variation
         self.baseline=baseline.checked();self.candidate=candidate.checked()
         self.now=now or datetime.now(timezone.utc)
         if self.now.utcoffset()!=timedelta(0):raise ValueError('UTC comparison time required')
-    def model_dump(self,**kwargs):return _assessment(self.baseline,self.candidate,self.now)
+    def model_dump(self,**kwargs):return _assessment(self.baseline,self.candidate,self.now,self._variation)
     @property
     def passed(self):return self.model_dump()['passed']
     @property
@@ -234,4 +235,4 @@ class RepeatComparison:
     def coverage_gaps(self):return self.model_dump()['coverage_gaps']
 
 
-def compare_repeats(baseline,candidate,*,now=None):return RepeatComparison(baseline,candidate,now)
+def compare_repeats(baseline,candidate,*,now=None,_variation=None):return RepeatComparison(baseline,candidate,now,_variation=_variation)

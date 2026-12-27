@@ -1,0 +1,86 @@
+{
+  "cli": [
+    {
+      "candidate": "base",
+      "exit": 0,
+      "decision": "ALLOW"
+    },
+    {
+      "candidate": "repeat",
+      "exit": 1,
+      "decision": "BLOCK"
+    }
+  ],
+  "journal": {
+    "10": {
+      "default": {
+        "ms": 114.38,
+        "peak_kib": 261,
+        "status": "sufficient",
+        "gate": "ALLOW"
+      },
+      "explicit": {
+        "ms": 173.6,
+        "peak_kib": 268,
+        "status": "sufficient",
+        "gate": "ALLOW"
+      }
+    },
+    "100": {
+      "default": {
+        "ms": 122.62,
+        "peak_kib": 1176,
+        "status": "sufficient",
+        "gate": "ALLOW"
+      },
+      "explicit": {
+        "ms": 233.13,
+        "peak_kib": 1176,
+        "status": "sufficient",
+        "gate": "ALLOW"
+      }
+    },
+    "500": {
+      "default": {
+        "ms": 217.64,
+        "peak_kib": 5461,
+        "status": "sufficient",
+        "gate": "ALLOW"
+      },
+      "explicit": {
+        "ms": 461.43,
+        "peak_kib": 5669,
+        "status": "sufficient",
+        "gate": "ALLOW"
+      }
+    },
+    "1000": {
+      "default": {
+        "ms": 326.21,
+        "peak_kib": 11186,
+        "status": "sufficient",
+        "gate": "ALLOW"
+      },
+      "explicit": {
+        "ms": 469.74,
+        "peak_kib": 11218,
+        "status": "sufficient",
+        "gate": "ALLOW"
+      }
+    },
+    "1025": {
+      "default": {
+        "ms": 100.09,
+        "peak_kib": 9858,
+        "status": "insufficient_evidence",
+        "gate": "BLOCK"
+      },
+      "explicit": {
+        "ms": 236.17,
+        "peak_kib": 9861,
+        "status": "insufficient_evidence",
+        "gate": "BLOCK"
+      }
+    }
+  }
+}

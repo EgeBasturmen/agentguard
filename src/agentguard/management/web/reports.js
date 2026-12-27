@@ -36,6 +36,15 @@ window.AGReports=(()=>{
   const labels={sufficient:'Gerekli kayıtlar doğrulandı',insufficient_evidence:'Zorunlu kayıt eksik veya eşleştirilemiyor',integrity_conflict:'Kayıtlar çelişiyor',stale:'Onay güncel değil',unsupported:'Kontrol desteklenmiyor',incompatible:'Sürümler uyumsuz',unverified:'Doğrulama tamamlanamadı'};
   const behavior={unknown:'Belirsiz',confirmed_violation:'Doğrulanmış ihlal',confirmed_regression:'Doğrulanmış gerileme',observed_difference:'Davranış farkı',verified_equivalent:'Kontroller eşdeğer',allowed_variation:'İzinli fark'};
   row(card,'Kanıt politikası',e.policy?.version||'Bilinmiyor');
+  const reasons=Array.isArray(e.reasons)?e.reasons:[];
+  if(reasons.at(-3)==='bound-variations-v2'){
+   const kind=reasons.at(-2),why=reasons.at(-1);
+   const kinds={unordered:'Bağımsız grup',read_repeat:'Sınırlı okuma',alternative:'Onaylı eşdeğer araç',dynamic:'Tipli dinamik değer',temporary:'Geçici dosya',transition:'Ara durum',local_replay:'Etkisiz yerel tekrar'};
+   const notes={allowed:'Yalnız izin verilen fark bulundu.',identical:'İşlem kayıtları aynı.',mandatory_check:'Zorunlu denetim öncelikli.',required_operation:'Gerekli işlem eşleşmedi.',repeat_limit:'Tekrar sınırı aşıldı.',extra_operation:'Ek işlem kural dışında.',group_changed:'Grup üyeleri veya hedefler değişti.',multiplicity:'İşlem sayısı değişti.',argument_changed:'Sabit parametre değişti.',reference_changed:'Kimlik bağı değişti.',final_state_changed:'Son durum değişti.',transition_changed:'Ara durum dizisi değişti.',duplicate_effect:'İkinci etki görüldü.'};
+   row(card,'Sabit kural · v2',kinds[kind]||'Bilinmiyor');
+   row(card,'Kural sonucu',notes[why]||'İzinli kapsam doğrulanamadı.');
+   if(!['allowed','identical'].includes(why))row(card,'İnceleme','Hedef, sıra ve ara değişiklikleri onaylı senaryo ile karşılaştırın. Kural değişikliği için yeni paket gerekir.');
+  }
   row(card,'Kanıt durumu',labels[e.status]||'Bilinmiyor');
   row(card,'Davranış',behavior[e.behavior]||'Belirsiz');
   const names={call_audit:'çağrı kaydı',resource_identity:'hedef eşleşmesi',canonical_arguments:'parametreler',operation_sequence:'işlem sırası',mutation_journal:'değişiklik günlüğü',initial_snapshot:'başlangıç durumu',final_snapshot:'son durum',evaluation:'değerlendirme',authorization:'yetki',completion:'tamamlanma',cleanup:'temizlik',transaction_receipt:'işlem makbuzu'};

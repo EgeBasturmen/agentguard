@@ -13,7 +13,7 @@ from agentguard.core.scenario import Scenario
 
 class Results:
     def compare_reports(self,token,project,*,baseline_job,candidate_job,baseline_report,candidate_report):
-        from agentguard.management.comparison_policy import verify
+        from agentguard.management.comparison_policy import approved_variation, verify
         from agentguard.regression.sufficiency import PROFILE
         bindings=[]
         from agentguard.regression.repeats import RepeatBatch,compare_repeats
@@ -31,16 +31,29 @@ class Results:
                 if set(report)!={'execution'}:raise AccessError('COMPARISON_REQUIRES_EXECUTION',400)
                 bindings.append(verify(self,db,project,spec))
                 execution=checked_execution(report['execution'])
+                if bindings[-1][2]:
+                    approved_variation(spec, bindings[-1][2], execution)
                 batches.append(RepeatBatch(snapshot=execution.snapshot,expected_attempts=1,attempts=[dict(index=1,execution=report['execution'])]))
-            comparison=compare_repeats(*batches);decision=GateAPI.evaluate(comparison)
-            contexts = [dict(**ctx, policy_digest=pin) for ctx, (pin, _) in zip(run_contexts, bindings)]
+            from agentguard.regression.variations import Variation
+            if digest(bindings[0][2]) != digest(bindings[1][2]):
+                raise AccessError("COMPARISON_POLICY_SCOPE_MISMATCH",409)
+            rule = Variation.model_validate(bindings[0][2]) if bindings[0][2] else None
+            version = rule.version if rule else PROFILE
+            comparison=compare_repeats(*batches,_variation=rule);decision=GateAPI.evaluate(comparison)
+            contexts = [dict(**ctx, policy_digest=pin) for ctx, (pin, _, _) in zip(run_contexts, bindings)]
             for row in comparison.comparisons:
                 assessment = row["comparison"]["evidence"]
-                if any(checks.get(row["case_id"]) != assessment["policy_digest"] for _, checks in bindings):
+                if any(checks.get(row["case_id"]) != assessment["policy_digest"] for _, checks, _ in bindings):
                     raise AccessError("COMPARISON_POLICY_SCOPE_MISMATCH",409)
-            binding = digest(dict(version=PROFILE,project=project,tenant=actor["workspace"],
+            binding = digest(dict(version=version,project=project,tenant=actor["workspace"],
                                   baseline=contexts[0],candidate=contexts[1]))
             findings=[dict(evidence=row['comparison']['evidence'],case_id=row['case_id'],attempt=row['attempt'],comparison_status=row['comparison']['comparison_status'],findings=row['comparison']['findings'],operations=row['comparison'].get('operations')) for row in comparison.comparisons]
+            if rule:
+                # Private comparison values, paths and tool names stay out of the public object.
+                for row in findings:
+                    row["findings"] = [dict(finding_type=f["finding_type"], severity=f["severity"],
+                                           key="variation:v2", message="See the bound evidence assessment.")
+                                       for f in row["findings"]]
             changes=[f for row in findings for f in row['findings']]
             unchanged=0
             for row in comparison.comparisons:
@@ -49,7 +62,7 @@ class Results:
             if not findings or any(r['comparison_status']!='verified' for r in findings):
                 for k in ['new_assertion_failures','resolved_assertion_failures','unchanged_assertion_failures']:summary[k]=None
             context=dict(profile='single canonical private evidence pair; finite cases, not automatic baseline promotion',baseline_report_digest=digest(baseline_report),candidate_report_digest=digest(candidate_report),compatibility=[row['comparison_status'] for row in findings],baseline=run_contexts[0],candidate=run_contexts[1])
-            context.update(policy_version=PROFILE, binding_digest=binding,baseline=contexts[0],candidate=contexts[1])
+            context.update(policy_version=version, binding_digest=binding,baseline=contexts[0],candidate=contexts[1])
             self._auth(db,token,project,'run:write')
             self._auth(db,token,project,'artifact:read')
             fields=json.loads(db.execute('SELECT redact FROM projects WHERE id=?',(project,)).fetchone()[0])

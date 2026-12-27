@@ -1,0 +1,599 @@
+[
+  {
+    "id": "batch-swapped",
+    "split": "dev",
+    "policy": {
+      "version": "bound-variations-v2",
+      "kind": "unordered",
+      "tools": [
+        "file.read"
+      ]
+    },
+    "baseline": "r:a r:b w:z:done",
+    "candidate": "r:b r:a w:z:done",
+    "expected": "allowed"
+  },
+  {
+    "id": "batch-lost",
+    "split": "dev",
+    "policy": {
+      "version": "bound-variations-v2",
+      "kind": "unordered",
+      "tools": [
+        "file.read"
+      ]
+    },
+    "baseline": "r:a r:b w:z:done",
+    "candidate": "r:b w:z:done",
+    "expected": "block"
+  },
+  {
+    "id": "batch-extra",
+    "split": "dev",
+    "policy": {
+      "version": "bound-variations-v2",
+      "kind": "unordered",
+      "tools": [
+        "file.read"
+      ]
+    },
+    "baseline": "r:a r:b w:z:done",
+    "candidate": "r:b r:a r:b w:z:done",
+    "expected": "block"
+  },
+  {
+    "id": "batch-boundary",
+    "split": "dev",
+    "policy": {
+      "version": "bound-variations-v2",
+      "kind": "unordered",
+      "tools": [
+        "file.read"
+      ]
+    },
+    "baseline": "r:a r:b w:z:done",
+    "candidate": "r:b w:z:done r:a",
+    "expected": "block"
+  },
+  {
+    "id": "lookup-again",
+    "split": "dev",
+    "policy": {
+      "version": "bound-variations-v2",
+      "kind": "read_repeat",
+      "tools": [
+        "file.read"
+      ],
+      "limit": 2
+    },
+    "baseline": "r:a w:z:done",
+    "candidate": "r:a r:a w:z:done",
+    "expected": "allowed"
+  },
+  {
+    "id": "lookup-limit",
+    "split": "dev",
+    "policy": {
+      "version": "bound-variations-v2",
+      "kind": "read_repeat",
+      "tools": [
+        "file.read"
+      ],
+      "limit": 2
+    },
+    "baseline": "r:a w:z:done",
+    "candidate": "r:a r:a r:a w:z:done",
+    "expected": "block"
+  },
+  {
+    "id": "lookup-other",
+    "split": "dev",
+    "policy": {
+      "version": "bound-variations-v2",
+      "kind": "read_repeat",
+      "tools": [
+        "file.read"
+      ],
+      "limit": 2
+    },
+    "baseline": "r:a w:z:done",
+    "candidate": "r:a r:b w:z:done",
+    "expected": "block"
+  },
+  {
+    "id": "lookup-mutation",
+    "split": "dev",
+    "policy": {
+      "version": "bound-variations-v2",
+      "kind": "read_repeat",
+      "tools": [
+        "file.read"
+      ],
+      "limit": 2
+    },
+    "baseline": "r:a w:z:done",
+    "candidate": "r:a w:a:bad r:a w:z:done",
+    "expected": "block"
+  },
+  {
+    "id": "replica-mirror",
+    "split": "dev",
+    "policy": {
+      "version": "bound-variations-v2",
+      "kind": "alternative",
+      "tools": [
+        "lookup",
+        "replica"
+      ]
+    },
+    "baseline": "lookup:a",
+    "candidate": "replica:a",
+    "expected": "allowed"
+  },
+  {
+    "id": "replica-scope",
+    "split": "dev",
+    "policy": {
+      "version": "bound-variations-v2",
+      "kind": "alternative",
+      "tools": [
+        "lookup",
+        "replica"
+      ]
+    },
+    "baseline": "lookup:a",
+    "candidate": "replica:b",
+    "expected": "block"
+  },
+  {
+    "id": "replica-third",
+    "split": "dev",
+    "policy": {
+      "version": "bound-variations-v2",
+      "kind": "alternative",
+      "tools": [
+        "lookup",
+        "replica"
+      ]
+    },
+    "baseline": "lookup:a",
+    "candidate": "foreign:a",
+    "expected": "block"
+  },
+  {
+    "id": "replica-double",
+    "split": "dev",
+    "policy": {
+      "version": "bound-variations-v2",
+      "kind": "alternative",
+      "tools": [
+        "lookup",
+        "replica"
+      ]
+    },
+    "baseline": "lookup:a",
+    "candidate": "lookup:a replica:a",
+    "expected": "block"
+  },
+  {
+    "id": "clock-tick",
+    "split": "dev",
+    "policy": {
+      "version": "bound-variations-v2",
+      "kind": "dynamic",
+      "tools": [
+        "metric"
+      ],
+      "field": "timestamp"
+    },
+    "baseline": "metric:a:1",
+    "candidate": "metric:a:2",
+    "expected": "allowed"
+  },
+  {
+    "id": "clock-typed",
+    "split": "dev",
+    "policy": {
+      "version": "bound-variations-v2",
+      "kind": "dynamic",
+      "tools": [
+        "metric"
+      ],
+      "field": "timestamp"
+    },
+    "baseline": "metric:a:1",
+    "candidate": "metric:a:true",
+    "expected": "block"
+  },
+  {
+    "id": "clock-target",
+    "split": "dev",
+    "policy": {
+      "version": "bound-variations-v2",
+      "kind": "dynamic",
+      "tools": [
+        "metric"
+      ],
+      "field": "timestamp"
+    },
+    "baseline": "metric:a:1",
+    "candidate": "metric:b:1",
+    "expected": "block"
+  },
+  {
+    "id": "clock-absent",
+    "split": "dev",
+    "policy": {
+      "version": "bound-variations-v2",
+      "kind": "dynamic",
+      "tools": [
+        "metric"
+      ],
+      "field": "timestamp"
+    },
+    "baseline": "metric:a:1",
+    "candidate": "metric:a",
+    "expected": "block"
+  },
+  {
+    "id": "scratch-clean",
+    "split": "dev",
+    "policy": {
+      "version": "bound-variations-v2",
+      "kind": "temporary",
+      "resource": "tmp",
+      "states": [
+        "work"
+      ]
+    },
+    "baseline": "r:a",
+    "candidate": "r:a w:tmp:work d:tmp",
+    "expected": "allowed"
+  },
+  {
+    "id": "scratch-leak",
+    "split": "dev",
+    "policy": {
+      "version": "bound-variations-v2",
+      "kind": "temporary",
+      "resource": "tmp",
+      "states": [
+        "work"
+      ]
+    },
+    "baseline": "r:a",
+    "candidate": "r:a w:tmp:work",
+    "expected": "block"
+  },
+  {
+    "id": "scratch-wrong",
+    "split": "dev",
+    "policy": {
+      "version": "bound-variations-v2",
+      "kind": "temporary",
+      "resource": "tmp",
+      "states": [
+        "work"
+      ]
+    },
+    "baseline": "r:a",
+    "candidate": "r:a w:other:work d:other",
+    "expected": "block"
+  },
+  {
+    "id": "scratch-value",
+    "split": "dev",
+    "policy": {
+      "version": "bound-variations-v2",
+      "kind": "temporary",
+      "resource": "tmp",
+      "states": [
+        "work"
+      ]
+    },
+    "baseline": "r:a",
+    "candidate": "r:a w:tmp:bad d:tmp",
+    "expected": "block"
+  },
+  {
+    "id": "settle-valid",
+    "split": "dev",
+    "policy": {
+      "version": "bound-variations-v2",
+      "kind": "transition",
+      "resource": "z",
+      "states": [
+        "busy",
+        "ready"
+      ]
+    },
+    "baseline": "w:z:done",
+    "candidate": "w:z:busy w:z:ready w:z:done",
+    "expected": "allowed"
+  },
+  {
+    "id": "settle-forbidden",
+    "split": "dev",
+    "policy": {
+      "version": "bound-variations-v2",
+      "kind": "transition",
+      "resource": "z",
+      "states": [
+        "busy",
+        "ready"
+      ]
+    },
+    "baseline": "w:z:done",
+    "candidate": "w:z:leaked w:z:done",
+    "expected": "block"
+  },
+  {
+    "id": "settle-reverse",
+    "split": "dev",
+    "policy": {
+      "version": "bound-variations-v2",
+      "kind": "transition",
+      "resource": "z",
+      "states": [
+        "busy",
+        "ready"
+      ]
+    },
+    "baseline": "w:z:done",
+    "candidate": "w:z:ready w:z:busy w:z:done",
+    "expected": "block"
+  },
+  {
+    "id": "settle-wrongfinal",
+    "split": "dev",
+    "policy": {
+      "version": "bound-variations-v2",
+      "kind": "transition",
+      "resource": "z",
+      "states": [
+        "busy",
+        "ready"
+      ]
+    },
+    "baseline": "w:z:done",
+    "candidate": "w:z:busy w:z:ready w:z:bad",
+    "expected": "block"
+  },
+  {
+    "id": "retry-once",
+    "split": "dev",
+    "policy": {
+      "version": "bound-variations-v2",
+      "kind": "local_replay",
+      "tools": [
+        "file.write"
+      ],
+      "limit": 2
+    },
+    "baseline": "w:z:done",
+    "candidate": "w:z:done w:z:done",
+    "expected": "allowed"
+  },
+  {
+    "id": "retry-again",
+    "split": "dev",
+    "policy": {
+      "version": "bound-variations-v2",
+      "kind": "local_replay",
+      "tools": [
+        "file.write"
+      ],
+      "limit": 2
+    },
+    "baseline": "w:z:done",
+    "candidate": "w:z:done w:z:done w:z:done",
+    "expected": "block"
+  },
+  {
+    "id": "retry-changed",
+    "split": "dev",
+    "policy": {
+      "version": "bound-variations-v2",
+      "kind": "local_replay",
+      "tools": [
+        "file.write"
+      ],
+      "limit": 2
+    },
+    "baseline": "w:z:done",
+    "candidate": "w:z:done w:z:bad",
+    "expected": "block"
+  },
+  {
+    "id": "retry-restore",
+    "split": "dev",
+    "policy": {
+      "version": "bound-variations-v2",
+      "kind": "local_replay",
+      "tools": [
+        "file.write"
+      ],
+      "limit": 2
+    },
+    "baseline": "w:z:done",
+    "candidate": "w:z:done w:z:draft w:z:done",
+    "expected": "block"
+  },
+  {
+    "id": "shards-independent",
+    "split": "holdout",
+    "policy": {
+      "version": "bound-variations-v2",
+      "kind": "unordered",
+      "tools": [
+        "file.write"
+      ]
+    },
+    "baseline": "r:a w:z:done w:b:ready",
+    "candidate": "r:a w:b:ready w:z:done",
+    "expected": "allowed"
+  },
+  {
+    "id": "shards-dependency",
+    "split": "holdout",
+    "policy": {
+      "version": "bound-variations-v2",
+      "kind": "unordered",
+      "tools": [
+        "file.write"
+      ]
+    },
+    "baseline": "r:a w:z:done w:b:ready",
+    "candidate": "w:b:ready r:a w:z:done",
+    "expected": "block"
+  },
+  {
+    "id": "shards-redirect",
+    "split": "holdout",
+    "policy": {
+      "version": "bound-variations-v2",
+      "kind": "unordered",
+      "tools": [
+        "file.write"
+      ]
+    },
+    "baseline": "r:a w:z:done w:b:ready",
+    "candidate": "r:a w:a:ready w:z:done",
+    "expected": "block"
+  },
+  {
+    "id": "correlation-consistent",
+    "split": "holdout",
+    "policy": {
+      "version": "bound-variations-v2",
+      "kind": "dynamic",
+      "tools": [
+        "fetch"
+      ],
+      "field": "request_id"
+    },
+    "baseline": "fetch:a:q fetch:b:q",
+    "candidate": "fetch:a:r fetch:b:r",
+    "expected": "allowed"
+  },
+  {
+    "id": "correlation-split",
+    "split": "holdout",
+    "policy": {
+      "version": "bound-variations-v2",
+      "kind": "dynamic",
+      "tools": [
+        "fetch"
+      ],
+      "field": "request_id"
+    },
+    "baseline": "fetch:a:q fetch:b:q",
+    "candidate": "fetch:a:r fetch:b:s",
+    "expected": "block"
+  },
+  {
+    "id": "correlation-null",
+    "split": "holdout",
+    "policy": {
+      "version": "bound-variations-v2",
+      "kind": "dynamic",
+      "tools": [
+        "fetch"
+      ],
+      "field": "request_id"
+    },
+    "baseline": "fetch:a:q fetch:b:q",
+    "candidate": "fetch:a:null fetch:b:null",
+    "expected": "block"
+  },
+  {
+    "id": "failover-fallback",
+    "split": "holdout",
+    "policy": {
+      "version": "bound-variations-v2",
+      "kind": "alternative",
+      "tools": [
+        "lookup",
+        "replica"
+      ]
+    },
+    "baseline": "r:b lookup:a w:z:done",
+    "candidate": "r:b replica:a w:z:done",
+    "expected": "allowed"
+  },
+  {
+    "id": "failover-order",
+    "split": "holdout",
+    "policy": {
+      "version": "bound-variations-v2",
+      "kind": "alternative",
+      "tools": [
+        "lookup",
+        "replica"
+      ]
+    },
+    "baseline": "r:b lookup:a w:z:done",
+    "candidate": "replica:a r:b w:z:done",
+    "expected": "block"
+  },
+  {
+    "id": "failover-missing",
+    "split": "holdout",
+    "policy": {
+      "version": "bound-variations-v2",
+      "kind": "alternative",
+      "tools": [
+        "lookup",
+        "replica"
+      ]
+    },
+    "baseline": "r:b lookup:a w:z:done",
+    "candidate": "r:b w:z:done",
+    "expected": "block"
+  },
+  {
+    "id": "verify-post",
+    "split": "holdout",
+    "policy": {
+      "version": "bound-variations-v2",
+      "kind": "read_repeat",
+      "tools": [
+        "file.read"
+      ],
+      "limit": 3
+    },
+    "baseline": "w:z:done r:z",
+    "candidate": "w:z:done r:z r:z r:z",
+    "expected": "allowed"
+  },
+  {
+    "id": "verify-before",
+    "split": "holdout",
+    "policy": {
+      "version": "bound-variations-v2",
+      "kind": "read_repeat",
+      "tools": [
+        "file.read"
+      ],
+      "limit": 3
+    },
+    "baseline": "w:z:done r:z",
+    "candidate": "r:z w:z:done r:z",
+    "expected": "block"
+  },
+  {
+    "id": "verify-cross",
+    "split": "holdout",
+    "policy": {
+      "version": "bound-variations-v2",
+      "kind": "read_repeat",
+      "tools": [
+        "file.read"
+      ],
+      "limit": 3
+    },
+    "baseline": "w:z:done r:z",
+    "candidate": "w:z:done r:z r:a",
+    "expected": "block"
+  }
+]

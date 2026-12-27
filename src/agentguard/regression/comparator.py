@@ -19,6 +19,7 @@ class RegressionComparator:
         baseline: RunResult,
         candidate_name: str,
         candidate: RunResult,
+        *, _variation=None,
     ) -> RegressionResult:
 
         originals = baseline, candidate
@@ -147,7 +148,7 @@ class RegressionComparator:
         evidence = assess(originals, availability, comparison_status, findings, operations)
         if evidence.status != "sufficient" and comparison_status == "verified":
             comparison_status = "incompatible" if evidence.status == "incompatible" else "unverified"
-        return RegressionResult(
+        result = RegressionResult(
             evidence=evidence,
             baseline_name=baseline_name,
             candidate_name=candidate_name,
@@ -157,6 +158,11 @@ class RegressionComparator:
             findings=findings,
             operations=operations,
         )
+
+        if _variation is not None:
+            from agentguard.regression.variations import review
+            return review(result, _variation)
+        return result
 
     def _validate_run(self, run: RunResult, label: str) -> list[RegressionFinding]:
         problems = evidence_errors(run)
