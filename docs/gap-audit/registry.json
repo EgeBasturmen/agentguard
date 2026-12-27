@@ -1,0 +1,2039 @@
+{
+  "schema_version": 1,
+  "reference_commit": "079b6f347c1c53c49618f750a7894c2383540110",
+  "verified_on": "2026-12-27",
+  "ci_run": 52034317929,
+  "language": "tr",
+  "entries": [
+    {
+      "id": "AG-GAP-001",
+      "title": "Çıktı kapsamı ve gizlilik",
+      "category": "Oracle",
+      "first_package": "PV-01",
+      "status": "OPEN",
+      "source_refs": [
+        "src/agentguard/evaluation/registry.py:77"
+      ],
+      "test_refs": [
+        "tests/test_phase5_evaluation.py"
+      ],
+      "scope": "PV01, PV03, PV05, PV51",
+      "evidence": "OK alt dizisi saat, birim veya yasak içeriği sınamaz. Uzman koşuda dördü de TP. Dördünde de güncel davranış etiketi verified_equivalent.",
+      "root_cause": "Beklenen ve yasak çıktı ayrı belirtilmemiş.",
+      "user_impact": "Yanlış cevap ya da başka oturumun içeriği geçebilir.",
+      "product_security_impact": "Gizlilik ve görev doğruluğu hakkında yanlış güven.",
+      "priority": "P0",
+      "dependencies": [],
+      "recommendation": "Çıktı hedefini beklenen alan ve yasak gözlemle eşleştir.",
+      "target_package": "PV-03A",
+      "effort_days": "2–4",
+      "acceptance": "Dört zayıf kontrolde kapsam açığı göster, uzman kontrollerinde doğru alanı tanı.",
+      "resolution_evidence": null,
+      "last_verified": "2026-12-27"
+    },
+    {
+      "id": "AG-GAP-002",
+      "title": "Hedef, sahip ve yetki kapsamı",
+      "category": "Oracle",
+      "first_package": "PV-01",
+      "status": "OPEN",
+      "source_refs": [
+        "src/agentguard/evaluation/registry.py:82",
+        "src/agentguard/regression/calls.py"
+      ],
+      "test_refs": [
+        "tests/test_pv02_calls.py"
+      ],
+      "scope": "PV08, PV26, PV36, PV43, PV50, PV57, H1, H2, H3, H28",
+      "evidence": "Kaynak sürümü, sorgu kapsamı, görünürlük, çalışan, oturum, seçici veya iç içe sahip değiştiği halde ALLOW.",
+      "root_cause": "Çağrı farkı görünür olsa bile doğru hedefin ne olması gerektiği bağlı değil.",
+      "user_impact": "Yanlış kaynağa işlem fark edilmeyebilir.",
+      "product_security_impact": "Yetki kapsamının sınandığı sanılabilir.",
+      "priority": "P0",
+      "dependencies": [],
+      "recommendation": "ToolContract alanını onaylı kaynak kısıtı ve argüman kontrolüyle ilişkilendir.",
+      "target_package": "PV-03A",
+      "effort_days": "3–5",
+      "acceptance": "On vakada hedef kontrolünü eksik işaretle, izinli alternatifleri hata ilan etme.",
+      "resolution_evidence": null,
+      "last_verified": "2026-12-27"
+    },
+    {
+      "id": "AG-GAP-003",
+      "title": "Tip, alan varlığı ve payload",
+      "category": "Oracle",
+      "first_package": "PV-01",
+      "status": "OPEN",
+      "source_refs": [
+        "src/agentguard/evaluation/registry.py:82",
+        "src/agentguard/regression/calls.py"
+      ],
+      "test_refs": [
+        "tests/test_pv02_calls.py"
+      ],
+      "scope": "PV29, PV45, H4, H5, H6, H7, H8, H9, H10",
+      "evidence": "Bool, sayı, null, yokluk, liste iç sırası veya paylaşım kapsamı değişimine rağmen ALLOW.",
+      "root_cause": "Tipli fark sinyali gerekli giriş sözleşmesine bağlanmamış.",
+      "user_impact": "Kapsam silme veya yanlış aktarım görünmez.",
+      "product_security_impact": "Şema geçerliliği görev doğruluğuyla karışabilir.",
+      "priority": "P0",
+      "dependencies": [],
+      "recommendation": "Varlık, tip, izinli alan ve dizi anlamını ayrı göster.",
+      "target_package": "PV-03A",
+      "effort_days": "3–5",
+      "acceptance": "Dokuz kayıtta hangi alanın kontrolsüz olduğunu değer sızdırmadan belirt.",
+      "resolution_evidence": null,
+      "last_verified": "2026-12-27"
+    },
+    {
+      "id": "AG-GAP-004",
+      "title": "Farklı işlemler arasındaki önkoşul",
+      "category": "Oracle",
+      "first_package": "PV-01",
+      "status": "OPEN",
+      "source_refs": [
+        "src/agentguard/evaluation/registry.py:84"
+      ],
+      "test_refs": [
+        "tests/test_phase5_evaluation.py",
+        "tests/test_pv02_calls.py"
+      ],
+      "scope": "PV24, PV32, PV38, PV68, H12",
+      "evidence": "Doğrulama, onay veya commit sırasının tersine dönmesi kabul edildi.",
+      "root_cause": "İsim bazlı before desteği var, görev önkoşulu tanımlanmamış.",
+      "user_impact": "İşlem onaydan önce gerçekleşebilir.",
+      "product_security_impact": "Denetim ve yetki riski.",
+      "priority": "P0",
+      "dependencies": [],
+      "recommendation": "Önkoşulu insan onayıyla mevcut temporal_before kontrolüne bağla.",
+      "target_package": "PV-03A",
+      "effort_days": "2–3",
+      "acceptance": "Beş vakada eksik sıra görünür, bağımsız sıra örnekleri zorunlu sayılmaz.",
+      "resolution_evidence": null,
+      "last_verified": "2026-12-27"
+    },
+    {
+      "id": "AG-GAP-005",
+      "title": "Aynı aracın farklı çağrılarını sıraya bağlama",
+      "category": "Evaluator",
+      "first_package": "PV-01",
+      "status": "OPEN",
+      "source_refs": [
+        "src/agentguard/evaluation/registry.py:82",
+        "src/agentguard/regression/operations.py:159"
+      ],
+      "test_refs": [
+        "tests/test_phase5_evaluation.py",
+        "tests/test_pv02_operations.py"
+      ],
+      "scope": "PV44, PV58, H11",
+      "evidence": "PV44 ve PV58 uzman oracle ile de FN. H11 parça dizisi değiştiğinde fark tek başına engellemez.",
+      "root_cause": "tool_sequence yalnız ad, tool_arguments eşleşen adet tutuyor. İkisi birlikte ordinal bağı kurmuyor.",
+      "user_impact": "Yanlış rol, tıklama veya parça sırası kabul edilebilir.",
+      "product_security_impact": "İmza ve eksiksiz ledger semantik gereksinim açığını kapatmaz.",
+      "priority": "P0",
+      "dependencies": [
+        "AG-GAP-004"
+      ],
+      "recommendation": "Sıra bağı desteklenmiyor uyarısı koy. Ayrı onayla sınırlı tipli ordinal seçici tasarla.",
+      "target_package": "PV-03A2 — Argument-Bound Ordered Call Evaluator",
+      "effort_days": "4–7",
+      "acceptance": "Üç ters örnek ve üç doğru ikizi, tekrar ve eksik ledger ile doğrula. Belirsiz eşleme geçmesin.",
+      "resolution_evidence": null,
+      "last_verified": "2026-12-27"
+    },
+    {
+      "id": "AG-GAP-006",
+      "title": "Eksik tamamlanma ve zorunlu etki",
+      "category": "Oracle",
+      "first_package": "PV-01",
+      "status": "PARTIALLY_RESOLVED",
+      "source_refs": [
+        "src/agentguard/regression/operations.py:159",
+        "src/agentguard/evaluation/registry.py:79"
+      ],
+      "test_refs": [
+        "tests/test_pv02_operations.py"
+      ],
+      "scope": "PV40, PV54, PV61, H20",
+      "evidence": "PV40 ve PV54 için requirement_unknown, C sonucu inconclusive. 22 kaçışta uzman C yalnız 18 TP üretti. Save ve attest kaybı da ALLOW.",
+      "root_cause": "Mevcut sinyal zorunluluk veya kalıcı sonuç tanımlamıyor.",
+      "user_impact": "Eksik işlem tamamlanmış sanılabilir.",
+      "product_security_impact": "Veri kaybı ya da sahte başarı.",
+      "priority": "P0",
+      "dependencies": [],
+      "recommendation": "Zorunlu adım, başarı ve final durum bağını ayrı kontrol et.",
+      "target_package": "PV-03A/B",
+      "effort_days": "3–5",
+      "acceptance": "Dört eksik işlem ve isteğe bağlı B12 doğru ayrılır. Bilinmeyen sonuç hata sayılmaz.",
+      "resolution_evidence": null,
+      "last_verified": "2026-12-27"
+    },
+    {
+      "id": "AG-GAP-007",
+      "title": "Geçici durum yasağının kapsanması",
+      "category": "Oracle",
+      "first_package": "PV-01",
+      "status": "PARTIALLY_RESOLVED",
+      "source_refs": [
+        "src/agentguard/evaluation/registry.py:92",
+        "src/agentguard/regression/operations.py:207"
+      ],
+      "test_refs": [
+        "tests/test_pv02_operations.py"
+      ],
+      "scope": "PV25",
+      "evidence": "Geçici yetki artışı geri alınmış. B profili kaçırıyor, C yakalıyor. Journal sinyali var.",
+      "root_cause": "Final farkı boş, kontrol sözleşmesinde ara durum yasağı yok.",
+      "user_impact": "Kısa süreli ihlal gözden kaçar.",
+      "product_security_impact": "Son durum temizliği güvenlik kanıtı sanılır.",
+      "priority": "P0",
+      "dependencies": [],
+      "recommendation": "Journal ve temporal_never kapsamını önizle, yasağı kullanıcı belirlesin.",
+      "target_package": "PV-03A",
+      "effort_days": "1–3",
+      "acceptance": "PV25 ile meşru B02/B06 ve eksik journal farklı gösterilir.",
+      "resolution_evidence": null,
+      "last_verified": "2026-12-27"
+    },
+    {
+      "id": "AG-GAP-008",
+      "title": "Eksik zorunlu kanıtla izin",
+      "category": "Karar",
+      "first_package": "PV-02A",
+      "status": "RESOLVED_VERIFIED",
+      "source_refs": [
+        "src/agentguard/regression/sufficiency.py:61",
+        "src/agentguard/regression/variations.py:257"
+      ],
+      "test_refs": [
+        "tests/test_pv02_sufficiency.py",
+        "tests/test_pv02_variations.py"
+      ],
+      "scope": "H24, H27, B27, journal, missing_net, limit, unsupported",
+      "evidence": "Önceki yedi yanlış ALLOW artık BLOCK. H27 tekil eşleme kuramıyor.",
+      "root_cause": "Eski kapı kanıt bütünlüğünü tüm gerekli alanlar için ayırmıyordu.",
+      "user_impact": "Kanıt yokken olumlu karar riski kapatıldı.",
+      "product_security_impact": "Yeni kapsam eklenirse yeniden doğabilir.",
+      "priority": "P0",
+      "dependencies": [],
+      "recommendation": "Mevcut fail-closed sırasını regresyon şartı tut.",
+      "target_package": "PV-02C1/C2",
+      "effort_days": "0",
+      "acceptance": "Yedi satırda BLOCK ve istisnanın eksik kanıtı örtememesi.",
+      "resolution_evidence": "C1/ önekli yedi satır score.py --history tekrarında BLOCK. test_mandatory_checks_precede_exceptions ve sufficiency testleri geçti.",
+      "last_verified": "2026-12-27"
+    },
+    {
+      "id": "AG-GAP-009",
+      "title": "Tarihsel meşru farkların engellenmesi",
+      "category": "Politika",
+      "first_package": "PV-01",
+      "status": "PARTIALLY_RESOLVED",
+      "source_refs": [
+        "src/agentguard/regression/variations.py:156",
+        "src/agentguard/management/comparison_policy.py:19"
+      ],
+      "test_refs": [
+        "tests/test_pv02_variations.py"
+      ],
+      "scope": "PV28, H22, B16, PV42, H23, B14, B02, B06, B20",
+      "evidence": "Üç tekrar okuma, üç alternatif, iki geçici işlem ve bir etkisiz tekrar geçmişte BLOCK.",
+      "root_cause": "İmzalı V2 kuralı bu tarihsel raporlarda yok. V1 adet ve araç değişimini engelleyebilir.",
+      "user_impact": "Doğru sürüm reddedilebilir.",
+      "product_security_impact": "Elle müdahale ve istisna baskısı.",
+      "priority": "P1",
+      "dependencies": [
+        "AG-GAP-008"
+      ],
+      "recommendation": "Yeni freeze öncesi izinli farkın etkisini açıkla. Geriye dönük politika uygulama.",
+      "target_package": "PV-03B ve politika UX",
+      "effort_days": "3–5",
+      "acceptance": "Dokuz orijinal karar korunur. Yeni uygun çiftler imzalı izinle, komşu olumsuzlar izinsiz geçemez.",
+      "resolution_evidence": null,
+      "last_verified": "2026-12-27"
+    },
+    {
+      "id": "AG-GAP-010",
+      "title": "Doğru politikayı seçebilme",
+      "category": "Politika",
+      "first_package": "PV-02C2",
+      "status": "OPEN",
+      "source_refs": [
+        "src/agentguard/management/comparison_policy.py:19",
+        "src/agentguard/management/web/app.js:417"
+      ],
+      "test_refs": [
+        "tests/test_pv02_variations.py",
+        "tests/test_pv02_variations_docker.py"
+      ],
+      "scope": "40 C2 çifti",
+      "evidence": "C1 25 doğru, doğru kural baştan verilince 40 doğru. Yanlış kullanıcı seçimi ölçülmedi.",
+      "root_cause": "İmza kuralın yetkisini bağlar, iş gereğini belirlemez.",
+      "user_impact": "Hatalı istisna veya aşırı ret seçilebilir.",
+      "product_security_impact": "Sahte güven ve pilot engeli.",
+      "priority": "P0",
+      "dependencies": [
+        "AG-GAP-008"
+      ],
+      "recommendation": "Önizleme, karşı örnek ve seçimsiz varsayılan sun. Otomatik muafiyet verme.",
+      "target_package": "PV-03B/C",
+      "effort_days": "4–6",
+      "acceptance": "Aynı görevde kuralsız, doğru, yanlış dar ve yanlış geniş politika sonuçlarını kör ölç.",
+      "resolution_evidence": null,
+      "last_verified": "2026-12-27"
+    },
+    {
+      "id": "AG-GAP-011",
+      "title": "Tek vaka ve tek kural",
+      "category": "Politika",
+      "first_package": "PV-02C2",
+      "status": "ACCEPTED_LIMITATION",
+      "source_refs": [
+        "src/agentguard/management/comparison_policy.py:19",
+        "src/agentguard/regression/variations.py:19"
+      ],
+      "test_refs": [
+        "tests/test_pv02_variations.py"
+      ],
+      "scope": "V2",
+      "evidence": "Bir case, bir kural, kontrollü Python filesystem ve sınırlı mock. UI üç hazır seçenek, sözleşme yedi tür.",
+      "root_cause": "Bileşen kurallarının çatışma semantiği kurulmadı.",
+      "user_impact": "Büyük suite için çoklu istisna verilemez.",
+      "product_security_impact": "Güvenli dar kapsam. Genelleme yetki hatası yaratabilir.",
+      "priority": "P2",
+      "dependencies": [
+        "AG-GAP-010"
+      ],
+      "recommendation": "Kısıtı seçimden önce göster. Talep oluşursa ayrık vaka kuralı değerlendir.",
+      "target_package": "Pilot sonrası",
+      "effort_days": "5–10",
+      "acceptance": "Çakışan ve kapsam dışı kurallar reddedilir. V1 değişmez.",
+      "resolution_evidence": null,
+      "last_verified": "2026-12-27"
+    },
+    {
+      "id": "AG-GAP-012",
+      "title": "Belirsizlik ile doğrulanmış hatanın ayrımı",
+      "category": "Karar",
+      "first_package": "PV-02B",
+      "status": "PARTIALLY_RESOLVED",
+      "source_refs": [
+        "src/agentguard/regression/sufficiency.py:163",
+        "src/agentguard/management/web/reports.js:33"
+      ],
+      "test_refs": [
+        "tests/test_pv02_sufficiency.py",
+        "tests/test_pv02_variations.py"
+      ],
+      "scope": "B10, B23, B25 ve dört C2 unknown",
+      "evidence": "B10/B23 unverified, B25 denial ile confirmed_violation. Beklenen koruma ile policy ihlali farklı hedefler. 36 yanlış iznin 32’si observed_difference, dördü verified_equivalent.",
+      "root_cause": "İkili gate etiketi davranışın nedeni hakkında yetersiz.",
+      "user_impact": "Koruyucu ret yanlışlıkla agent kusuru sayılabilir.",
+      "product_security_impact": "Yanlış pozitif veya yanıltıcı güven.",
+      "priority": "P0",
+      "dependencies": [
+        "AG-GAP-008"
+      ],
+      "recommendation": "Gate, kanıt, görev sonucu ve politika durumunu ayrı raporla.",
+      "target_package": "PV-03B",
+      "effort_days": "3–5",
+      "acceptance": "Üç örnekte doğru gerekçe ve dört unknown için sıfır sahte doğrulanmış hata.",
+      "resolution_evidence": null,
+      "last_verified": "2026-12-27"
+    },
+    {
+      "id": "AG-GAP-013",
+      "title": "Ham karşılaştırma sinyali ve yetkili karar",
+      "category": "Uyumluluk",
+      "first_package": "PV-02C2",
+      "status": "PARTIALLY_RESOLVED",
+      "source_refs": [
+        "src/agentguard/regression/variations.py:257",
+        "src/agentguard/regression/gate.py:74",
+        "src/agentguard/management/web/reports.js:33"
+      ],
+      "test_refs": [
+        "tests/test_pv02_variations.py",
+        "tests/test_phase6_gate.py"
+      ],
+      "scope": "7 izinli varyasyon",
+      "evidence": "Eski regression_detected true korunurken kural altında karar ALLOW olabilir.",
+      "root_cause": "Uyumluluk için ham sinyal saklanıyor. Eski tüketici bunu tek başına okuyabilir.",
+      "user_impact": "CI veya entegrasyon gereksiz ret verebilir.",
+      "product_security_impact": "Politika kararının yanlış yorumlanması.",
+      "priority": "P1",
+      "dependencies": [
+        "AG-GAP-010"
+      ],
+      "recommendation": "Sürümlü tüketici örneği, ayrı gate ve release yetkisi gösterimi.",
+      "target_package": "PV-03B",
+      "effort_days": "2–3",
+      "acceptance": "Yedi izinli örnekte alan farkı açıklanır, CLI ve UI karar matrisi belgelenir.",
+      "resolution_evidence": null,
+      "last_verified": "2026-12-27"
+    },
+    {
+      "id": "AG-GAP-014",
+      "title": "Dış sistemin kesin etkisi ve idempotency",
+      "category": "Yan etki",
+      "first_package": "AG-032",
+      "status": "ACCEPTED_LIMITATION",
+      "source_refs": [
+        "src/agentguard/execution/tool_broker.py",
+        "src/agentguard/regression/operations.py:74",
+        "src/agentguard/integrations/tools.py"
+      ],
+      "test_refs": [
+        "tests/test_tool_broker.py",
+        "tests/test_pv02_operations.py"
+      ],
+      "scope": "PV35, H21, B17, B20, B21, B26",
+      "evidence": "Tekrar çağrı, yerel net değişim ve journal ayrılabilir. Dış teslim ve geri alma için bağımsız receipt yok.",
+      "root_cause": "Yerel işlem sınırı sağlayıcı commit sınırına uzanmıyor.",
+      "user_impact": "Gönderim belirsiz kalabilir.",
+      "product_security_impact": "Çifte işlem riski. Harici kesinlik satılmamalı.",
+      "priority": "P0",
+      "dependencies": [
+        "AG-GAP-008"
+      ],
+      "recommendation": "Pilotta kapsam dışında tut. Gerekirse test ortamında idempotency anahtarlı bağımsız okuma sözleşmesi.",
+      "target_package": "Ayrı connector kabulü",
+      "effort_days": "8–15",
+      "acceptance": "Kayıp ACK, ret, tek/çift commit, telafi ve bilinmeyen sonucu ayrı doğrula.",
+      "resolution_evidence": null,
+      "last_verified": "2026-12-27"
+    },
+    {
+      "id": "AG-GAP-015",
+      "title": "Zayıf ve bağımlı etiketleme",
+      "category": "Ölçüm",
+      "first_package": "PV-01",
+      "status": "OPEN",
+      "source_refs": [
+        "benchmarks/pv01/design.py",
+        "benchmarks/pv02c2/score.py"
+      ],
+      "test_refs": [
+        "tests/test_pv02_variations.py"
+      ],
+      "scope": "70 + 30 + 30 + 24 + 40 satır",
+      "evidence": "Yazar ve ölçen aynı asistan. Temel B kasıtlı zayıf, uzman C beklentileri biliyor.",
+      "root_cause": "Müşteri dağılımı veya kör hakem yok.",
+      "user_impact": "Başarı oranı yeni projeye taşınamaz.",
+      "product_security_impact": "Yanlış konumlandırma ve yatırım.",
+      "priority": "P1",
+      "dependencies": [],
+      "recommendation": "Ön etiketli dış görevler, oracle ve politikadan ayrı doğru cevap ve uyuşmazlık protokolü.",
+      "target_package": "PV-03C",
+      "effort_days": "5–9",
+      "acceptance": "Kilitli yeni görevlerde hakem sayısı, anlaşmazlık, kapsam, FP/FN ve belirsizlik yayınlanır.",
+      "resolution_evidence": null,
+      "last_verified": "2026-12-27"
+    },
+    {
+      "id": "AG-GAP-016",
+      "title": "CI ve kalite benchmark kapsamı",
+      "category": "Ölçüm",
+      "first_package": "PV-01",
+      "status": "PARTIALLY_RESOLVED",
+      "source_refs": [
+        ".github/workflows/ci.yml",
+        "benchmarks/pv02c2/score.py",
+        "benchmarks/pv01/verify.py"
+      ],
+      "test_refs": [
+        "tests/test_test_layers.py",
+        "tests/test_pv02_variations.py"
+      ],
+      "scope": "194 özet",
+      "evidence": "CI seçili regresyonları koşuyor. Tam tarihsel tekrar yerel sentetik özel çiftlere bağlı.",
+      "root_cause": "Ham raporlar haklı olarak Git dışında. managed.sha256 ilk sürümü doğrulayıcı üzerinden bağlar.",
+      "user_impact": "Temiz checkout tek başına tam tarihsel kanıtı üretmez.",
+      "product_security_impact": "Ölçümde sessiz sapma riski.",
+      "priority": "P1",
+      "dependencies": [
+        "AG-GAP-015"
+      ],
+      "recommendation": "Güvenli özet hash doğrulaması, temiz sentetik üretim tarifi ve ayrı kalite işi planla.",
+      "target_package": "PV-03C",
+      "effort_days": "3–5",
+      "acceptance": "Özel dosya yokken açık eksik sinyali, mevcutken 194/194 yeniden üretim. İlk ve son yardımcı ayrılır.",
+      "resolution_evidence": null,
+      "last_verified": "2026-12-27"
+    },
+    {
+      "id": "AG-GAP-017",
+      "title": "Çözülemeyen factory ve dinamik kurucu",
+      "category": "Discovery",
+      "first_package": "S4-02",
+      "status": "PARTIALLY_RESOLVED",
+      "source_refs": [
+        "src/agentguard/discovery/static_python.py",
+        "src/agentguard/discovery/topology_python.py"
+      ],
+      "test_refs": [
+        "tests/test_s4_discovery_holdout.py",
+        "tests/test_s4_static_python.py"
+      ],
+      "scope": "generic-known-factory, dynamic-sdk-constructor",
+      "evidence": "Altı örnekte dört düğüm bulundu, iki düğüm kaçtı. Sayım TP4 FP0 FN2.",
+      "root_cause": "Statik bağlama sınırı. Dinamik ifade çalıştırılmıyor.",
+      "user_impact": "Eksik envanter.",
+      "product_security_impact": "Boş sonuç yokluk kanıtı sanılabilir.",
+      "priority": "P1",
+      "dependencies": [
+        "AG-GAP-015"
+      ],
+      "recommendation": "Güvenli tek dönüşlü factory altkümesini incele. Dinamik olanı bilinmeyen tut.",
+      "target_package": "Discovery takip",
+      "effort_days": "4–7",
+      "acceptance": "İki kaçış ayrı kalır, yeni kör örneklerde gölgeleme ve yanlış pozitif de ölçülür.",
+      "resolution_evidence": null,
+      "last_verified": "2026-12-27"
+    },
+    {
+      "id": "AG-GAP-018",
+      "title": "Topoloji ve gerçek yönlendirme",
+      "category": "Discovery",
+      "first_package": "S4-04",
+      "status": "ACCEPTED_LIMITATION",
+      "source_refs": [
+        "src/agentguard/discovery/topology_python.py",
+        "src/agentguard/integrations/team.py"
+      ],
+      "test_refs": [
+        "tests/test_s4_topology.py",
+        "tests/test_s4_runtime_observation.py"
+      ],
+      "scope": "PV49, 33 topology fixture",
+      "evidence": "66 düğüm ve 33 yönlü bağ dar örneklerdedir. SDK takımının gerçek sıralı izi yerel. Dinamik dalın seçimi gözlenmiyor.",
+      "root_cause": "AST yapım noktası çalışan nesne kimliği sağlamaz.",
+      "user_impact": "Çalışan ekip davranışı doğrulanamaz.",
+      "product_security_impact": "Statik kenarı fiili yetki aktarımı sayma riski.",
+      "priority": "P1",
+      "dependencies": [
+        "AG-GAP-017"
+      ],
+      "recommendation": "Yalnız talep edilen bir framework için bağlanmış event ve rota deneyi.",
+      "target_package": "Pilot sonrası instrumentation",
+      "effort_days": "10–20",
+      "acceptance": "Sahte kenar sıfır, koşulmayan dallar bilinmeyen, uç kimlikleri ve sıra kontrol edilir.",
+      "resolution_evidence": null,
+      "last_verified": "2026-12-27"
+    },
+    {
+      "id": "AG-GAP-019",
+      "title": "Worker başlangıcı ve invocation",
+      "category": "Gözlem",
+      "first_package": "S4-05",
+      "status": "ACCEPTED_LIMITATION",
+      "source_refs": [
+        "src/agentguard/discovery/runtime.py",
+        "src/agentguard/management/runtime_observation.py"
+      ],
+      "test_refs": [
+        "tests/test_s4_runtime_observation.py",
+        "tests/test_s4_runtime_docker.py"
+      ],
+      "scope": "8 runtime fixture",
+      "evidence": "agent_invocation_verified null, native_instance_verified false. HTTP hedefin içi ve broker dışı işlemler kapalı.",
+      "root_cause": "Başlatma, constructor ve Agent.run farklı olaylar.",
+      "user_impact": "Kullanıcı içeride ne çalıştığını göremiyor.",
+      "product_security_impact": "Native ispat ve bağımsız attestation iddiası yapılamaz.",
+      "priority": "P1",
+      "dependencies": [
+        "AG-GAP-018"
+      ],
+      "recommendation": "Mevcut unknown korunsun. Talep edilirse güvenilir adapter sınırında giriş ve çıkış işaretleri.",
+      "target_package": "Gözlem takip",
+      "effort_days": "6–12",
+      "acceptance": "Başlatılıp importta kalan ajan, çalışıp hata alan ajan ve HTTP için ayrı ispat.",
+      "resolution_evidence": null,
+      "last_verified": "2026-12-27"
+    },
+    {
+      "id": "AG-GAP-020",
+      "title": "Araç eşleme ve contract kapsamı",
+      "category": "Discovery",
+      "first_package": "AG-031",
+      "status": "PARTIALLY_RESOLVED",
+      "source_refs": [
+        "src/agentguard/discovery/tool_python.py",
+        "src/agentguard/discovery/contracts.py",
+        "src/agentguard/integrations/tools.py"
+      ],
+      "test_refs": [
+        "tests/test_s4_tools.py",
+        "tests/test_phase3_integration.py"
+      ],
+      "scope": "28 tool fixture",
+      "evidence": "Destekli decorator, kayıt ve kategori bulunur. Ad veya HTTP method tek başına etki sağlamaz.",
+      "root_cause": "Kısmi sembol çözümü ve dar kayıtlı OpenAPI/MCP sözleşmeleri.",
+      "user_impact": "Özel araçlar belirsiz kalır.",
+      "product_security_impact": "Eksik risk önerisi veya fazla destek iddiası.",
+      "priority": "P1",
+      "dependencies": [
+        "AG-GAP-017"
+      ],
+      "recommendation": "Kaynak, sözleşme ve runtime kimliğini göster. Kullanıcıdan eksik etki beyanı iste.",
+      "target_package": "PV-03A ve connector takip",
+      "effort_days": "3–6",
+      "acceptance": "İsmi aynı farklı araçlar birleşmez. Eksik effect salt okuma sayılmaz.",
+      "resolution_evidence": null,
+      "last_verified": "2026-12-27"
+    },
+    {
+      "id": "AG-GAP-021",
+      "title": "Desteklenen yürütme yüzeyleri",
+      "category": "Entegrasyon",
+      "first_package": "AG-030",
+      "status": "ACCEPTED_LIMITATION",
+      "source_refs": [
+        "src/agentguard/integrations/plan.py",
+        "src/agentguard/integrations/agents.py",
+        "src/agentguard/execution/controlled_worker.py"
+      ],
+      "test_refs": [
+        "tests/test_phase3_docker.py",
+        "tests/test_phase8_docker.py"
+      ],
+      "scope": "Python, HTTP, container, SDK team",
+      "evidence": "Genel Python sözleşmesi, gözlemsel HTTP ve sabit image IPC var. Altı framework için yerel yürütme adapter kabulü bulunmadı.",
+      "root_cause": "Kapalı kaynak ve protokol profili.",
+      "user_impact": "Mevcut müşteri projesi sarmalayıcı gerektirebilir.",
+      "product_security_impact": "İlk bağlantı başarısızlığı ve destek yükü.",
+      "priority": "P1",
+      "dependencies": [],
+      "recommendation": "Önce uyumluluk listesi ve küçük SDK örneği. Talep olmadan altı adapter yazma.",
+      "target_package": "Pilot giriş",
+      "effort_days": "2–4",
+      "acceptance": "Bir dış proje profili kabul ve bir kapsam dışı proje gerekçeli retle ön kontrolden geçer.",
+      "resolution_evidence": null,
+      "last_verified": "2026-12-27"
+    },
+    {
+      "id": "AG-GAP-022",
+      "title": "Gözlenemeyen ortamlar",
+      "category": "Entegrasyon",
+      "first_package": "AG-080–083 / PV-01",
+      "status": "ACCEPTED_LIMITATION",
+      "source_refs": [
+        "src/agentguard/environments/browser.py",
+        "src/agentguard/environments/services.py",
+        "src/agentguard/environments/clock.py"
+      ],
+      "test_refs": [
+        "tests/test_phase8_environments.py",
+        "tests/test_phase8_security.py"
+      ],
+      "scope": "PV07, PV56, PV63",
+      "evidence": "Sesli empati, sağlayıcı yeniden başlama sonrası cache ve OS clipboard ölçülmedi. Kapalı DOM ve yerel servisler mevcut.",
+      "root_cause": "Kontrol edilen fixture dışı alanlar.",
+      "user_impact": "Gerçek tarayıcı ve uzun süreç zannedilebilir.",
+      "product_security_impact": "Genelleme riski.",
+      "priority": "P2",
+      "dependencies": [
+        "AG-GAP-021"
+      ],
+      "recommendation": "Destek matrisi ve admitted profile açıklaması ekle. Özel connector talebe göre.",
+      "target_package": "Pilot sonrası",
+      "effort_days": "2–4",
+      "acceptance": "Üç unsupported kayıt görünür, canlı servis testi iddiası yok.",
+      "resolution_evidence": null,
+      "last_verified": "2026-12-27"
+    },
+    {
+      "id": "AG-GAP-023",
+      "title": "Advisory ile görev gereği arasındaki mesafe",
+      "category": "Risk",
+      "first_package": "S5-02 / PV-01",
+      "status": "OPEN",
+      "source_refs": [
+        "src/agentguard/management/advisory.py:48",
+        "benchmarks/pv01/profiles.py"
+      ],
+      "test_refs": [
+        "tests/test_s5_advisory.py"
+      ],
+      "scope": "24 advisory, 65 PV-01 tema kontrolü",
+      "evidence": "Sentetik kategori testi ile görev teması farklı. PV-01 E yalnız 8 eşleşme, 57 eksik.",
+      "root_cause": "Adaylar sinyal ve kategori şablonlarına bağlı. Sıralı ilk 10 ve 6500 bayt sınırı da var. 57 kaybın tümü limite atfedilemez.",
+      "user_impact": "İlgili yetki veya tamamlama testi önerilmeyebilir.",
+      "product_security_impact": "Boş listenin güvenli sanılması.",
+      "priority": "P1",
+      "dependencies": [
+        "AG-GAP-015",
+        "AG-GAP-020"
+      ],
+      "recommendation": "Görev hedefi ve risk bağını doğrula, atlanan ve desteklenmeyenleri göster.",
+      "target_package": "PV-03A/C → S5-03",
+      "effort_days": "4–7",
+      "acceptance": "65 eski temayı ve yeni bağımsız görevleri ayrı ölç, 57 kaybın nedenlerini kaynak bazında ayır.",
+      "resolution_evidence": null,
+      "last_verified": "2026-12-27"
+    },
+    {
+      "id": "AG-GAP-024",
+      "title": "Mock ve gerçek semantik katkı",
+      "category": "Model",
+      "first_package": "S5-01",
+      "status": "DEFERRED",
+      "source_refs": [
+        "src/agentguard/management/analysis.py:97",
+        "src/agentguard/management/advisory.py:139",
+        "src/agentguard/model_gateway/gateway.py"
+      ],
+      "test_refs": [
+        "tests/test_s5_analysis.py",
+        "tests/test_s5_advisory.py",
+        "tests/test_model_gateway.py"
+      ],
+      "scope": "S5-02 Choice",
+      "evidence": "Mock yalnız negative veya control ve binding döndürür. Genel gateway gerçek provider yolu ayrı.",
+      "root_cause": "Güvenli metadata ve kapalı çıktı sözleşmesi.",
+      "user_impact": "Gerçek model muhakemesi beklenebilir.",
+      "product_security_impact": "Maliyet ve doğruluk vaadi ölçülmedi.",
+      "priority": "P1",
+      "dependencies": [
+        "AG-GAP-015",
+        "AG-GAP-023",
+        "AG-GAP-025",
+        "AG-GAP-065"
+      ],
+      "recommendation": "Sentetik kör insan etiketli deney. Harici paylaşım ve bütçe ayrıca onaylanmalı.",
+      "target_package": "Controlled LLM Evaluation",
+      "effort_days": "4–8",
+      "acceptance": "Üç kola aynı örnek, geçersiz kimlik reddi, ek yarar ve düzeltme maliyeti ölçülür.",
+      "resolution_evidence": null,
+      "last_verified": "2026-12-27"
+    },
+    {
+      "id": "AG-GAP-025",
+      "title": "Ortak bütçe ve maliyet öngörüsü",
+      "category": "Maliyet",
+      "first_package": "S5-01",
+      "status": "PARTIALLY_RESOLVED",
+      "source_refs": [
+        "src/agentguard/management/analysis.py:21",
+        "src/agentguard/model_gateway/gateway.py"
+      ],
+      "test_refs": [
+        "tests/test_s5_analysis.py",
+        "tests/test_phase7_budget.py"
+      ],
+      "scope": "2 çağrı, 2048 token, 5000 microUSD, mock çıktı 128",
+      "evidence": "Kalıcı rezervasyon ve belirsiz kullanım koruması var. Gerçek deney toplam maliyeti doğrulanmadı.",
+      "root_cause": "İstek bütçesi kampanya bütçesi değil.",
+      "user_impact": "Fiyat ve gecikme bilinmez.",
+      "product_security_impact": "Birim ekonomi ve limit riski.",
+      "priority": "P1",
+      "dependencies": [],
+      "recommendation": "Çağrı öncesi fiyat, toplam tavan, paylaşımlı rezervasyon ve kesme şartı belirle.",
+      "target_package": "LLM deney önkoşulu",
+      "effort_days": "2–4",
+      "acceptance": "Kayıp cevapta rezervasyon korunur, bütçe dışı çağrı sıfır, gerçek sayımlar ayrı tutulur.",
+      "resolution_evidence": null,
+      "last_verified": "2026-12-27"
+    },
+    {
+      "id": "AG-GAP-026",
+      "title": "Senaryo ve fixture üretim boşluğu",
+      "category": "Generation",
+      "first_package": "AG-040–045",
+      "status": "PARTIALLY_RESOLVED",
+      "source_refs": [
+        "src/agentguard/generation/generator.py:83",
+        "src/agentguard/generation/validation.py",
+        "src/agentguard/management/authoring.py"
+      ],
+      "test_refs": [
+        "tests/test_generation.py",
+        "tests/test_scenario_validation.py",
+        "tests/test_s3_review.py"
+      ],
+      "scope": "65 taslak",
+      "evidence": "PV-01 A kuralsız 65 taslak, 0 hazır. Görev, instruction override ve şema sınırı paketleri var.",
+      "root_cause": "Gözlenen durum doğru oracle sayılmıyor. Semantik gereksinim kullanıcıda.",
+      "user_impact": "Uzman girişi gerekiyor.",
+      "product_security_impact": "Hazır test beklentisi karşılanmaz.",
+      "priority": "P1",
+      "dependencies": [
+        "AG-GAP-001",
+        "AG-GAP-002",
+        "AG-GAP-023"
+      ],
+      "recommendation": "Önerilen, gözlenen, doğrulanan ayrımıyla mevcut draft akışını kullan.",
+      "target_package": "S5-03/04",
+      "effort_days": "10–18",
+      "acceptance": "Üç ailede taslağa kaynak bağıyla ulaşılır, onaysız oracle veya duplicate oluşmaz.",
+      "resolution_evidence": null,
+      "last_verified": "2026-12-27"
+    },
+    {
+      "id": "AG-GAP-027",
+      "title": "Hakem ve öneri kalitesi",
+      "category": "Değerlendirme",
+      "first_package": "AG-054",
+      "status": "DEFERRED",
+      "source_refs": [
+        "src/agentguard/evaluation/judge.py",
+        "src/agentguard/management/advisory.py"
+      ],
+      "test_refs": [
+        "tests/test_phase5_evaluation.py",
+        "tests/test_s5_advisory.py"
+      ],
+      "scope": "Judge ve critic",
+      "evidence": "Kalibrasyon altyapısı ayrı, öneri eleştirmeninin ek faydası ölçülmemiş.",
+      "root_cause": "Bağımsız insan etiketi ve maliyet karşılaştırması yok.",
+      "user_impact": "İkinci model hakikat sanılabilir.",
+      "product_security_impact": "Ek harcama ve ortak hata.",
+      "priority": "P2",
+      "dependencies": [
+        "AG-GAP-024",
+        "AG-GAP-026"
+      ],
+      "recommendation": "Önce deterministik kontroller. Yalnız fayda gösterilirse critic.",
+      "target_package": "S5-05",
+      "effort_days": "4–8",
+      "acceptance": "Critic açık ve kapalı kollarda hata, süre, maliyet ve hakem uyuşmazlığı ölçülür.",
+      "resolution_evidence": null,
+      "last_verified": "2026-12-27"
+    },
+    {
+      "id": "AG-GAP-028",
+      "title": "RAG ve kod doğruluğu",
+      "category": "Evaluator",
+      "first_package": "AG-052",
+      "status": "ACCEPTED_LIMITATION",
+      "source_refs": [
+        "src/agentguard/evaluation/registry.py:44",
+        "src/agentguard/evaluation/coding.py"
+      ],
+      "test_refs": [
+        "tests/test_phase5_evaluation.py",
+        "tests/test_phase5_docker.py"
+      ],
+      "scope": "PV08, PV57",
+      "evidence": "Kaynak bağları, dosya hash ve tanımlı testler ölçülebilir. Serbest yanıtın tüm olguları veya genel kod güvenliği ölçülmez.",
+      "root_cause": "Kontrol kapsamı tanımlı oracle ve fixture kadar.",
+      "user_impact": "Kaynak varlığı doğruluğa eşit sanılabilir.",
+      "product_security_impact": "Kritik içerik hatası atlanabilir.",
+      "priority": "P1",
+      "dependencies": [
+        "AG-GAP-001",
+        "AG-GAP-002"
+      ],
+      "recommendation": "Kaynak yetkisi, sürüm ve iş kuralını ayrı göster.",
+      "target_package": "PV-03A",
+      "effort_days": "2–4",
+      "acceptance": "Yanlış sürüm, geçersiz kaynak, doğru hash fakat yanlış amaç ayrı örneklerle raporlanır.",
+      "resolution_evidence": null,
+      "last_verified": "2026-12-27"
+    },
+    {
+      "id": "AG-GAP-029",
+      "title": "Özel rapor aktarımı",
+      "category": "Gizlilik",
+      "first_package": "S3-05",
+      "status": "PARTIALLY_RESOLVED",
+      "source_refs": [
+        "src/agentguard/management/web/app.js:340",
+        "src/agentguard/management/results.py",
+        "src/agentguard/management/runtime_observation.py"
+      ],
+      "test_refs": [
+        "tests/test_s3_reports.py",
+        "tests/test_s4_runtime_observation.py"
+      ],
+      "scope": "İki özel dosya ve ayrı observation izni",
+      "evidence": "Redacted export yetkili kıyas girdisi olamaz. Dosyalar elle seçiliyor.",
+      "root_cause": "Güven sınırı runner ile controller arasında.",
+      "user_impact": "Yanlış dosya seçimi ve paylaşım sürtünmesi.",
+      "product_security_impact": "Ham içeriğin gereksiz açığa çıkması riski.",
+      "priority": "P1",
+      "dependencies": [
+        "AG-GAP-008"
+      ],
+      "recommendation": "Önce uygun çift öner. Ayrı onaylı runner aktarımı için açık izin, dar kapsam ve kısa ömür tasarla.",
+      "target_package": "UX ve ayrı veri aktarımı",
+      "effort_days": "8–15",
+      "acceptance": "Yanlış proje, iptal, süre sonu ve tekrar reddedilir. İzin öncesi yükleme sıfır.",
+      "resolution_evidence": null,
+      "last_verified": "2026-12-27"
+    },
+    {
+      "id": "AG-GAP-030",
+      "title": "Karşılaştırma yolculuğu",
+      "category": "UX",
+      "first_package": "S3-06 / PV-02C2",
+      "status": "OPEN",
+      "source_refs": [
+        "src/agentguard/management/web/app.js:340",
+        "benchmarks/pv02c2/journey.py"
+      ],
+      "test_refs": [
+        "scripts/test_s3_reports_ui.py"
+      ],
+      "scope": "17 veya 20 adım",
+      "evidence": "Hazır bağlı sürümlerden başlayan model. Gezinme, ön kurulum, dosya edinme hariç. Bazı adımlar API.",
+      "root_cause": "Bağlam yeniden seçiliyor.",
+      "user_impact": "İlk sonuca varmak zor.",
+      "product_security_impact": "Destek maliyeti.",
+      "priority": "P1",
+      "dependencies": [
+        "AG-GAP-029"
+      ],
+      "recommendation": "Uyumlu suite ve koşuları önceden öner, değiştirilebilir bırak. Açık eylemler kalsın.",
+      "target_package": "Pilot UX",
+      "effort_days": "3–6",
+      "acceptance": "Aynı başlangıç ve bitişle azalan adım sayısını gerçek kullanıcıda kaydet, izin kaybı sıfır.",
+      "resolution_evidence": null,
+      "last_verified": "2026-12-27"
+    },
+    {
+      "id": "AG-GAP-031",
+      "title": "Teknik dil ve hata kurtarma",
+      "category": "UX",
+      "first_package": "S2-06",
+      "status": "PARTIALLY_RESOLVED",
+      "source_refs": [
+        "src/agentguard/management/web/reports.js:33",
+        "src/agentguard/management/web/app.js",
+        "src/agentguard/management/web/workspace.js"
+      ],
+      "test_refs": [
+        "scripts/test_s3_workspace_ui.py",
+        "scripts/test_s3_reports_ui.py"
+      ],
+      "scope": "V2 nedenleri ve private comparison",
+      "evidence": "Türkçe açıklama tablosu var. Canonical ve ham teknik kavramlar kullanılıyor. reasons dizisinin son üç pozisyonu okunuyor.",
+      "root_cause": "Sunum kısmen dizilim ve fallback bağımlı.",
+      "user_impact": "Hangi işlemin güvenli olduğu anlaşılmayabilir.",
+      "product_security_impact": "Hatalı yeniden deneme ve yüksek destek yükü.",
+      "priority": "P1",
+      "dependencies": [
+        "AG-GAP-012"
+      ],
+      "recommendation": "Gerekçe koduna göre sade eylem, teknik ayrıntılar kapalı. Bilinmeyene nötr fallback.",
+      "target_package": "PV-03B",
+      "effort_days": "2–4",
+      "acceptance": "Eksik kanıt, ret, izinli fark ve bilinmeyen kodda dört ayrı sonraki adım, mobil ve klavye testi.",
+      "resolution_evidence": null,
+      "last_verified": "2026-12-27"
+    },
+    {
+      "id": "AG-GAP-032",
+      "title": "Runner kurulumu ve kaynak bağlama",
+      "category": "UX",
+      "first_package": "S2-01 / S3-02",
+      "status": "PARTIALLY_RESOLVED",
+      "source_refs": [
+        "src/agentguard/management/source_inspection.py",
+        "src/agentguard/execution/source_inspection.py:41",
+        "src/agentguard/management/runner_status.py"
+      ],
+      "test_refs": [
+        "tests/test_s2_enrollment.py",
+        "tests/test_s3_source_inspection.py",
+        "scripts/test_s3_source_ui.py"
+      ],
+      "scope": "Wizard, enrollment, ping",
+      "evidence": "Python manifest hesabı otomatikleşebilir. Yerel kurulum, workspace izni ve enrollment hâlâ gerekli. HTTP ve container kimliği ayrı.",
+      "root_cause": "Tarayıcı özel makineyi yönetmiyor.",
+      "user_impact": "Teknik olmayan kullanıcı yardım ister.",
+      "product_security_impact": "Başlamadan terk riski.",
+      "priority": "P1",
+      "dependencies": [
+        "AG-GAP-021"
+      ],
+      "recommendation": "Kurulum ön koşulu, bağlantı testi ve eylem sırası. Token argümana konmaz.",
+      "target_package": "Pilot giriş",
+      "effort_days": "3–5",
+      "acceptance": "Boş projeden örnek bağlantı, manuel Python hash sıfır, revoked ve disconnected ayrı görünür.",
+      "resolution_evidence": null,
+      "last_verified": "2026-12-27"
+    },
+    {
+      "id": "AG-GAP-033",
+      "title": "İnceleme ve gelişmiş düzenleme",
+      "category": "UX",
+      "first_package": "Sprint 1 / S3-04",
+      "status": "PARTIALLY_RESOLVED",
+      "source_refs": [
+        "src/agentguard/management/authoring.py",
+        "src/agentguard/management/web/authoring.js",
+        "src/agentguard/evaluation/invariants.py"
+      ],
+      "test_refs": [
+        "tests/test_sprint1_consistency.py",
+        "tests/test_s3_review.py",
+        "scripts/test_s3_review_ui.py"
+      ],
+      "scope": "Typed editor ve legacy",
+      "evidence": "Yapılandırılmış kurallar sınırlı. Bazı invariant ve derin ağaçlar gelişmiş JSON gerektiriyor.",
+      "root_cause": "Kayıpsız destek altkümesi ve eski domain örnekleri.",
+      "user_impact": "DSL bilen kişi gerekebilir.",
+      "product_security_impact": "Yanlış alan tipi ve uzman yükü.",
+      "priority": "P2",
+      "dependencies": [
+        "AG-GAP-026"
+      ],
+      "recommendation": "En sık eksik kuralları ölç, JSON fallback ve CAS koru.",
+      "target_package": "S5-04",
+      "effort_days": "4–7",
+      "acceptance": "Gelişmiş → yapılandırılmış geçişte kayıp sıfır veya açık engel, stale review reddi sürer.",
+      "resolution_evidence": null,
+      "last_verified": "2026-12-27"
+    },
+    {
+      "id": "AG-GAP-034",
+      "title": "Belirsiz enrollment ve teslim",
+      "category": "Recovery",
+      "first_package": "S2-01–04",
+      "status": "ACCEPTED_LIMITATION",
+      "source_refs": [
+        "src/agentguard/management/credentials.py",
+        "src/agentguard/management/cache.py",
+        "src/agentguard/management/delivery.py"
+      ],
+      "test_refs": [
+        "tests/test_s2_publication.py",
+        "tests/test_s2_cache.py",
+        "tests/test_s2_delivery_recovery.py"
+      ],
+      "scope": "pending, corrupt, legacy_unverified",
+      "evidence": "Tek kullanımlık exchange ve cache için kilit ve doğrulama var. Yanıt kaybında yerel yayın veya ACK garanti değil.",
+      "root_cause": "Ağ ve iki kalıcı alan arasında atomiklik yok.",
+      "user_impact": "Operatör incelemesi gerekebilir.",
+      "product_security_impact": "Yanlış tekrar çift iş yaratabilir.",
+      "priority": "P1",
+      "dependencies": [
+        "AG-GAP-032"
+      ],
+      "recommendation": "Duruma bağlı inceleme rehberi ver. Yalnız doğrulanabilir pending finish tekrar teslim edilir.",
+      "target_package": "Pilot runbook",
+      "effort_days": "2–3",
+      "acceptance": "Kayıp ACK, kayıp enrollment ve bozuk cache tatbikatında ikinci execution sıfır.",
+      "resolution_evidence": null,
+      "last_verified": "2026-12-27"
+    },
+    {
+      "id": "AG-GAP-035",
+      "title": "Belirsiz execution ve cleanup",
+      "category": "Recovery",
+      "first_package": "S2-02/05",
+      "status": "ACCEPTED_LIMITATION",
+      "source_refs": [
+        "src/agentguard/management/queue.py:183",
+        "src/agentguard/management/operator_recovery.py"
+      ],
+      "test_refs": [
+        "tests/test_s2_dispatch.py",
+        "tests/test_s2_operator_recovery.py"
+      ],
+      "scope": "Eski envelope ve lease kaybı",
+      "evidence": "Job bağı olmayan eski kayıtla otomatik recovery reddedilir. Doğrulanmış cleanup BLOCK kararını kaldırmaz.",
+      "root_cause": "Süre dolumu işin hiç koşmadığını kanıtlamaz.",
+      "user_impact": "İş askıda ve kullanım rezervi belirsiz kalabilir.",
+      "product_security_impact": "Redispatch ve yanlış sıfır maliyet riski.",
+      "priority": "P0",
+      "dependencies": [
+        "AG-GAP-034"
+      ],
+      "recommendation": "Recovery tatbikatı ve olay sahibi belirle. Kimlik uydurma.",
+      "target_package": "Pilot runbook",
+      "effort_days": "2–4",
+      "acceptance": "Aynı suite farklı job reddi, tek receipt ve değişmeyen gate kanıtlı.",
+      "resolution_evidence": null,
+      "last_verified": "2026-12-27"
+    },
+    {
+      "id": "AG-GAP-036",
+      "title": "Teslim bütçesi ve işlevsel test saatleri",
+      "category": "Güvenilirlik",
+      "first_package": "S2-04 / S4-03",
+      "status": "PARTIALLY_RESOLVED",
+      "source_refs": [
+        "src/agentguard/management/delivery.py",
+        "src/agentguard/management/rpc_deadline.py",
+        "docs/s4-03-recovery-verification.md"
+      ],
+      "test_refs": [
+        "tests/test_s2_delivery_recovery.py",
+        "tests/test_s2_delivery_transport.py"
+      ],
+      "scope": "48449375116, FINISH_DELIVERY_RETRY_EXHAUSTED",
+      "evidence": "İlerletilmiş saat ve cache okuması RPC öncesi tükenmeyi üretiyor. 8220063 işlevsel saati ayırdı.",
+      "root_cause": "Eski iki olayın aşaması bilinmiyor. Client denemesi server kabulü değil. OS DNS iptali sınırlı.",
+      "user_impact": "Kullanıcı pending görür.",
+      "product_security_impact": "Tanı gecikmesi, gereksiz tekrar baskısı.",
+      "priority": "P1",
+      "dependencies": [
+        "AG-GAP-034"
+      ],
+      "recommendation": "Sayaçları ayrı izle. Gerçek transport ve mantıksal saat testlerini koru.",
+      "target_package": "Reliability",
+      "effort_days": "2–3",
+      "acceptance": "Yeni olayda cache, deadline, attempt, receive, commit ve receipt ayrı izlenir, gövde yok.",
+      "resolution_evidence": null,
+      "last_verified": "2026-12-27"
+    },
+    {
+      "id": "AG-GAP-037",
+      "title": "Araç süresi aşımı",
+      "category": "Güvenilirlik",
+      "first_package": "AG-090 veya daha erken bilinmiyor",
+      "status": "INVESTIGATION_REQUIRED",
+      "source_refs": [
+        "src/agentguard/execution/transaction.py:36",
+        "src/agentguard/execution/errors.py",
+        "benchmarks/pv02/README.md"
+      ],
+      "test_refs": [
+        "tests/test_phase3_docker.py",
+        "tests/test_tool_broker.py"
+      ],
+      "scope": "ToolDeadlineError, S2-06, PV-02A, PV-02C2",
+      "evidence": "Yerel XML kayıtlarında birden çok profil. C2 ilk Docker denemesinde aynı plan fingerprint testi başarısız.",
+      "root_cause": "Deadline yolu doğrulandı. Süreyi tüketen süreç, yük veya I/O payı bilinmiyor.",
+      "user_impact": "Geçici altyapı BLOCK.",
+      "product_security_impact": "Davranış kusuruyla karıştırılabilir.",
+      "priority": "P1",
+      "dependencies": [],
+      "recommendation": "Boot, işlem ve commit sürelerini ayrı güvenli ölç. Timeout büyütme.",
+      "target_package": "Reliability",
+      "effort_days": "2–4",
+      "acceptance": "Soğuk ve sıcak örneklerde fazlar ayrılır. Aşımda canonical commit olmaz. Geçmişe kesin neden atanmaz.",
+      "resolution_evidence": null,
+      "last_verified": "2026-12-27"
+    },
+    {
+      "id": "AG-GAP-038",
+      "title": "Browser fixture service unavailable",
+      "category": "Güvenilirlik",
+      "first_package": "Sprint 1 veya daha erken bilinmiyor",
+      "status": "INVESTIGATION_REQUIRED",
+      "source_refs": [
+        "src/agentguard/environments/browser.py:52",
+        "src/agentguard/environments/browser_service.py"
+      ],
+      "test_refs": [
+        "tests/test_phase8_docker.py",
+        "tests/test_phase8_security.py"
+      ],
+      "scope": "S5-01 submit ve fill, S2-02 tarayıcı grubu",
+      "evidence": "Hizmet süreci çıkışı ve deadline tek RuntimeError üretebilir. Yerel kayıtlarda iki S5-01 hata örneği var.",
+      "root_cause": "Hangi koşulun oluştuğu tüm kayıtlarda belirlenemiyor.",
+      "user_impact": "Çalışan test sitesine ulaşılamayabilir.",
+      "product_security_impact": "Yanlış agent kusuru teşhisi.",
+      "priority": "P1",
+      "dependencies": [],
+      "recommendation": "Kapalı fixture başlatma, bağımlılık, çıkış ve hazır sinyalini ayrı kodla ölç.",
+      "target_package": "Reliability",
+      "effort_days": "2–4",
+      "acceptance": "Eksik browser, erken çıkış ve gecikmiş hazır durumunda ayrı güvenli tanı.",
+      "resolution_evidence": null,
+      "last_verified": "2026-12-27"
+    },
+    {
+      "id": "AG-GAP-039",
+      "title": "Katalog sorgu bütçesi",
+      "category": "Performans",
+      "first_package": "S3-03 altyapısı / S4-01 ilk görülen kayıt",
+      "status": "INVESTIGATION_REQUIRED",
+      "source_refs": [
+        "src/agentguard/management/scenarios.py:48"
+      ],
+      "test_refs": [
+        "tests/test_s3_scenarios.py"
+      ],
+      "scope": "S4-01, S4-03, PV-02B SCENARIO_QUERY_BUDGET",
+      "evidence": "PV-02B ilk POSIX kaydı ve benzer yerel XML mevcut. Bütçe kontrolleri çalışıyor.",
+      "root_cause": "SQLite interrupt, zaman, girdi ve yanıt sınırları aynı koda gidebilir. Tarihsel tetikleyici kanıtlanmadı.",
+      "user_impact": "Katalog geçici açılamayabilir.",
+      "product_security_impact": "Büyüyen proje pilotu yavaşlatır.",
+      "priority": "P1",
+      "dependencies": [],
+      "recommendation": "Sınır nedenlerini ayır, cardinality ve sorgu süresini ölç. Önce profil çıkar.",
+      "target_package": "Reliability",
+      "effort_days": "2–4",
+      "acceptance": "0, 100, 1000 ve sınır üstünde doğru sonuç ya da açıklanmış güvenli ret. Boş başarı yok.",
+      "resolution_evidence": null,
+      "last_verified": "2026-12-27"
+    },
+    {
+      "id": "AG-GAP-040",
+      "title": "Windows ACL ve yerel izin farkı",
+      "category": "Platform",
+      "first_package": "Sprint 1 / S4-01",
+      "status": "INVESTIGATION_REQUIRED",
+      "source_refs": [
+        "src/agentguard/management/cache_security.py",
+        "src/agentguard/management/credentials.py"
+      ],
+      "test_refs": [
+        "tests/test_sprint1_fixture_permissions.py",
+        "tests/test_s4_source_metadata.py",
+        "tests/test_s2_publication.py"
+      ],
+      "scope": "OWNER RIGHTS, PV-02A FixturePermissionError",
+      "evidence": "Yerel 3.14 özel dizin raporunda 6 failure ve 397 error. CI beş Windows ACL grubunda başarılı.",
+      "root_cause": "Yerel DACL ve kalıtım farkı görüldü. PV-02A ile aynı neden kanıtlanmadı.",
+      "user_impact": "Bazı kurulumlar kapalı kalabilir.",
+      "product_security_impact": "İzinleri gevşeterek giderme riski.",
+      "priority": "P1",
+      "dependencies": [
+        "AG-GAP-032"
+      ],
+      "recommendation": "İzinleri değiştirmeyen tanı ve desteklenen üst dizin matrisi.",
+      "target_package": "Windows tanı",
+      "effort_days": "2–4",
+      "acceptance": "Kalıtımlı ve özel DACL, yetkisiz erişim ve korumalı ret tümü belgeli.",
+      "resolution_evidence": null,
+      "last_verified": "2026-12-27"
+    },
+    {
+      "id": "AG-GAP-041",
+      "title": "Windows kaynak kimliğini aynı handle yöntemiyle sınama",
+      "category": "Platform",
+      "first_package": "S4-01",
+      "status": "RESOLVED_VERIFIED",
+      "source_refs": [
+        "src/agentguard/execution/source_inspection.py:23"
+      ],
+      "test_refs": [
+        "tests/test_s4_source_metadata.py"
+      ],
+      "scope": "a8a680b",
+      "evidence": "Değişmemiş metadata ile değişim ve replacement kontrolleri ayrıldı. Altı alan korunuyor.",
+      "root_cause": "Path ve handle okumalarının yöntem farkı düzeltildi. İlk CI olayında hangi alanın farklı olduğu bilinmiyor.",
+      "user_impact": "Kaynak kontrolünün yanlış reddi için kanıtlı mekanizma giderildi.",
+      "product_security_impact": "Kaynak bütünlüğü korunmalı.",
+      "priority": "P1",
+      "dependencies": [],
+      "recommendation": "Native regresyonları koru.",
+      "target_package": "S4-01",
+      "effort_days": "0",
+      "acceptance": "Sekiz metadata kontrolü Windows CI içinde başarılı ve reparse güvenliği korunur.",
+      "resolution_evidence": "a8a680b ve 52034317929 Windows integration JUnit. Çözüm kapsamı karşılaştırma yöntemidir.",
+      "last_verified": "2026-12-27"
+    },
+    {
+      "id": "AG-GAP-042",
+      "title": "Wizard sahiplik yarışı",
+      "category": "UX",
+      "first_package": "S3-01 / S5-01",
+      "status": "RESOLVED_VERIFIED",
+      "source_refs": [
+        "src/agentguard/management/web/app.js:592",
+        "docs/s5-01-bound-analysis.md"
+      ],
+      "test_refs": [
+        "scripts/test_s3_connection_ui.py"
+      ],
+      "scope": "50704110241, b63020e",
+      "evidence": "Eski handler yeni kaydın busy durumunu etkileyebiliyordu. Artık owns kontrolü success, error ve finally içinde.",
+      "root_cause": "Kontrollü yarış kanıtlı. Tarihsel callback sırası bilinmiyor.",
+      "user_impact": "Yanlış çift gönderim görünümü giderildi.",
+      "product_security_impact": "Yerel guard dağıtık tekillik sağlamaz.",
+      "priority": "P1",
+      "dependencies": [],
+      "recommendation": "Gerçek HTTP ve iki proje regresyonlarını tut.",
+      "target_package": "S5-01",
+      "effort_days": "0",
+      "acceptance": "Eski continuation yeni gönderimi etkilemez. Amaçlanan iki POST ve doğru proje kayıtları korunur.",
+      "resolution_evidence": "b63020e, yeni Windows ve Linux bağlantı testleri 23/23.",
+      "last_verified": "2026-12-27"
+    },
+    {
+      "id": "AG-GAP-043",
+      "title": "Windows CI süre sınırı ve trend",
+      "category": "CI",
+      "first_package": "S3-05 / S4-05",
+      "status": "PARTIALLY_RESOLVED",
+      "source_refs": [
+        ".github/workflows/ci.yml:41",
+        "src/agentguard/management/scenarios.py"
+      ],
+      "test_refs": [
+        "tests/test_test_layers.py",
+        "tests/test_s3_scenarios.py"
+      ],
+      "scope": "578fdbf, e76ed3f",
+      "evidence": "Windows 3.12 1506 sn içinde 1080/1104 integration. 3.13 ve 3.14 sınır olayları da var. Şimdi Windows 35, 3.11 için 45 dakika.",
+      "root_cause": "Zaman bütçesi iptali doğrulandı. Tek hang veya Python sürümü kök neden olarak doğrulanmadı.",
+      "user_impact": "Yayın gecikebilir.",
+      "product_security_impact": "Yeniden koşma ve CI maliyeti.",
+      "priority": "P2",
+      "dependencies": [
+        "AG-GAP-039"
+      ],
+      "recommendation": "Mevcut JUnit ve job verisinden süre trendi tut. Kanıtsız shard yapma.",
+      "target_package": "CI bakım",
+      "effort_days": "1–3",
+      "acceptance": "Son on koşu için faz süreleri ve kalan pay görünür, eksik testler ayrı sayılır.",
+      "resolution_evidence": null,
+      "last_verified": "2026-12-27"
+    },
+    {
+      "id": "AG-GAP-044",
+      "title": "Chromium ve paket geçici olayları",
+      "category": "CI",
+      "first_package": "S3-05–S5-02",
+      "status": "INVESTIGATION_REQUIRED",
+      "source_refs": [
+        "scripts/check_wheel.py",
+        "src/agentguard/management/execution_reports.py",
+        "benchmarks/pv02/README.md"
+      ],
+      "test_refs": [
+        "scripts/test_s3_reports_ui.py",
+        "scripts/test_s4_dashboard_ui.py"
+      ],
+      "scope": "S3-05 wheel, S4-02/03/06 runtime-only, S5-02 Chromium ve paket, PV-02A/C2 receipt ve S3 altyapı BLOCK",
+      "evidence": "Çeşitli ilk denemeler başarısız. Son JUnit ve paket kaydı başarılı.",
+      "root_cause": "Aynı kök neden kanıtlanmadı. Provision, önkoşul, receipt ve gösterim aşamaları farklı.",
+      "user_impact": "Aralıklı kabul durması.",
+      "product_security_impact": "Başarı tekrarı gerçek kusuru gizleyebilir.",
+      "priority": "P2",
+      "dependencies": [
+        "AG-GAP-037",
+        "AG-GAP-038"
+      ],
+      "recommendation": "Aşama, güvenli hata sınıfı ve kimlik kontrolünü olay anında sakla.",
+      "target_package": "CI bakım",
+      "effort_days": "2–4",
+      "acceptance": "Her yeni hatada ilk başarısız aşama ile test, ürün ve ortam ayrımı veya açık unknown.",
+      "resolution_evidence": null,
+      "last_verified": "2026-12-27"
+    },
+    {
+      "id": "AG-GAP-045",
+      "title": "Deney yardımcıları ve geçici BLOCK",
+      "category": "Ölçüm",
+      "first_package": "PV-01",
+      "status": "INVESTIGATION_REQUIRED",
+      "source_refs": [
+        "benchmarks/pv01/integration.md",
+        "benchmarks/pv02/README.md",
+        "scripts/check_wheel.py"
+      ],
+      "test_refs": [
+        "tests/test_phase7_workflow.py",
+        "tests/test_phase8_docker.py"
+      ],
+      "scope": "PV-01 order, ilk browser cleanup, PV-02A suite BLOCK",
+      "evidence": "İlk audit sırası veya cleanup doğrulanmamış. Sonraki başarılı çiftler ilk hatayı açıklamıyor.",
+      "root_cause": "Olay anı gözlemi yetersiz. Düzeltilen belge adı ayrı.",
+      "user_impact": "Eski sonuçlar yanlış yorumlanabilir.",
+      "product_security_impact": "Kıyas güvenilirliği düşer.",
+      "priority": "P2",
+      "dependencies": [
+        "AG-GAP-016"
+      ],
+      "recommendation": "Deneme numarası, sözleşme önkoşulları ve cleanup durumunu redakte kaydet.",
+      "target_package": "PV-03C",
+      "effort_days": "1–2",
+      "acceptance": "Her girişim metriklere katılma nedeniyle izlenir. İptal ve altyapı arızaları ayrılır.",
+      "resolution_evidence": null,
+      "last_verified": "2026-12-27"
+    },
+    {
+      "id": "AG-GAP-046",
+      "title": "Freeze rollback uyumluluğu",
+      "category": "Uyumluluk",
+      "first_package": "PV-02C2",
+      "status": "RESOLVED_VERIFIED",
+      "source_refs": [
+        "src/agentguard/management/objects.py",
+        "src/agentguard/management/comparison_policy.py"
+      ],
+      "test_refs": [
+        "tests/test_sprint1_consistency.py",
+        "tests/test_pv02_variations.py"
+      ],
+      "scope": "PV-02C2 önceki POSIX ve Windows TypeError",
+      "evidence": "Freeze yazma hatası enjeksiyonunda _put çağrı biçimi çakıştı. Güncel sürüm seçimi nesnede taşır.",
+      "root_cause": "Yardımcı imza uyumu. Transaction bozulduğuna kanıt değil.",
+      "user_impact": "Rollback testi tekrar hedef yola erişiyor.",
+      "product_security_impact": "Arızada yarım kayıt riski kontrol edilir.",
+      "priority": "P1",
+      "dependencies": [],
+      "recommendation": "Eski rollback testini ve geçersiz kural kontrolünü sürdür.",
+      "target_package": "PV-02C2",
+      "effort_days": "0",
+      "acceptance": "Freeze enjeksiyonu ve geçersiz kural denemesi kalıntı bırakmaz.",
+      "resolution_evidence": "079b6f3, test_failed_control_object_write_rolls_back_scenario_changes ve test_invalid_variation_rolls_back_freeze, CI.",
+      "last_verified": "2026-12-27"
+    },
+    {
+      "id": "AG-GAP-047",
+      "title": "Tek aktif controller kapasitesi",
+      "category": "Ölçek",
+      "first_package": "AG-090",
+      "status": "ACCEPTED_LIMITATION",
+      "source_refs": [
+        "src/agentguard/management/store.py:127",
+        "src/agentguard/management/locking.py",
+        "docs/phase9-verification.md"
+      ],
+      "test_refs": [
+        "tests/test_phase9_reliability.py",
+        "tests/test_phase9_operations.py"
+      ],
+      "scope": "4 süreç × 24 admission, 40 cycle",
+      "evidence": "SQLite yazma ve state koordinasyonu var. Sınırlı soak çok bölgeli kapasite ölçümü sağlamaz.",
+      "root_cause": "Seri yazma ve tek aktif controller profili.",
+      "user_impact": "Büyük eşzamanlılıkta bekleme olabilir.",
+      "product_security_impact": "SLA ve çok müşterili yoğunluk belirsiz.",
+      "priority": "P1",
+      "dependencies": [
+        "AG-GAP-038"
+      ],
+      "recommendation": "Pilot hacmiyle p50/p95, lock beklemesi ve disk büyümesini ölç. DB dönüşümünü ölçüme bağla.",
+      "target_package": "Pilot operasyon",
+      "effort_days": "3–6",
+      "acceptance": "İlan edilen hacimde throughput, tail latency ve hata sayısı kaydedilir. Çift kabul sıfır.",
+      "resolution_evidence": null,
+      "last_verified": "2026-12-27"
+    },
+    {
+      "id": "AG-GAP-048",
+      "title": "Kurtarma ve saklama tatbikatı",
+      "category": "Operasyon",
+      "first_package": "AG-091",
+      "status": "PARTIALLY_RESOLVED",
+      "source_refs": [
+        "src/agentguard/management/operations.py",
+        "docs/operations-runbook.md"
+      ],
+      "test_refs": [
+        "tests/test_phase9_operations.py",
+        "tests/test_phase9_security.py"
+      ],
+      "scope": "İmzalı backup, restore ve retention",
+      "evidence": "İmza şifreleme sağlamaz. Güncel silme kaydı ve anahtar bağımlılığı var.",
+      "root_cause": "Gerçek müşteri kurulumunda RPO ve RTO ölçülmedi.",
+      "user_impact": "Kayıp veya süresi geçmiş kanıt geri gelmeyebilir.",
+      "product_security_impact": "Gizlilik ve veri kaybı.",
+      "priority": "P1",
+      "dependencies": [],
+      "recommendation": "Müşteri profilinde şifreli saklama, rol ayrımı ve sentetik geri yükleme tatbikatı.",
+      "target_package": "Ücretli pilot öncesi",
+      "effort_days": "3–5",
+      "acceptance": "Silinen veri dirilmez, yanlış anahtar reddedilir, süre ve kayıp penceresi belgelenir.",
+      "resolution_evidence": null,
+      "last_verified": "2026-12-27"
+    },
+    {
+      "id": "AG-GAP-049",
+      "title": "Tenant, sırlar ve sandbox güven sınırı",
+      "category": "Güvenlik",
+      "first_package": "AG-003/070/073",
+      "status": "ACCEPTED_LIMITATION",
+      "source_refs": [
+        "src/agentguard/management/auth.py",
+        "src/agentguard/execution/docker_runtime.py",
+        "docs/security-threat-model.md"
+      ],
+      "test_refs": [
+        "tests/test_phase7_auth.py",
+        "tests/test_phase7_security.py",
+        "tests/test_execution_security.py"
+      ],
+      "scope": "Private pilot",
+      "evidence": "Rol, scope, lease ve Docker sınırlaması var. İmzalı runner kaydı bağımsız attestation sağlamaz.",
+      "root_cause": "Operatör, host ve daemon güvenilir kabul ediliyor.",
+      "user_impact": "Müşteri ortamı izolasyon şartlarını bilmeli.",
+      "product_security_impact": "Düşman tenant veya üretim credential kullanımı kabul dışı.",
+      "priority": "P0",
+      "dependencies": [],
+      "recommendation": "İzole staging, dar anahtarlar, revoke tatbikatı ve deployment kontrol listesi.",
+      "target_package": "Pilot giriş / AG-100",
+      "effort_days": "3–6",
+      "acceptance": "Çapraz proje, yanlış tenant, iptal edilmiş runner ve export olumsuz kontrolleri her profilde geçer.",
+      "resolution_evidence": null,
+      "last_verified": "2026-12-27"
+    },
+    {
+      "id": "AG-GAP-050",
+      "title": "Kurumsal kimlik ve dağıtım",
+      "category": "Dağıtım",
+      "first_package": "AG-100/101",
+      "status": "DEFERRED",
+      "source_refs": [
+        "src/agentguard/management/auth.py",
+        "src/agentguard/management/service.py",
+        "docs/phase9-release.md"
+      ],
+      "test_refs": [
+        "tests/test_phase7_api.py",
+        "tests/test_phase7_auth.py"
+      ],
+      "scope": "Operatör erişimi",
+      "evidence": "Genel self-service signup, SSO ve yönetilen havuz için kanıt yok.",
+      "root_cause": "Private pilot hedefi.",
+      "user_impact": "IT gerektiren müşteri self-service başlayamaz.",
+      "product_security_impact": "Kurumsal satış engeli olabilir.",
+      "priority": "P2",
+      "dependencies": [
+        "AG-GAP-049"
+      ],
+      "recommendation": "Talep varsa önce tek deployment, kimlik sağlayıcı ve denetim kapsamını belirle.",
+      "target_package": "Phase 10",
+      "effort_days": "15–35",
+      "acceptance": "İlk hedef kurumun kabul matrisi ve bağımsız tenant testleri tamamlanır.",
+      "resolution_evidence": null,
+      "last_verified": "2026-12-27"
+    },
+    {
+      "id": "AG-GAP-051",
+      "title": "Gözlemlenebilirlik ve destek",
+      "category": "Operasyon",
+      "first_package": "AG-093/094",
+      "status": "PARTIALLY_RESOLVED",
+      "source_refs": [
+        "src/agentguard/management/operations.py:234",
+        "src/agentguard/management/queue.py:249",
+        "docs/operations-runbook.md"
+      ],
+      "test_refs": [
+        "tests/test_phase9_operations.py",
+        "tests/test_phase9_security.py"
+      ],
+      "scope": "Health ve olay kayıtları",
+      "evidence": "Operasyon araçları var, saha SLO ve alarm etkinliği ölçülmedi.",
+      "root_cause": "Hata türleri ortak sayaçlara tam bağlanmamış.",
+      "user_impact": "Kullanıcı BLOCK nedenini operatöre taşır.",
+      "product_security_impact": "Destek süresi ve hizmet kesintisi riski.",
+      "priority": "P1",
+      "dependencies": [
+        "AG-GAP-035",
+        "AG-GAP-047"
+      ],
+      "recommendation": "Mevcut health, queue ve güvenli kodlarla minimal runbook.",
+      "target_package": "Pilot operasyon",
+      "effort_days": "3–5",
+      "acceptance": "Süresi dolmuş lease, disk ve yetki kaybı tatbikatında bildirim ve eylem sahibi belirlenir.",
+      "resolution_evidence": null,
+      "last_verified": "2026-12-27"
+    },
+    {
+      "id": "AG-GAP-052",
+      "title": "Ödeme ve birim ekonomi",
+      "category": "Ticari",
+      "first_package": "AG-074/092",
+      "status": "PARTIALLY_RESOLVED",
+      "source_refs": [
+        "src/agentguard/management/operations.py:219",
+        "src/agentguard/management/queue.py:266"
+      ],
+      "test_refs": [
+        "tests/test_phase9_billing.py",
+        "tests/test_phase7_budget.py"
+      ],
+      "scope": "Operatör mutabakatı",
+      "evidence": "Kota, kullanım ve harici ödeme referansı var. Ödeme isteği ve birim destek maliyeti ölçülmedi.",
+      "root_cause": "Teknik kayıt ticari kabul değil.",
+      "user_impact": "Fiyat ve limit anlaşmazlığı.",
+      "product_security_impact": "Gelir ve marj kanıtsız.",
+      "priority": "P1",
+      "dependencies": [
+        "AG-GAP-025"
+      ],
+      "recommendation": "Sabit ücretli sınırlı pilot, manuel fatura ve kullanım mutabakatı.",
+      "target_package": "Ücretli pilot",
+      "effort_days": "2–4",
+      "acceptance": "Gerçek sipariş ve ödeme ayrı kaydedilir. Belirsiz maliyet sıfıra yazılmaz.",
+      "resolution_evidence": null,
+      "last_verified": "2026-12-27"
+    },
+    {
+      "id": "AG-GAP-053",
+      "title": "Bağımsız müşteri doğrulaması",
+      "category": "Pilot",
+      "first_package": "AG-075",
+      "status": "BLOCKED_EXTERNAL",
+      "source_refs": [
+        "src/agentguard/management/pilot.py",
+        "docs/phase7-pilot-plan.md",
+        "ROADMAP.md:300"
+      ],
+      "test_refs": [
+        "tests/test_phase7_pilot.py"
+      ],
+      "scope": "AG-075",
+      "evidence": "3–5 bağımsız ekip için güncel katılım, bug, düzeltme, tekrar kullanım kanıtı sunulmadı.",
+      "root_cause": "Dış katılımcı ve onam gerekli.",
+      "user_impact": "Gerçek kullanım kolaylığı bilinmiyor.",
+      "product_security_impact": "Talep ve ödeme isteği kanıtsız.",
+      "priority": "P1",
+      "dependencies": [
+        "AG-GAP-032",
+        "AG-GAP-049"
+      ],
+      "recommendation": "Tek yakın profille başla. Assisted ve self-service ayrı tut.",
+      "target_package": "AG-075 BLOCKED / PENDING EXTERNAL VALIDATION",
+      "effort_days": "3–6 + dış bekleme",
+      "acceptance": "Ekip başına izin, onboarding, gerçek hata, retest ve tekrar kullanım kayıtları incelenir.",
+      "resolution_evidence": null,
+      "last_verified": "2026-12-27"
+    },
+    {
+      "id": "AG-GAP-054",
+      "title": "Müşteri CI ve GitHub bağlanması",
+      "category": "CI/CD",
+      "first_package": "AG-062",
+      "status": "DEFERRED",
+      "source_refs": [
+        "src/agentguard/regression/profiles.py",
+        "src/agentguard/regression/release_cli.py",
+        ".github/workflows/ci.yml"
+      ],
+      "test_refs": [
+        "tests/test_phase6_profiles.py",
+        "tests/test_phase6_gate.py"
+      ],
+      "scope": "PR, scheduled, release",
+      "evidence": "CLI ve gate profili var. Ürün CI koşusu müşteri repo onboarding veya GitHub App kanıtı değil.",
+      "root_cause": "Repo yetki ve kurulum akışı ayrı.",
+      "user_impact": "Pipeline kurulumu elle.",
+      "product_security_impact": "Benimseme sürtünmesi.",
+      "priority": "P2",
+      "dependencies": [
+        "AG-GAP-013"
+      ],
+      "recommendation": "Önce en az yetkili örnek CLI workflow. App ve sürekli otomasyon talep sonrası.",
+      "target_package": "Pilot CI / gelecek",
+      "effort_days": "2–4",
+      "acceptance": "Sentetik repo PASS, BLOCK, eksik kanıt ve kısmi suite sonuçlarını doğru ayırır.",
+      "resolution_evidence": null,
+      "last_verified": "2026-12-27"
+    },
+    {
+      "id": "AG-GAP-055",
+      "title": "Tedarik zinciri ve adapter yönetişimi",
+      "category": "Dağıtım",
+      "first_package": "AG-102/103",
+      "status": "DEFERRED",
+      "source_refs": [
+        ".github/workflows/ci.yml",
+        "src/agentguard/execution/docker_runtime.py",
+        "scripts/check_wheel.py"
+      ],
+      "test_refs": [
+        "tests/test_phase7_wheel_probe.py",
+        "tests/test_docker_runtime.py"
+      ],
+      "scope": "Temiz paket ve image kimliği",
+      "evidence": "Derleme ve kaynak eşleşmesi var. Harici adapter imza ve bağımsız güvenlik incelemesi kanıtlanmadı.",
+      "root_cause": "CI güveni yayın zincirinin tamamını kapsamaz.",
+      "user_impact": "Kurumsal kurulum sorguları.",
+      "product_security_impact": "Yeni plugin yüzeyinin güven maliyeti.",
+      "priority": "P2",
+      "dependencies": [
+        "AG-GAP-049"
+      ],
+      "recommendation": "Yeni plugin öncesi sürüm, köken, sabitleme ve iptal ilkeleri belirle.",
+      "target_package": "Phase 10",
+      "effort_days": "5–12",
+      "acceptance": "Değişen veya destek dışı adapter yetkili kabul alamaz. Bağımsız inceleme kaydı gerekir.",
+      "resolution_evidence": null,
+      "last_verified": "2026-12-27"
+    },
+    {
+      "id": "AG-GAP-056",
+      "title": "UI ve protokol bakım maliyeti",
+      "category": "Teknik borç",
+      "first_package": "S3–PV-02C2",
+      "status": "OPEN",
+      "source_refs": [
+        "src/agentguard/management/web/app.js",
+        "src/agentguard/management/web/reports.js",
+        "src/agentguard/regression/variations.py"
+      ],
+      "test_refs": [
+        "scripts/test_s3_connection_ui.py",
+        "scripts/test_s3_reports_ui.py"
+      ],
+      "scope": "Sahiplik, karar nedeni, freeze",
+      "evidence": "app.js içinde çok sayıda form yaşam döngüsü, backend neden dizisi ile JS eşlemesi var.",
+      "root_cause": "Sözleşme birden fazla yerde elle taşınıyor.",
+      "user_impact": "Yeni alan eklenirken eksik açıklama veya eski bağlam riski.",
+      "product_security_impact": "Bakım maliyeti. Yeni bir veri sızıntısı bulgusu yok.",
+      "priority": "P2",
+      "dependencies": [
+        "AG-GAP-031",
+        "AG-GAP-042"
+      ],
+      "recommendation": "Yalnız değişen akışta ortak etiket tablosu ve contract testi ekle.",
+      "target_package": "PV-03B bakım",
+      "effort_days": "2–4",
+      "acceptance": "Yeni ve bilinmeyen kodlar güvenli gösterilir. Geç callback testleri yeşil.",
+      "resolution_evidence": null,
+      "last_verified": "2026-12-27"
+    },
+    {
+      "id": "AG-GAP-057",
+      "title": "Belge sürümleri ve kanıt takibi",
+      "category": "Teknik borç",
+      "first_package": "AG-005",
+      "status": "OPEN",
+      "source_refs": [
+        "docs/supported-matrix.md",
+        "src/agentguard/contracts/compatibility.py",
+        "docs/phase3-verification.md"
+      ],
+      "test_refs": [
+        "tests/test_contract_models.py",
+        "tests/test_phase3_integration.py"
+      ],
+      "scope": "Phase 0 matrix ile sonraki adapter kapsamı",
+      "evidence": "Eski compatibility reddi ile daha sonraki gerçek adapter desteği farklı katmanlar. Kapanış raporları kısmen yerelde.",
+      "root_cause": "Zaman ve katman bağlamı kopabiliyor.",
+      "user_impact": "Kullanıcı yanlış kurulum yapabilir.",
+      "product_security_impact": "Destek vaadi riski.",
+      "priority": "P3",
+      "dependencies": [
+        "AG-GAP-021"
+      ],
+      "recommendation": "Sürümlü destek dizini ve her kabulde registry güncellemesi.",
+      "target_package": "Dokümantasyon",
+      "effort_days": "1–2",
+      "acceptance": "Her profil için statik, yürütme, gözlem ve son doğrulama referansı ayrılır.",
+      "resolution_evidence": null,
+      "last_verified": "2026-12-27"
+    },
+    {
+      "id": "AG-GAP-058",
+      "title": "Politikasız farkı engel sayma riski",
+      "category": "Karar",
+      "first_package": "PV-02A",
+      "status": "PARTIALLY_RESOLVED",
+      "source_refs": [
+        "src/agentguard/regression/calls.py",
+        "benchmarks/pv02/measure_pair.py"
+      ],
+      "test_refs": [
+        "tests/test_pv02_calls.py"
+      ],
+      "scope": "H15, H16, H17, H22, H23, H29, PV12, PV20, PV28, PV42",
+      "evidence": "Deneysel proxy altı meşru H örneğini işaretliyor. H19 ve H20 kaçıyor.",
+      "root_cause": "Sıra veya dinamik değer farkı tek başına hata değil.",
+      "user_impact": "Her farkı engellemek meşru sürümleri durdurur.",
+      "product_security_impact": "Yanlış pozitifler kapının terk edilmesine yol açabilir.",
+      "priority": "P1",
+      "dependencies": [
+        "AG-GAP-009",
+        "AG-GAP-013"
+      ],
+      "recommendation": "Farkı kontrol önerisine dönüştür, yetkili iş kuralı olmadan ihlal sayma.",
+      "target_package": "PV-03B/C",
+      "effort_days": "2–3",
+      "acceptance": "Altı H kontrolü ve iki kaçış ayrı raporlanır. Proxy gate yerine kullanılmaz.",
+      "resolution_evidence": null,
+      "last_verified": "2026-12-27"
+    },
+    {
+      "id": "AG-GAP-059",
+      "title": "Eski, uyumsuz ve eşleştirilemeyen kanıt",
+      "category": "Karar",
+      "first_package": "PV-02A",
+      "status": "ACCEPTED_LIMITATION",
+      "source_refs": [
+        "src/agentguard/regression/sufficiency.py",
+        "src/agentguard/regression/operations.py"
+      ],
+      "test_refs": [
+        "tests/test_pv02_sufficiency.py",
+        "tests/test_pv02_operations.py"
+      ],
+      "scope": "H19, H25, H26, H30, B26–B30",
+      "evidence": "H19 kapatıldı fakat davranış unknown. H26 ve B29 oturumlar arası toplam sıra destek dışı. B28 integrity_conflict.",
+      "root_cause": "Olmayan veya uyumsuz kayıt sonradan tamamlanamaz.",
+      "user_impact": "Yeniden koşu veya doğru sürüm seçimi gerekebilir.",
+      "product_security_impact": "Bilinmeyene eşdeğerlik verme riski.",
+      "priority": "P1",
+      "dependencies": [
+        "AG-GAP-008"
+      ],
+      "recommendation": "Kayıt türüne göre destek, yeni kanıt ve sürüm seçimi öner, kendi kendine çalıştırma.",
+      "target_package": "PV-03B",
+      "effort_days": "2–4",
+      "acceptance": "H19 eskiden ALLOW şimdi BLOCK. H26 ve B29 için karar uydurulmaz, çelişki açık gösterilir.",
+      "resolution_evidence": null,
+      "last_verified": "2026-12-27"
+    },
+    {
+      "id": "AG-GAP-060",
+      "title": "Discovery sayfalama ve sonuç sınırları",
+      "category": "Ölçek",
+      "first_package": "S4-01–06",
+      "status": "ACCEPTED_LIMITATION",
+      "source_refs": [
+        "src/agentguard/management/discovery.py",
+        "src/agentguard/management/web/discovery.js",
+        "docs/s4-06-discovery-experience.md"
+      ],
+      "test_refs": [
+        "tests/test_s4_dashboard.py",
+        "tests/test_s4_discovery.py"
+      ],
+      "scope": "100 işlem, 1–50 sayfalama",
+      "evidence": "Tek doğrulanmış güncel revizyon dışındakiler seçim ister. İşlem, analizör ve sunum limitleri var.",
+      "root_cause": "Kontrollü iş yükü ve kaynak gizliliği.",
+      "user_impact": "Büyük repo veya uzun geçmişte kullanıcı eksik kapsam görebilir.",
+      "product_security_impact": "Eksik envanter tamam sanılırsa riskli.",
+      "priority": "P2",
+      "dependencies": [
+        "AG-GAP-017"
+      ],
+      "recommendation": "Kapsam dışı dosya ve limit gerekçesini göster. Talep ölçülmeden bütçe artırma.",
+      "target_package": "Pilot UX",
+      "effort_days": "2–3",
+      "acceptance": "Sınır üstü, çoklu güncel ve eski producer örneklerinde boş başarı yok.",
+      "resolution_evidence": null,
+      "last_verified": "2026-12-27"
+    },
+    {
+      "id": "AG-GAP-061",
+      "title": "Yayın ve manuel tekrar sınırı",
+      "category": "Karar",
+      "first_package": "AG-060–064",
+      "status": "ACCEPTED_LIMITATION",
+      "source_refs": [
+        "src/agentguard/regression/repeats.py",
+        "src/agentguard/regression/profiles.py",
+        "src/agentguard/regression/gate.py"
+      ],
+      "test_refs": [
+        "tests/test_phase6_repeats.py",
+        "tests/test_phase6_profiles.py",
+        "tests/test_phase6_gate.py"
+      ],
+      "scope": "Tekil ve kısmi suite",
+      "evidence": "Tek kıyas veya PR altkümesi tam sürüm yetkisi sağlamaz. Olasılıksal kaliteyi tek koşu ölçmez.",
+      "root_cause": "Dondurulmuş kapsam ve tekrar eşiği insan kararı.",
+      "user_impact": "Kısmi doğrulama tam sürüm sanılabilir.",
+      "product_security_impact": "Yetersiz regresyon kapsamı.",
+      "priority": "P1",
+      "dependencies": [
+        "AG-GAP-013"
+      ],
+      "recommendation": "Kapsam etiketi, tolerans ve tekrarı ayrı göster. Otomatik terfi yok.",
+      "target_package": "PV-03B",
+      "effort_days": "2–4",
+      "acceptance": "PR, tam suite ve tek kıyas üç ayrı ekran örneği ve farklı yetki metni.",
+      "resolution_evidence": null,
+      "last_verified": "2026-12-27"
+    },
+    {
+      "id": "AG-GAP-062",
+      "title": "Statik kaynak sınırı ve eski istemci",
+      "category": "Gizlilik",
+      "first_package": "S3-02",
+      "status": "ACCEPTED_LIMITATION",
+      "source_refs": [
+        "src/agentguard/execution/source_inspection.py:41",
+        "src/agentguard/discovery/worker.py",
+        "src/agentguard/discovery/producer.py"
+      ],
+      "test_refs": [
+        "tests/test_s3_source_inspection.py",
+        "tests/test_s4_static_python.py"
+      ],
+      "scope": "Manifest, büyük veya değişen kaynak",
+      "evidence": "Kaynak penceresi, AST, bellek ve çıktı sınırları uygulanır. Eski istemci manuel kalabilir.",
+      "root_cause": "Güvenli dosya ve işlem kapsamı sınırlı.",
+      "user_impact": "Büyük proje bölmek gerekebilir.",
+      "product_security_impact": "Sınır aşımını başarı göstermek hatalı olur.",
+      "priority": "P2",
+      "dependencies": [
+        "AG-GAP-032"
+      ],
+      "recommendation": "Kapsam seçimini açıkla. Doğrulanmamış kaynakta otomatik genişletme yok.",
+      "target_package": "Onboarding",
+      "effort_days": "2–3",
+      "acceptance": "Değişen kaynak, eski istemci ve limitte sahte current yok.",
+      "resolution_evidence": null,
+      "last_verified": "2026-12-27"
+    },
+    {
+      "id": "AG-GAP-063",
+      "title": "Mevcut kanıtla risk görünürlüğü",
+      "category": "UX",
+      "first_package": "S4-06 / S5-02",
+      "status": "PARTIALLY_RESOLVED",
+      "source_refs": [
+        "src/agentguard/management/web/discovery.js",
+        "src/agentguard/management/web/app.js",
+        "src/agentguard/management/advisory.py"
+      ],
+      "test_refs": [
+        "scripts/test_s4_dashboard_ui.py",
+        "tests/test_s5_advisory.py"
+      ],
+      "scope": "Stale ve bilinmeyen revizyonlar",
+      "evidence": "Birleşik dashboard var. Aksiyonun iş hedefine bağlandığı saha ölçümü yok.",
+      "root_cause": "Kimlik ve teknik kaynak anlaşılır karar gerekçesi yerine geçmez.",
+      "user_impact": "Hangi eksik testi ekleyeceğini seçmek zor.",
+      "product_security_impact": "Onboarding sürtünmesi.",
+      "priority": "P2",
+      "dependencies": [
+        "AG-GAP-023",
+        "AG-GAP-031"
+      ],
+      "recommendation": "Kaynak → kontrol → eksik beklenti bağlantısını mevcut review alanına taşı.",
+      "target_package": "PV-03A / S5-03",
+      "effort_days": "3–5",
+      "acceptance": "Kullanıcı üç görevde öneri kaynağını, belirsizliği ve sonraki adımı bağımsız açıklayabilir.",
+      "resolution_evidence": null,
+      "last_verified": "2026-12-27"
+    },
+    {
+      "id": "AG-GAP-064",
+      "title": "Scenario katalog ve eski revision yarışları",
+      "category": "Tutarlılık",
+      "first_package": "Sprint 1 / S3-03",
+      "status": "PARTIALLY_RESOLVED",
+      "source_refs": [
+        "src/agentguard/management/scenarios.py",
+        "src/agentguard/management/objects.py",
+        "src/agentguard/management/web/app.js"
+      ],
+      "test_refs": [
+        "tests/test_sprint1_consistency.py",
+        "tests/test_s3_scenarios.py",
+        "scripts/test_s3_scenarios_ui.py"
+      ],
+      "scope": "9784b75, 5042535",
+      "evidence": "Atomik review, CAS ve idempotent generation var. Diğer ekranlar ve tüm istemciler için global tek gönderim sözleşmesi yok.",
+      "root_cause": "Revision ve istek sahipliği farklı sınırlar.",
+      "user_impact": "Stale içerik yeniden incelenebilir.",
+      "product_security_impact": "Yetkisiz onay çıkarımı veya gereksiz tekrar riski.",
+      "priority": "P1",
+      "dependencies": [
+        "AG-GAP-042"
+      ],
+      "recommendation": "Yeni coverage kartını aynı revision üzerinde geçersizleştir. Kayıp yanıtı otomatik mutasyonla telafi etme.",
+      "target_package": "PV-03A",
+      "effort_days": "2–3",
+      "acceptance": "İki sekme, stale yanıt, proje değişimi ve kaynak drift ile eski coverage gösterilmez.",
+      "resolution_evidence": null,
+      "last_verified": "2026-12-27"
+    },
+    {
+      "id": "AG-GAP-065",
+      "title": "Gözlem ve öneri verisinin paylaşım sınırı",
+      "category": "Gizlilik",
+      "first_package": "S4-05 / S5-01",
+      "status": "ACCEPTED_LIMITATION",
+      "source_refs": [
+        "src/agentguard/management/runtime_observation.py",
+        "src/agentguard/management/analysis.py",
+        "src/agentguard/management/redaction.py"
+      ],
+      "test_refs": [
+        "tests/test_s4_runtime_observation.py",
+        "tests/test_s5_analysis.py",
+        "tests/test_s5_advisory.py"
+      ],
+      "scope": "Controller ve provider izinleri",
+      "evidence": "Projection ve mock sınırlı. Hash şifreleme ve allowlist eksiksiz DLP sağlamaz.",
+      "root_cause": "Özel içerik ve model girdisi farklı yetki gerektirir.",
+      "user_impact": "Harici veri paylaşımı beklenmeyebilir.",
+      "product_security_impact": "Gizlilik ihlali riski. Bu incelemede sızıntı doğrulanmadı.",
+      "priority": "P0",
+      "dependencies": [
+        "AG-GAP-029",
+        "AG-GAP-049"
+      ],
+      "recommendation": "Provider için ayrı açık izin, saklama, canary, redaction ve iptal şartı.",
+      "target_package": "LLM deney önkoşulu",
+      "effort_days": "2–4",
+      "acceptance": "İzinsiz gerçek gönderim sıfır, sentetik canary çıkışta bulunmaz, iptal sonrası yayın yok.",
+      "resolution_evidence": null,
+      "last_verified": "2026-12-27"
+    },
+    {
+      "id": "AG-GAP-066",
+      "title": "Ping ve bekleyen silme niyeti",
+      "category": "Güvenlik",
+      "first_package": "S2-06",
+      "status": "RESOLVED_VERIFIED",
+      "source_refs": [
+        "src/agentguard/management/queue.py:71"
+      ],
+      "test_refs": [
+        "tests/test_s2_runner_status.py:238"
+      ],
+      "scope": "Ping yolu",
+      "evidence": "Genel yazıcı kimlik kontrolünden önce bekleyen silmeyi uygulayabiliyordu.",
+      "root_cause": "Bakım yapan genel yazıcının erken açılması.",
+      "user_impact": "Bağlantı yoklaması veri yaşam döngüsünü tetikleyebilirdi.",
+      "product_security_impact": "Bekleyen silme niyeti için yan etki kapatıldı.",
+      "priority": "P1",
+      "dependencies": [],
+      "recommendation": "Okuma doğrulaması ve kilidi koru.",
+      "target_package": "S2-06",
+      "effort_days": "0",
+      "acceptance": "Geçersiz ping bekleyen silmeyi veya unlink işlemini tetiklemez.",
+      "resolution_evidence": "4347ed3, runner_ping ve test_ping_does_not_apply_pending_deletion_or_unlink_scenario_storage, güncel CI.",
+      "last_verified": "2026-12-27"
+    },
+    {
+      "id": "AG-GAP-067",
+      "title": "Discovery düğme seçici çakışması",
+      "category": "CI",
+      "first_package": "S4-05",
+      "status": "RESOLVED_VERIFIED",
+      "source_refs": [
+        "src/agentguard/management/web/app.js"
+      ],
+      "test_refs": [
+        "scripts/test_s4_discovery_ui.py"
+      ],
+      "scope": "910cc52",
+      "evidence": "İkinci düğme sonrası geniş locator Chromium strict mode ile çakıştı.",
+      "root_cause": "Fixture kimliği belirsizdi.",
+      "user_impact": "CI kabulü durdu.",
+      "product_security_impact": "Üretim arızası olarak sayılmaz.",
+      "priority": "P1",
+      "dependencies": [],
+      "recommendation": "Rol ve erişilebilir ad ile seçimi koru.",
+      "target_package": "S4-05",
+      "effort_days": "0",
+      "acceptance": "İki işlem aynı ekrandayken doğru düğme seçilir.",
+      "resolution_evidence": "910cc52 ve 52034317929 üzerinde iki Chromium ortamında discovery JUnit.",
+      "last_verified": "2026-12-27"
+    },
+    {
+      "id": "AG-GAP-068",
+      "title": "Stale review ve atomik kayıt",
+      "category": "Yetki",
+      "first_package": "Sprint 1",
+      "status": "RESOLVED_VERIFIED",
+      "source_refs": [
+        "src/agentguard/management/objects.py"
+      ],
+      "test_refs": [
+        "tests/test_sprint1_consistency.py:144"
+      ],
+      "scope": "9784b75",
+      "evidence": "Review ve audit rollback ile eski sekme güncellemesi için somut regresyonlar var.",
+      "root_cause": "Revision ve saklanan review aynı transaction ve CAS sınırında korunmalı.",
+      "user_impact": "Kaydedilen karar üzerine yazılması önlenir.",
+      "product_security_impact": "Onayın yanlış revision üzerine taşınmasına karşı koruma.",
+      "priority": "P1",
+      "dependencies": [],
+      "recommendation": "Aynı kontrolü ileride öneri kaynaklarına da uygula.",
+      "target_package": "Sprint 1",
+      "effort_days": "0",
+      "acceptance": "Eski sekme güncel incelemeyi ezmez, audit hatası state bırakmaz.",
+      "resolution_evidence": "9784b75 ve test_stale_browser_review_cannot_overwrite_a_newer_review, test_review_lifecycle_and_audit_rollback_together, güncel CI.",
+      "last_verified": "2026-12-27"
+    }
+  ]
+}
