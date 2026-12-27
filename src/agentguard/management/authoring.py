@@ -123,7 +123,7 @@ class Authoring:
         from agentguard.generation.repository import ScenarioRepository
         from agentguard.management.store import check_id
         with state_lock(self.root),self._scenario_snapshot(time.monotonic()+8) as db:
-            self._auth(db,token,project)
+            actor=self._auth(db,token,project)
             reject_credentials(dict(fixture=fixture,rules=rules))
             if mode=='case':
                 if fixture is not None or rules is not None:raise ValueError('AUTHORING_UNKNOWN_FIELDS')
@@ -136,7 +136,8 @@ class Authoring:
                 if typed is not None:
                     initial=optional_tree(scenario['initial_state']);oracles={k:optional_tree(v) for k,v in view['oracle_checks'].items()}
                     if initial is None or any(v is None for v in oracles.values()):typed=None;initial=None;oracles={}
-                return dict(schema_version=1,oracle_trees=oracles,initial_state=initial,ready=view['ready'],scenario=typed,structured_supported=typed is not None,scenario_json=canonical_json(scenario),fingerprint=view['case']['fingerprint'],revision=view['case']['revision'],authorizes_release=False)
+                coverage = self._case_coverage(db, repo, actor['workspace'], project, payload, view)
+                return dict(schema_version=1,coverage=coverage,oracle_trees=oracles,initial_state=initial,ready=view['ready'],scenario=typed,structured_supported=typed is not None,scenario_json=canonical_json(scenario),fingerprint=view['case']['fingerprint'],revision=view['case']['revision'],authorizes_release=False)
             if case_id is not None:raise ValueError('AUTHORING_UNKNOWN_FIELDS')
             if mode=='decode':
                 if type(fixture) is not str or type(rules) is not str:raise ValueError('AUTHORING_RAW_REQUIRED')
@@ -153,3 +154,55 @@ class Authoring:
                 Scenario.model_validate(value)
                 return dict(schema_version=1,scenario_json=canonical_json(value),scenario_tree=optional_tree(value),authoritative_schema_validated=True,authorizes_release=False)
             raise ValueError('AUTHORING_MODE_INVALID')
+
+    def _case_coverage(self, db, repo, tenant, project, payload, view):
+        """One authorized snapshot. No secondary fetch, persistence or eligibility decision."""
+        from agentguard.core.manifest import digest
+        from agentguard.evaluation.coverage import BoundCoverage, assess_controls
+
+        case, review = view["case"], view["review"]
+        stale = {"version": "oracle-coverage-v1", "source": "stale", "authorizes_release": False}
+        if (set(view["issues"]) & {"SOURCE_OR_REVISION_CHANGED", "REVISION_NOT_ACTIVE"}
+                or payload["case"]["fingerprint"] != case["fingerprint"]):
+            return stale
+        source = json.loads(self._object(db, project, view["connection"], "connection")["payload"])
+        if digest(case["runtime"]) != digest(source["runtime"]):
+            return stale
+        group_id = view.get("generation_id")
+        scopes = [p for p in case["provenance"] if p.get("method") == "management-generation-scope@1.0.0"]
+        if group_id:
+            group = json.loads(self._object(db, project, group_id, "generation")["payload"])
+            if (group["connection"] != view["connection"]
+                    or group["artifact_digest"] != source["artifact_digest"]
+                    or group["runtime_fingerprint"] != digest(source["runtime"])
+                    or len(scopes) != 1 or scopes[0].get("generation_id") != group_id
+                    or scopes[0].get("request_fingerprint") != group["request_hash"]):
+                return stale
+        elif scopes and case["id"].endswith("-g-" + str(scopes[0].get("generation_id"))):
+            return stale
+        if review is not None and (review.get("case_digest") != case["fingerprint"] or
+                       review.get("fingerprint") != digest({k:v for k,v in review.items() if k != "fingerprint"})):
+            return stale
+        if view["status"] not in ("approved", "reviewed", "draft") or (
+                view["status"] == "reviewed" and not review):
+            return stale
+        approved = view["status"] == "approved"
+        if approved:
+            candidate, _, _ = repo.get(case["id"], case["revision"])
+            try:
+                repo._verify_review(candidate, review or {})
+            except (KeyError, ValueError):
+                return stale
+        runtime = case["runtime"]
+        result = assess_controls(
+            case["scenario"], runtime["agent"]["transport"], runtime["environment"]["kind"],
+            approved=approved, proposed=case["revision"] == 1 and not review,
+            unresolved=bool(case["unresolved"]) or not view["ready"],
+        )
+        binding = digest(["oracle-coverage-v1", tenant, project, view["connection"],
+                          source["artifact_digest"], group_id, view["id"], case["id"],
+                          case["revision"], case["fingerprint"], view["status"], review])
+        return BoundCoverage(**result.model_dump(), binding=binding,
+                    source="current" if group_id else "legacy", approved=approved,
+                    review=review["fingerprint"] if review else "", status=view["status"],
+                    connection=view["connection"], generation=group_id, case_id=view["id"]).model_dump(mode="json")

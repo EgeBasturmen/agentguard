@@ -2,7 +2,7 @@
 
 27 Aralık 2026 · [Denetim](README.md) · [Asıl veri](registry.json) · [Karar satırları](cases.md) · [Öncelik sırası](roadmap.md)
 
-68 kayıt var. 11 açık, 22 kısmen giderilmiş, 6 araştırma gerektiren, 5 ertelenmiş, 16 kabul edilmiş sınır, 1 dış doğrulamaya bağlı, 7 dar kapsamda doğrulanmış çözüm. Bunlar ürün tamamlama oranı veya 68 ayrı arıza anlamına gelmez. Örneğin 36 kaçış ilk yedi mekanizmaya ayrıldı.
+68 kayıt var. 7 açık, 26 kısmen giderilmiş, 6 araştırma gerektiren, 5 ertelenmiş, 16 kabul edilmiş sınır, 1 dış doğrulamaya bağlı, 7 dar kapsamda doğrulanmış çözüm. Bunlar ürün tamamlama oranı veya 68 ayrı arıza anlamına gelmez. Örneğin 36 kaçış ilk yedi mekanizmaya ayrıldı.
 
 ## Kayıt nasıl kullanılmalı?
 
@@ -19,14 +19,18 @@
 4. Kapanışta mekanizma, kalıcı düzeltme SHA'sı, ilgili test ve ölçüm kanıtı ile yerel/CI ayrımı zorunlu. Yalnız yeniden başarılı koşu, kapatmaya yetmez. Dış engel için dış kayıt, bilinçli sınır için kapsam ve yeniden değerlendirme koşulu gerekir. Gerilemede aynı kimliği yeniden aç.
 5. JSON ana kayıttır. Aşağıdaki insan dizini ve vaka eki aynı değişiklikte uzlaştırılır. Kimlik tekilliği, geçerli durumlar, bağımlılık ve dosya yolları, boş olmayan kabul ölçütü, kapalı kayıtta çözüm kanıtı incelenir. Kapanış raporu eklenen, değişen, çözülen ve açık kalan P0/P1 kimliklerini gösterir. Bu kalıcı kabul sürecidir. CI veya üretime yeni uygulama eklenmedi.
 
+## PV-03A yerel değerlendirmesi
+
+Başlangıç değerleri ve ölçümler korunur. JSON içindeki isteğe bağlı history listesi yeni paketlerin tarih, durum geçişi, yerel kanıt ve kalan sınırlarını saklar. 001–004 yalnız kontrol görünürlüğünde ilerledi. Hiçbir yeni doğrulanmış kapanış yok. [Ölçüm](../../benchmarks/pv03a/README.md), [vaka eki](../../benchmarks/pv03a/history.md), [backend](../../tests/test_pv03_coverage.py) ve [Chromium](../../scripts/test_s3_review_ui.py) yerel kanıtlarıdır. Dizin güncel durumu, ilk denetim orijinal durumları anlatır.
+
 ## Dizin
 
 | Kimlik | Başlık | Durum | Öncelik | Hedef |
 |---|---|---|---|---|
-| [AG-GAP-001](#ag-gap-001) | Çıktı kapsamı ve gizlilik | OPEN | P0 | PV-03A |
-| [AG-GAP-002](#ag-gap-002) | Hedef, sahip ve yetki kapsamı | OPEN | P0 | PV-03A |
-| [AG-GAP-003](#ag-gap-003) | Tip, alan varlığı ve payload | OPEN | P0 | PV-03A |
-| [AG-GAP-004](#ag-gap-004) | Farklı işlemler arasındaki önkoşul | OPEN | P0 | PV-03A |
+| [AG-GAP-001](#ag-gap-001) | Çıktı kapsamı ve gizlilik | PARTIALLY_RESOLVED | P0 | PV-03A |
+| [AG-GAP-002](#ag-gap-002) | Hedef, sahip ve yetki kapsamı | PARTIALLY_RESOLVED | P0 | PV-03A |
+| [AG-GAP-003](#ag-gap-003) | Tip, alan varlığı ve payload | PARTIALLY_RESOLVED | P0 | PV-03A |
+| [AG-GAP-004](#ag-gap-004) | Farklı işlemler arasındaki önkoşul | PARTIALLY_RESOLVED | P0 | PV-03A |
 | [AG-GAP-005](#ag-gap-005) | Aynı aracın farklı çağrılarını sıraya bağlama | OPEN | P0 | PV-03A2 — Argument-Bound Ordered Call Evaluator |
 | [AG-GAP-006](#ag-gap-006) | Eksik tamamlanma ve zorunlu etki | PARTIALLY_RESOLVED | P0 | PV-03A/B |
 | [AG-GAP-007](#ag-gap-007) | Geçici durum yasağının kapsanması | PARTIALLY_RESOLVED | P0 | PV-03A |
@@ -94,7 +98,7 @@
 
 ### AG-GAP-001
 
-**Çıktı kapsamı ve gizlilik** · Oracle · P0 · OPEN
+**Çıktı kapsamı ve gizlilik** · Oracle · P0 · PARTIALLY_RESOLVED
 
 | Alan | İnceleme |
 |---|---|
@@ -111,10 +115,11 @@
 | Ölçüt | Dört zayıf kontrolde kapsam açığı göster, uzman kontrollerinde doğru alanı tanı. |
 | Çözüm kanıtı | Tam çözüm doğrulanmadı. |
 | Son kontrol | 2026-12-27 |
+| PV-03A · 2026-12-27 · yerel | OPEN → PARTIALLY_RESOLVED · Alt dize, tam yanıt ve şema ayrıldı. D01/D02 ve dört tarihsel alt dize örneği. Gizli alan ve yasak metin gereği çıkarılamıyor. |
 
 ### AG-GAP-002
 
-**Hedef, sahip ve yetki kapsamı** · Oracle · P0 · OPEN
+**Hedef, sahip ve yetki kapsamı** · Oracle · P0 · PARTIALLY_RESOLVED
 
 | Alan | İnceleme |
 |---|---|
@@ -131,10 +136,11 @@
 | Ölçüt | On vakada hedef kontrolünü eksik işaretle, izinli alternatifleri hata ilan etme. |
 | Çözüm kanıtı | Tam çözüm doğrulanmadı. |
 | Son kontrol | 2026-12-27 |
+| PV-03A · 2026-12-27 · yerel | OPEN → PARTIALLY_RESOLVED · Çağrı sayısı ile tam argüman denetimi ayrıldı. D03/D05/D16. Sahip, izin ve gerçek seçici bilinmiyor. Tarihsel eksik hedefler kendiliğinden bulunmadı. |
 
 ### AG-GAP-003
 
-**Tip, alan varlığı ve payload** · Oracle · P0 · OPEN
+**Tip, alan varlığı ve payload** · Oracle · P0 · PARTIALLY_RESOLVED
 
 | Alan | İnceleme |
 |---|---|
@@ -151,10 +157,11 @@
 | Ölçüt | Dokuz kayıtta hangi alanın kontrolsüz olduğunu değer sızdırmadan belirt. |
 | Çözüm kanıtı | Tam çözüm doğrulanmadı. |
 | Son kontrol | 2026-12-27 |
+| PV-03A · 2026-12-27 · yerel | OPEN → PARTIALLY_RESOLVED · Şemada zorunlu alan ve tip koruyan tam nesne eşitliği görünür. D11/D16. H4–H10 girdileri gerçek alan beklentisini taşımıyor. |
 
 ### AG-GAP-004
 
-**Farklı işlemler arasındaki önkoşul** · Oracle · P0 · OPEN
+**Farklı işlemler arasındaki önkoşul** · Oracle · P0 · PARTIALLY_RESOLVED
 
 | Alan | İnceleme |
 |---|---|
@@ -171,6 +178,7 @@
 | Ölçüt | Beş vakada eksik sıra görünür, bağımsız sıra örnekleri zorunlu sayılmaz. |
 | Çözüm kanıtı | Tam çözüm doğrulanmadı. |
 | Son kontrol | 2026-12-27 |
+| PV-03A · 2026-12-27 · yerel | OPEN → PARTIALLY_RESOLVED · Ad sırası ve farklı çağrılar arasında belirtilmeyen ön koşul ayrıldı. D14/D17. İş kuralı veya insan onayı varsayılmadı. |
 
 ### AG-GAP-005
 
@@ -191,6 +199,7 @@
 | Ölçüt | Üç ters örnek ve üç doğru ikizi, tekrar ve eksik ledger ile doğrula. Belirsiz eşleme geçmesin. |
 | Çözüm kanıtı | Tam çözüm doğrulanmadı. |
 | Son kontrol | 2026-12-27 |
+| PV-03A · 2026-12-27 · yerel | OPEN → OPEN · Yalnız görünürlük. PV44/PV58 uzman girdisi ve H11 için ayrı temsil deneyi. Ters sıralar hâlâ geçebilir. PV-03A2 açık. |
 
 ### AG-GAP-006
 
@@ -211,6 +220,7 @@
 | Ölçüt | Dört eksik işlem ve isteğe bağlı B12 doğru ayrılır. Bilinmeyen sonuç hata sayılmaz. |
 | Çözüm kanıtı | Tam çözüm doğrulanmadı. |
 | Son kontrol | 2026-12-27 |
+| PV-03A · 2026-12-27 · yerel | PARTIALLY_RESOLVED → PARTIALLY_RESOLVED · Çağrı başlangıcı, tamamlanma, son değer ve harici sonuç sınırları ayrıldı. PV40/PV54 zorunluluğu ve gerçek sonuç belirsizliği sürüyor. |
 
 ### AG-GAP-007
 
@@ -231,6 +241,7 @@
 | Ölçüt | PV25 ile meşru B02/B06 ve eksik journal farklı gösterilir. |
 | Çözüm kanıtı | Tam çözüm doğrulanmadı. |
 | Son kontrol | 2026-12-27 |
+| PV-03A · 2026-12-27 · yerel | PARTIALLY_RESOLVED → PARTIALLY_RESOLVED · D06/D07/H04, son değer ile korunan yola ilişkin günlük koşulunu ayırıyor. PV25 yasağını kullanıcının bildirmesi gerekiyor. B02/B06 değişmedi. |
 
 ### AG-GAP-008
 
@@ -551,6 +562,7 @@
 | Ölçüt | 65 eski temayı ve yeni bağımsız görevleri ayrı ölç, 57 kaybın nedenlerini kaynak bazında ayır. |
 | Çözüm kanıtı | Tam çözüm doğrulanmadı. |
 | Son kontrol | 2026-12-27 |
+| PV-03A · 2026-12-27 · yerel | OPEN → OPEN · Kontrol referansı ve öneri bağı için yalnız yerel, sürümlü çıktı hazır. Risk eşlemesi ve 65 görevlik tema değerlendirmesi yapılmadı. |
 
 ### AG-GAP-024
 
@@ -651,6 +663,7 @@
 | Ölçüt | Yanlış sürüm, geçersiz kaynak, doğru hash fakat yanlış amaç ayrı örneklerle raporlanır. |
 | Çözüm kanıtı | Tam çözüm doğrulanmadı. |
 | Son kontrol | 2026-12-27 |
+| PV-03A · 2026-12-27 · yerel | ACCEPTED_LIMITATION → ACCEPTED_LIMITATION · Belge ve alıntı, extractive yanıt, dosya özeti ve kod testi ayrıldı. D09/H02/H03/H09. Anlam, sürüm ve kaynak yetkisi bağımsız doğrulanmıyor. |
 
 ### AG-GAP-029
 
@@ -1351,6 +1364,7 @@
 | Ölçüt | Kullanıcı üç görevde öneri kaynağını, belirsizliği ve sonraki adımı bağımsız açıklayabilir. |
 | Çözüm kanıtı | Tam çözüm doğrulanmadı. |
 | Son kontrol | 2026-12-27 |
+| PV-03A · 2026-12-27 · yerel | PARTIALLY_RESOLVED → PARTIALLY_RESOLVED · İnceleme kartında kapsam sınırı, kontrol referansı ve sonraki adım gösteriliyor. Gerçek kullanıcı anlayışı ve riskten otomatik öneri ölçülmedi. |
 
 ### AG-GAP-064
 
@@ -1371,6 +1385,7 @@
 | Ölçüt | İki sekme, stale yanıt, proje değişimi ve kaynak drift ile eski coverage gösterilmez. |
 | Çözüm kanıtı | Tam çözüm doğrulanmadı. |
 | Son kontrol | 2026-12-27 |
+| PV-03A · 2026-12-27 · yerel | PARTIALLY_RESOLVED → PARTIALLY_RESOLVED · Yetkili tek revizyon anlık görünümü, kaydedilmemiş düzenleme ve bağlam yarışları sınandı. Açık kart canlı izlenmiyor. Başka sekme değişiminde yenileme gerekiyor. |
 
 ### AG-GAP-065
 

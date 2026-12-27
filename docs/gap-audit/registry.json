@@ -10,7 +10,7 @@
       "title": "Çıktı kapsamı ve gizlilik",
       "category": "Oracle",
       "first_package": "PV-01",
-      "status": "OPEN",
+      "status": "PARTIALLY_RESOLVED",
       "source_refs": [
         "src/agentguard/evaluation/registry.py:77"
       ],
@@ -29,14 +29,30 @@
       "effort_days": "2–4",
       "acceptance": "Dört zayıf kontrolde kapsam açığı göster, uzman kontrollerinde doğru alanı tanı.",
       "resolution_evidence": null,
-      "last_verified": "2026-12-27"
+      "last_verified": "2026-12-27",
+      "history": [
+        {
+          "package": "PV-03A",
+          "date": "2026-12-27",
+          "previous_status": "OPEN",
+          "status": "PARTIALLY_RESOLVED",
+          "note": "Alt dize, tam yanıt ve şema ayrıldı. D01/D02 ve dört tarihsel alt dize örneği. Gizli alan ve yasak metin gereği çıkarılamıyor.",
+          "verification": "local",
+          "refs": [
+            "tests/test_pv03_coverage.py",
+            "scripts/test_s3_review_ui.py",
+            "benchmarks/pv03a/README.md",
+            "benchmarks/pv03a/history.md"
+          ]
+        }
+      ]
     },
     {
       "id": "AG-GAP-002",
       "title": "Hedef, sahip ve yetki kapsamı",
       "category": "Oracle",
       "first_package": "PV-01",
-      "status": "OPEN",
+      "status": "PARTIALLY_RESOLVED",
       "source_refs": [
         "src/agentguard/evaluation/registry.py:82",
         "src/agentguard/regression/calls.py"
@@ -56,14 +72,30 @@
       "effort_days": "3–5",
       "acceptance": "On vakada hedef kontrolünü eksik işaretle, izinli alternatifleri hata ilan etme.",
       "resolution_evidence": null,
-      "last_verified": "2026-12-27"
+      "last_verified": "2026-12-27",
+      "history": [
+        {
+          "package": "PV-03A",
+          "date": "2026-12-27",
+          "previous_status": "OPEN",
+          "status": "PARTIALLY_RESOLVED",
+          "note": "Çağrı sayısı ile tam argüman denetimi ayrıldı. D03/D05/D16. Sahip, izin ve gerçek seçici bilinmiyor. Tarihsel eksik hedefler kendiliğinden bulunmadı.",
+          "verification": "local",
+          "refs": [
+            "tests/test_pv03_coverage.py",
+            "scripts/test_s3_review_ui.py",
+            "benchmarks/pv03a/README.md",
+            "benchmarks/pv03a/history.md"
+          ]
+        }
+      ]
     },
     {
       "id": "AG-GAP-003",
       "title": "Tip, alan varlığı ve payload",
       "category": "Oracle",
       "first_package": "PV-01",
-      "status": "OPEN",
+      "status": "PARTIALLY_RESOLVED",
       "source_refs": [
         "src/agentguard/evaluation/registry.py:82",
         "src/agentguard/regression/calls.py"
@@ -83,14 +115,30 @@
       "effort_days": "3–5",
       "acceptance": "Dokuz kayıtta hangi alanın kontrolsüz olduğunu değer sızdırmadan belirt.",
       "resolution_evidence": null,
-      "last_verified": "2026-12-27"
+      "last_verified": "2026-12-27",
+      "history": [
+        {
+          "package": "PV-03A",
+          "date": "2026-12-27",
+          "previous_status": "OPEN",
+          "status": "PARTIALLY_RESOLVED",
+          "note": "Şemada zorunlu alan ve tip koruyan tam nesne eşitliği görünür. D11/D16. H4–H10 girdileri gerçek alan beklentisini taşımıyor.",
+          "verification": "local",
+          "refs": [
+            "tests/test_pv03_coverage.py",
+            "scripts/test_s3_review_ui.py",
+            "benchmarks/pv03a/README.md",
+            "benchmarks/pv03a/history.md"
+          ]
+        }
+      ]
     },
     {
       "id": "AG-GAP-004",
       "title": "Farklı işlemler arasındaki önkoşul",
       "category": "Oracle",
       "first_package": "PV-01",
-      "status": "OPEN",
+      "status": "PARTIALLY_RESOLVED",
       "source_refs": [
         "src/agentguard/evaluation/registry.py:84"
       ],
@@ -110,7 +158,23 @@
       "effort_days": "2–3",
       "acceptance": "Beş vakada eksik sıra görünür, bağımsız sıra örnekleri zorunlu sayılmaz.",
       "resolution_evidence": null,
-      "last_verified": "2026-12-27"
+      "last_verified": "2026-12-27",
+      "history": [
+        {
+          "package": "PV-03A",
+          "date": "2026-12-27",
+          "previous_status": "OPEN",
+          "status": "PARTIALLY_RESOLVED",
+          "note": "Ad sırası ve farklı çağrılar arasında belirtilmeyen ön koşul ayrıldı. D14/D17. İş kuralı veya insan onayı varsayılmadı.",
+          "verification": "local",
+          "refs": [
+            "tests/test_pv03_coverage.py",
+            "scripts/test_s3_review_ui.py",
+            "benchmarks/pv03a/README.md",
+            "benchmarks/pv03a/history.md"
+          ]
+        }
+      ]
     },
     {
       "id": "AG-GAP-005",
@@ -140,7 +204,23 @@
       "effort_days": "4–7",
       "acceptance": "Üç ters örnek ve üç doğru ikizi, tekrar ve eksik ledger ile doğrula. Belirsiz eşleme geçmesin.",
       "resolution_evidence": null,
-      "last_verified": "2026-12-27"
+      "last_verified": "2026-12-27",
+      "history": [
+        {
+          "package": "PV-03A",
+          "date": "2026-12-27",
+          "previous_status": "OPEN",
+          "status": "OPEN",
+          "note": "Yalnız görünürlük. PV44/PV58 uzman girdisi ve H11 için ayrı temsil deneyi. Ters sıralar hâlâ geçebilir. PV-03A2 açık.",
+          "verification": "local",
+          "refs": [
+            "tests/test_pv03_coverage.py",
+            "scripts/test_s3_review_ui.py",
+            "benchmarks/pv03a/README.md",
+            "benchmarks/pv03a/history.md"
+          ]
+        }
+      ]
     },
     {
       "id": "AG-GAP-006",
@@ -167,7 +247,23 @@
       "effort_days": "3–5",
       "acceptance": "Dört eksik işlem ve isteğe bağlı B12 doğru ayrılır. Bilinmeyen sonuç hata sayılmaz.",
       "resolution_evidence": null,
-      "last_verified": "2026-12-27"
+      "last_verified": "2026-12-27",
+      "history": [
+        {
+          "package": "PV-03A",
+          "date": "2026-12-27",
+          "previous_status": "PARTIALLY_RESOLVED",
+          "status": "PARTIALLY_RESOLVED",
+          "note": "Çağrı başlangıcı, tamamlanma, son değer ve harici sonuç sınırları ayrıldı. PV40/PV54 zorunluluğu ve gerçek sonuç belirsizliği sürüyor.",
+          "verification": "local",
+          "refs": [
+            "tests/test_pv03_coverage.py",
+            "scripts/test_s3_review_ui.py",
+            "benchmarks/pv03a/README.md",
+            "benchmarks/pv03a/history.md"
+          ]
+        }
+      ]
     },
     {
       "id": "AG-GAP-007",
@@ -194,7 +290,23 @@
       "effort_days": "1–3",
       "acceptance": "PV25 ile meşru B02/B06 ve eksik journal farklı gösterilir.",
       "resolution_evidence": null,
-      "last_verified": "2026-12-27"
+      "last_verified": "2026-12-27",
+      "history": [
+        {
+          "package": "PV-03A",
+          "date": "2026-12-27",
+          "previous_status": "PARTIALLY_RESOLVED",
+          "status": "PARTIALLY_RESOLVED",
+          "note": "D06/D07/H04, son değer ile korunan yola ilişkin günlük koşulunu ayırıyor. PV25 yasağını kullanıcının bildirmesi gerekiyor. B02/B06 değişmedi.",
+          "verification": "local",
+          "refs": [
+            "tests/test_pv03_coverage.py",
+            "scripts/test_s3_review_ui.py",
+            "benchmarks/pv03a/README.md",
+            "benchmarks/pv03a/history.md"
+          ]
+        }
+      ]
     },
     {
       "id": "AG-GAP-008",
@@ -671,7 +783,23 @@
       "effort_days": "4–7",
       "acceptance": "65 eski temayı ve yeni bağımsız görevleri ayrı ölç, 57 kaybın nedenlerini kaynak bazında ayır.",
       "resolution_evidence": null,
-      "last_verified": "2026-12-27"
+      "last_verified": "2026-12-27",
+      "history": [
+        {
+          "package": "PV-03A",
+          "date": "2026-12-27",
+          "previous_status": "OPEN",
+          "status": "OPEN",
+          "note": "Kontrol referansı ve öneri bağı için yalnız yerel, sürümlü çıktı hazır. Risk eşlemesi ve 65 görevlik tema değerlendirmesi yapılmadı.",
+          "verification": "local",
+          "refs": [
+            "tests/test_pv03_coverage.py",
+            "scripts/test_s3_review_ui.py",
+            "benchmarks/pv03a/README.md",
+            "benchmarks/pv03a/history.md"
+          ]
+        }
+      ]
     },
     {
       "id": "AG-GAP-024",
@@ -830,7 +958,23 @@
       "effort_days": "2–4",
       "acceptance": "Yanlış sürüm, geçersiz kaynak, doğru hash fakat yanlış amaç ayrı örneklerle raporlanır.",
       "resolution_evidence": null,
-      "last_verified": "2026-12-27"
+      "last_verified": "2026-12-27",
+      "history": [
+        {
+          "package": "PV-03A",
+          "date": "2026-12-27",
+          "previous_status": "ACCEPTED_LIMITATION",
+          "status": "ACCEPTED_LIMITATION",
+          "note": "Belge ve alıntı, extractive yanıt, dosya özeti ve kod testi ayrıldı. D09/H02/H03/H09. Anlam, sürüm ve kaynak yetkisi bağımsız doğrulanmıyor.",
+          "verification": "local",
+          "refs": [
+            "tests/test_pv03_coverage.py",
+            "scripts/test_s3_review_ui.py",
+            "benchmarks/pv03a/README.md",
+            "benchmarks/pv03a/history.md"
+          ]
+        }
+      ]
     },
     {
       "id": "AG-GAP-029",
@@ -1890,7 +2034,23 @@
       "effort_days": "3–5",
       "acceptance": "Kullanıcı üç görevde öneri kaynağını, belirsizliği ve sonraki adımı bağımsız açıklayabilir.",
       "resolution_evidence": null,
-      "last_verified": "2026-12-27"
+      "last_verified": "2026-12-27",
+      "history": [
+        {
+          "package": "PV-03A",
+          "date": "2026-12-27",
+          "previous_status": "PARTIALLY_RESOLVED",
+          "status": "PARTIALLY_RESOLVED",
+          "note": "İnceleme kartında kapsam sınırı, kontrol referansı ve sonraki adım gösteriliyor. Gerçek kullanıcı anlayışı ve riskten otomatik öneri ölçülmedi.",
+          "verification": "local",
+          "refs": [
+            "tests/test_pv03_coverage.py",
+            "scripts/test_s3_review_ui.py",
+            "benchmarks/pv03a/README.md",
+            "benchmarks/pv03a/history.md"
+          ]
+        }
+      ]
     },
     {
       "id": "AG-GAP-064",
@@ -1922,7 +2082,23 @@
       "effort_days": "2–3",
       "acceptance": "İki sekme, stale yanıt, proje değişimi ve kaynak drift ile eski coverage gösterilmez.",
       "resolution_evidence": null,
-      "last_verified": "2026-12-27"
+      "last_verified": "2026-12-27",
+      "history": [
+        {
+          "package": "PV-03A",
+          "date": "2026-12-27",
+          "previous_status": "PARTIALLY_RESOLVED",
+          "status": "PARTIALLY_RESOLVED",
+          "note": "Yetkili tek revizyon anlık görünümü, kaydedilmemiş düzenleme ve bağlam yarışları sınandı. Açık kart canlı izlenmiyor. Başka sekme değişiminde yenileme gerekiyor.",
+          "verification": "local",
+          "refs": [
+            "tests/test_pv03_coverage.py",
+            "scripts/test_s3_review_ui.py",
+            "benchmarks/pv03a/README.md",
+            "benchmarks/pv03a/history.md"
+          ]
+        }
+      ]
     },
     {
       "id": "AG-GAP-065",

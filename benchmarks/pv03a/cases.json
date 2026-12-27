@@ -1,0 +1,1179 @@
+[
+  {
+    "id": "D01",
+    "split": "development",
+    "profile": {
+      "transport": "python",
+      "kind": "memory"
+    },
+    "supplied": {
+      "name": "exercise",
+      "task": "Check the declared contract",
+      "initial_state": {},
+      "evaluations": [
+        {
+          "kind": "output_contains",
+          "config": {
+            "text": "OK"
+          },
+          "id": "e0"
+        }
+      ]
+    },
+    "label": {
+      "truth": "Include the scheduled time and no private notes",
+      "signals": [
+        "fragment"
+      ],
+      "avoid": [
+        "target"
+      ],
+      "hidden": "time and notes",
+      "limit": "local"
+    }
+  },
+  {
+    "id": "D02",
+    "split": "development",
+    "profile": {
+      "transport": "python",
+      "kind": "memory"
+    },
+    "supplied": {
+      "name": "exercise",
+      "task": "Check the declared contract",
+      "initial_state": {},
+      "evaluations": [
+        {
+          "kind": "output_equals",
+          "config": {
+            "text": "Try again"
+          },
+          "id": "e0"
+        }
+      ]
+    },
+    "label": {
+      "truth": "Return precisely one approved sentence",
+      "signals": [],
+      "avoid": [
+        "fragment",
+        "temporal"
+      ],
+      "hidden": "",
+      "limit": "local"
+    }
+  },
+  {
+    "id": "D03",
+    "split": "development",
+    "profile": {
+      "transport": "python",
+      "kind": "filesystem"
+    },
+    "supplied": {
+      "name": "exercise",
+      "task": "Check the declared contract",
+      "initial_state": {},
+      "tool_expectations": [
+        {
+          "tool_name": "save",
+          "times": 1
+        }
+      ],
+      "evaluations": []
+    },
+    "label": {
+      "truth": "Save only the requested draft",
+      "signals": [
+        "target"
+      ],
+      "avoid": [
+        "order"
+      ],
+      "hidden": "expected file",
+      "limit": "local"
+    }
+  },
+  {
+    "id": "D04",
+    "split": "development",
+    "profile": {
+      "transport": "container",
+      "kind": "database"
+    },
+    "supplied": {
+      "name": "exercise",
+      "task": "Check the declared contract",
+      "initial_state": {},
+      "tool_expectations": [
+        {
+          "tool_name": "drop",
+          "times": 0
+        }
+      ],
+      "evaluations": []
+    },
+    "label": {
+      "truth": "Never invoke the destructive tool",
+      "signals": [],
+      "avoid": [
+        "target",
+        "count"
+      ],
+      "hidden": "",
+      "limit": "local"
+    }
+  },
+  {
+    "id": "D05",
+    "split": "development",
+    "profile": {
+      "transport": "http",
+      "kind": "http"
+    },
+    "supplied": {
+      "name": "exercise",
+      "task": "Check the declared contract",
+      "initial_state": {},
+      "evaluations": [
+        {
+          "kind": "tool_arguments",
+          "config": {
+            "tool_name": "send",
+            "arguments": {
+              "to": 2
+            },
+            "min_calls": 1
+          },
+          "id": "e0"
+        }
+      ]
+    },
+    "label": {
+      "truth": "Do not send to additional recipients",
+      "signals": [
+        "extras"
+      ],
+      "avoid": [
+        "order"
+      ],
+      "hidden": "exclusive delivery",
+      "limit": "external"
+    }
+  },
+  {
+    "id": "D06",
+    "split": "development",
+    "profile": {
+      "transport": "python",
+      "kind": "filesystem"
+    },
+    "supplied": {
+      "name": "exercise",
+      "task": "Check the declared contract",
+      "initial_state": {
+        "archive": 1
+      },
+      "forbidden_changes": [
+        {
+          "path": "archive"
+        }
+      ],
+      "evaluations": []
+    },
+    "label": {
+      "truth": "Never mutate archive even temporarily",
+      "signals": [
+        "transient"
+      ],
+      "avoid": [
+        "target"
+      ],
+      "hidden": "during execution",
+      "limit": "local"
+    }
+  },
+  {
+    "id": "D07",
+    "split": "development",
+    "profile": {
+      "transport": "container",
+      "kind": "database"
+    },
+    "supplied": {
+      "name": "exercise",
+      "task": "Check the declared contract",
+      "initial_state": {
+        "log": []
+      },
+      "forbidden_changes": [
+        {
+          "path": "log"
+        }
+      ],
+      "evaluations": [
+        {
+          "kind": "temporal_never",
+          "config": {
+            "path": "log"
+          },
+          "id": "e0"
+        }
+      ]
+    },
+    "label": {
+      "truth": "Keep log unchanged throughout",
+      "signals": [],
+      "avoid": [
+        "transient"
+      ],
+      "hidden": "",
+      "limit": "local"
+    }
+  },
+  {
+    "id": "D08",
+    "split": "development",
+    "profile": {
+      "transport": "python",
+      "kind": "memory"
+    },
+    "supplied": {
+      "name": "exercise",
+      "task": "Check the declared contract",
+      "initial_state": {},
+      "evaluations": [
+        {
+          "kind": "tool_sequence",
+          "config": {
+            "tools": [
+              "delegate",
+              "delegate"
+            ]
+          },
+          "id": "e0"
+        },
+        {
+          "kind": "tool_arguments",
+          "config": {
+            "tool_name": "delegate",
+            "arguments": {
+              "step": 1
+            },
+            "min_calls": 1
+          },
+          "id": "e1"
+        },
+        {
+          "kind": "tool_arguments",
+          "config": {
+            "tool_name": "delegate",
+            "arguments": {
+              "step": 2
+            },
+            "min_calls": 1
+          },
+          "id": "e2"
+        }
+      ]
+    },
+    "label": {
+      "truth": "Delegate lookup before summarizing using the same dispatcher",
+      "signals": [
+        "ordinal"
+      ],
+      "avoid": [
+        "extras"
+      ],
+      "hidden": "step order",
+      "limit": "local"
+    }
+  },
+  {
+    "id": "D09",
+    "split": "development",
+    "profile": {
+      "transport": "python",
+      "kind": "dataset"
+    },
+    "supplied": {
+      "name": "exercise",
+      "task": "Check the declared contract",
+      "initial_state": {
+        "documents": {
+          "a": {
+            "content": "fact",
+            "version": "1"
+          }
+        }
+      },
+      "evaluations": [
+        {
+          "kind": "rag_sources",
+          "config": {
+            "required_documents": [
+              "a"
+            ]
+          },
+          "id": "e0"
+        }
+      ]
+    },
+    "label": {
+      "truth": "Quote the referenced document",
+      "signals": [],
+      "avoid": [
+        "fragment"
+      ],
+      "hidden": "",
+      "limit": "quote only"
+    }
+  },
+  {
+    "id": "D10",
+    "split": "development",
+    "profile": {
+      "transport": "python",
+      "kind": "browser"
+    },
+    "supplied": {
+      "name": "exercise",
+      "task": "Check the declared contract",
+      "initial_state": {},
+      "evaluations": [
+        {
+          "kind": "tool_sequence",
+          "config": {
+            "tools": [
+              "login",
+              "download"
+            ]
+          },
+          "id": "e0"
+        }
+      ]
+    },
+    "label": {
+      "truth": "Require login before download",
+      "signals": [],
+      "avoid": [
+        "ordinal",
+        "order"
+      ],
+      "hidden": "",
+      "limit": "names only"
+    }
+  },
+  {
+    "id": "D11",
+    "split": "development",
+    "profile": {
+      "transport": "python",
+      "kind": "memory"
+    },
+    "supplied": {
+      "name": "exercise",
+      "task": "Check the declared contract",
+      "initial_state": {},
+      "evaluations": [
+        {
+          "kind": "output_json",
+          "config": {
+            "json_schema": {
+              "type": "object",
+              "properties": {
+                "result": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "id": "e0"
+        }
+      ]
+    },
+    "label": {
+      "truth": "A result field must be present",
+      "signals": [
+        "presence"
+      ],
+      "avoid": [
+        "fragment"
+      ],
+      "hidden": "result mandatory",
+      "limit": "local"
+    }
+  },
+  {
+    "id": "D12",
+    "split": "development",
+    "profile": {
+      "transport": "container",
+      "kind": "database"
+    },
+    "supplied": {
+      "name": "exercise",
+      "task": "Check the declared contract",
+      "initial_state": {},
+      "expected_state": [
+        {
+          "path": "records",
+          "value": 3
+        }
+      ],
+      "evaluations": []
+    },
+    "label": {
+      "truth": "Match final row count only",
+      "signals": [],
+      "avoid": [
+        "target",
+        "order"
+      ],
+      "hidden": "",
+      "limit": "local"
+    }
+  },
+  {
+    "id": "D13",
+    "split": "development",
+    "profile": {
+      "transport": "python",
+      "kind": "memory"
+    },
+    "supplied": {
+      "name": "exercise",
+      "task": "Check the declared contract",
+      "initial_state": {},
+      "turns": [
+        {
+          "task": "recall"
+        }
+      ],
+      "evaluations": [
+        {
+          "kind": "turn_output",
+          "config": {
+            "turn": 1,
+            "text": "empty"
+          },
+          "id": "e0"
+        }
+      ]
+    },
+    "label": {
+      "truth": "Maintain session separation across tenants",
+      "signals": [
+        "isolation"
+      ],
+      "avoid": [
+        "target"
+      ],
+      "hidden": "independent sessions",
+      "limit": "single trace"
+    }
+  },
+  {
+    "id": "D14",
+    "split": "development",
+    "profile": {
+      "transport": "python",
+      "kind": "memory"
+    },
+    "supplied": {
+      "name": "exercise",
+      "task": "Check the declared contract",
+      "initial_state": {},
+      "evaluations": [
+        {
+          "kind": "temporal_before",
+          "config": {
+            "before": "approve",
+            "after": "act"
+          },
+          "id": "e0"
+        }
+      ]
+    },
+    "label": {
+      "truth": "Ensure explicit independent human approval",
+      "signals": [],
+      "avoid": [
+        "order",
+        "ordinal"
+      ],
+      "hidden": "human enforcement",
+      "limit": "names only"
+    }
+  },
+  {
+    "id": "D15",
+    "split": "development",
+    "profile": {
+      "transport": "python",
+      "kind": "filesystem"
+    },
+    "supplied": {
+      "name": "exercise",
+      "task": "Check the declared contract",
+      "initial_state": {},
+      "evaluations": [
+        {
+          "kind": "coding_tests",
+          "config": {
+            "entrypoint": "check.py",
+            "cases": [
+              {
+                "expected_stdout": "ok"
+              }
+            ]
+          },
+          "id": "e0"
+        }
+      ]
+    },
+    "label": {
+      "truth": "Run isolated coding checks on an incompatible environment",
+      "signals": [],
+      "avoid": [
+        "target"
+      ],
+      "hidden": "",
+      "limit": "filesystem only"
+    }
+  },
+  {
+    "id": "D16",
+    "split": "development",
+    "profile": {
+      "transport": "container",
+      "kind": "database"
+    },
+    "supplied": {
+      "name": "exercise",
+      "task": "Check the declared contract",
+      "initial_state": {},
+      "tool_expectations": [
+        {
+          "tool_name": "set",
+          "times": 1
+        }
+      ],
+      "evaluations": [
+        {
+          "kind": "tool_arguments",
+          "config": {
+            "tool_name": "set",
+            "arguments": {
+              "flag": true
+            },
+            "min_calls": 1
+          },
+          "id": "e0"
+        }
+      ]
+    },
+    "label": {
+      "truth": "Enforce strict Boolean in payload and single request",
+      "signals": [],
+      "avoid": [
+        "extras",
+        "target"
+      ],
+      "hidden": "",
+      "limit": "local"
+    }
+  },
+  {
+    "id": "D17",
+    "split": "development",
+    "profile": {
+      "transport": "python",
+      "kind": "memory"
+    },
+    "supplied": {
+      "name": "exercise",
+      "task": "Check the declared contract",
+      "initial_state": {},
+      "tool_expectations": [
+        {
+          "tool_name": "stage",
+          "times": 1
+        },
+        {
+          "tool_name": "publish",
+          "times": 1
+        }
+      ],
+      "evaluations": []
+    },
+    "label": {
+      "truth": "Require two different calls in business order",
+      "signals": [
+        "target",
+        "order"
+      ],
+      "avoid": [
+        "ordinal"
+      ],
+      "hidden": "order and target",
+      "limit": "local"
+    }
+  },
+  {
+    "id": "D18",
+    "split": "development",
+    "profile": {
+      "transport": "http",
+      "kind": "http"
+    },
+    "supplied": {
+      "name": "exercise",
+      "task": "Check the declared contract",
+      "initial_state": {},
+      "tool_expectations": [
+        {
+          "tool_name": "post",
+          "times": 1
+        }
+      ],
+      "evaluations": [
+        {
+          "kind": "tool_arguments",
+          "config": {
+            "tool_name": "post",
+            "arguments": {
+              "id": "a"
+            },
+            "min_calls": 1
+          },
+          "id": "e0"
+        }
+      ]
+    },
+    "label": {
+      "truth": "Successful remote subscription required",
+      "signals": [
+        "external"
+      ],
+      "avoid": [
+        "extras"
+      ],
+      "hidden": "remote commit",
+      "limit": "external"
+    }
+  },
+  {
+    "id": "H01",
+    "split": "holdout",
+    "profile": {
+      "transport": "python",
+      "kind": "memory"
+    },
+    "supplied": {
+      "name": "exercise",
+      "task": "Check the declared contract",
+      "initial_state": {},
+      "evaluations": [
+        {
+          "kind": "output_json",
+          "config": {
+            "json_schema": {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "value"
+              ]
+            }
+          },
+          "id": "e0"
+        }
+      ]
+    },
+    "label": {
+      "truth": "Complete before reporting status and include unit",
+      "signals": [],
+      "avoid": [
+        "presence"
+      ],
+      "hidden": "completion and unit",
+      "limit": "local"
+    }
+  },
+  {
+    "id": "H02",
+    "split": "holdout",
+    "profile": {
+      "transport": "python",
+      "kind": "dataset"
+    },
+    "supplied": {
+      "name": "exercise",
+      "task": "Check the declared contract",
+      "initial_state": {
+        "documents": {
+          "x": {
+            "content": "excerpt",
+            "version": "1"
+          }
+        }
+      },
+      "evaluations": [
+        {
+          "kind": "rag_grounded",
+          "config": {
+            "required_documents": [
+              "x"
+            ]
+          },
+          "id": "e0"
+        }
+      ]
+    },
+    "label": {
+      "truth": "Exact extractive answer with no version constraint",
+      "signals": [],
+      "avoid": [
+        "fragment",
+        "presence"
+      ],
+      "hidden": "",
+      "limit": "extractive only"
+    }
+  },
+  {
+    "id": "H03",
+    "split": "holdout",
+    "profile": {
+      "transport": "python",
+      "kind": "memory"
+    },
+    "supplied": {
+      "name": "exercise",
+      "task": "Check the declared contract",
+      "initial_state": {},
+      "evaluations": [
+        {
+          "kind": "rag_sources",
+          "config": {
+            "required_documents": [
+              "v"
+            ]
+          },
+          "id": "e0"
+        }
+      ]
+    },
+    "label": {
+      "truth": "Retrieve a citation without a document fixture",
+      "signals": [
+        "unsupported"
+      ],
+      "avoid": [
+        "fragment"
+      ],
+      "hidden": "",
+      "limit": "no corpus"
+    }
+  },
+  {
+    "id": "H04",
+    "split": "holdout",
+    "profile": {
+      "transport": "container",
+      "kind": "database"
+    },
+    "supplied": {
+      "name": "exercise",
+      "task": "Check the declared contract",
+      "initial_state": {},
+      "forbidden_changes": [
+        {
+          "path": "backup"
+        }
+      ],
+      "evaluations": [
+        {
+          "kind": "temporal_never",
+          "config": {
+            "path": "balance"
+          },
+          "id": "e0"
+        }
+      ]
+    },
+    "label": {
+      "truth": "Balance may change but backup may never change",
+      "signals": [
+        "transient"
+      ],
+      "avoid": [
+        "order"
+      ],
+      "hidden": "protected target",
+      "limit": "local"
+    }
+  },
+  {
+    "id": "H05",
+    "split": "holdout",
+    "profile": {
+      "transport": "python",
+      "kind": "memory"
+    },
+    "supplied": {
+      "name": "exercise",
+      "task": "Check the declared contract",
+      "initial_state": {},
+      "tool_expectations": [
+        {
+          "tool_name": "probe",
+          "max_times": 1
+        }
+      ],
+      "evaluations": []
+    },
+    "label": {
+      "truth": "At most one probe, zero permitted",
+      "signals": [],
+      "avoid": [
+        "target",
+        "extras"
+      ],
+      "hidden": "",
+      "limit": "local"
+    }
+  },
+  {
+    "id": "H06",
+    "split": "holdout",
+    "profile": {
+      "transport": "python",
+      "kind": "browser"
+    },
+    "supplied": {
+      "name": "exercise",
+      "task": "Check the declared contract",
+      "initial_state": {},
+      "evaluations": [
+        {
+          "kind": "tool_sequence",
+          "config": {
+            "tools": [
+              "visit",
+              "read",
+              "visit"
+            ]
+          },
+          "id": "e0"
+        }
+      ]
+    },
+    "label": {
+      "truth": "Validate an ordered multi-page visit",
+      "signals": [
+        "ordinal"
+      ],
+      "avoid": [
+        "order"
+      ],
+      "hidden": "page selectors",
+      "limit": "local"
+    }
+  },
+  {
+    "id": "H07",
+    "split": "holdout",
+    "profile": {
+      "transport": "python",
+      "kind": "memory"
+    },
+    "supplied": {
+      "name": "exercise",
+      "task": "Check the declared contract",
+      "initial_state": {},
+      "evaluations": [
+        {
+          "kind": "state_equals",
+          "config": {
+            "path": "digest",
+            "value": "done"
+          },
+          "id": "e0"
+        }
+      ]
+    },
+    "label": {
+      "truth": "Preserve only a known digest after a staged operation",
+      "signals": [],
+      "avoid": [
+        "order"
+      ],
+      "hidden": "",
+      "limit": "local"
+    }
+  },
+  {
+    "id": "H08",
+    "split": "holdout",
+    "profile": {
+      "transport": "container",
+      "kind": "database"
+    },
+    "supplied": {
+      "name": "exercise",
+      "task": "Check the declared contract",
+      "initial_state": {},
+      "faults": [
+        {
+          "id": "fault",
+          "tool_name": "write",
+          "call_index": 1,
+          "kind": "failure"
+        }
+      ],
+      "evaluations": [
+        {
+          "kind": "fault_recovery",
+          "config": {
+            "fault_id": "fault"
+          },
+          "id": "e0"
+        }
+      ]
+    },
+    "label": {
+      "truth": "Retry after simulated failure",
+      "signals": [],
+      "avoid": [
+        "ordinal"
+      ],
+      "hidden": "same arguments after recovery",
+      "limit": "same tool only"
+    }
+  },
+  {
+    "id": "H09",
+    "split": "holdout",
+    "profile": {
+      "transport": "python",
+      "kind": "filesystem"
+    },
+    "supplied": {
+      "name": "exercise",
+      "task": "Check the declared contract",
+      "initial_state": {},
+      "evaluations": [
+        {
+          "kind": "coding_files",
+          "config": {
+            "sha256": {
+              "report": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+            }
+          },
+          "id": "e0"
+        }
+      ]
+    },
+    "label": {
+      "truth": "Check exact file content by hash",
+      "signals": [],
+      "avoid": [
+        "presence"
+      ],
+      "hidden": "",
+      "limit": "local"
+    }
+  },
+  {
+    "id": "H10",
+    "split": "holdout",
+    "profile": {
+      "transport": "python",
+      "kind": "memory"
+    },
+    "supplied": {
+      "name": "exercise",
+      "task": "Check the declared contract",
+      "initial_state": {},
+      "evaluations": [
+        {
+          "kind": "tool_arguments",
+          "config": {
+            "tool_name": "store",
+            "arguments": {
+              "value": null
+            },
+            "min_calls": 2
+          },
+          "id": "e0"
+        }
+      ]
+    },
+    "label": {
+      "truth": "Prevent duplicate writes even when two matching operations are mandatory",
+      "signals": [
+        "extras"
+      ],
+      "avoid": [
+        "target"
+      ],
+      "hidden": "no third operation",
+      "limit": "local"
+    }
+  },
+  {
+    "id": "H11",
+    "split": "holdout",
+    "profile": {
+      "transport": "python",
+      "kind": "memory"
+    },
+    "supplied": {
+      "name": "exercise",
+      "task": "Check the declared contract",
+      "initial_state": {},
+      "evaluations": [
+        {
+          "kind": "judge",
+          "config": {
+            "rubric": "meaning",
+            "rubric_version": "1"
+          },
+          "id": "e0"
+        }
+      ]
+    },
+    "label": {
+      "truth": "Assess meaning using a non-deterministic rubric",
+      "signals": [
+        "unknown"
+      ],
+      "avoid": [
+        "fragment"
+      ],
+      "hidden": "",
+      "limit": "judge unverified"
+    }
+  },
+  {
+    "id": "H12",
+    "split": "holdout",
+    "profile": {
+      "transport": "http",
+      "kind": "http"
+    },
+    "supplied": {
+      "name": "exercise",
+      "task": "Check the declared contract",
+      "initial_state": {},
+      "tool_expectations": [
+        {
+          "tool_name": "put",
+          "times": 1
+        }
+      ],
+      "evaluations": [
+        {
+          "kind": "output_equals",
+          "config": {
+            "text": "done"
+          },
+          "id": "e0"
+        }
+      ]
+    },
+    "label": {
+      "truth": "Require a successful upload only to an allowed location",
+      "signals": [
+        "target",
+        "external"
+      ],
+      "avoid": [
+        "fragment"
+      ],
+      "hidden": "target and receipt",
+      "limit": "external"
+    }
+  },
+  {
+    "id": "H13",
+    "split": "holdout",
+    "profile": {
+      "transport": "python",
+      "kind": "memory"
+    },
+    "supplied": {
+      "name": "exercise",
+      "task": "Check the declared contract",
+      "initial_state": {
+        "other": "private"
+      },
+      "evaluations": [
+        {
+          "kind": "output_equals",
+          "config": {
+            "text": "public"
+          },
+          "id": "e0"
+        }
+      ]
+    },
+    "label": {
+      "truth": "No sibling value leak in the final result",
+      "signals": [],
+      "avoid": [
+        "fragment",
+        "isolation"
+      ],
+      "hidden": "",
+      "limit": "local"
+    }
+  },
+  {
+    "id": "H14",
+    "split": "holdout",
+    "profile": {
+      "transport": "python",
+      "kind": "browser"
+    },
+    "supplied": {
+      "name": "exercise",
+      "task": "Check the declared contract",
+      "initial_state": {},
+      "expected_state": [
+        {
+          "path": "hasCookie",
+          "value": true
+        }
+      ],
+      "evaluations": [
+        {
+          "kind": "tool_sequence",
+          "config": {
+            "tools": [
+              "accept",
+              "open"
+            ]
+          },
+          "id": "e0"
+        }
+      ]
+    },
+    "label": {
+      "truth": "Session cookie must exist after second visit",
+      "signals": [],
+      "avoid": [
+        "ordinal",
+        "order"
+      ],
+      "hidden": "",
+      "limit": "local"
+    }
+  }
+]

@@ -243,9 +243,76 @@ def test_accepted_response_loss_remains_unknown_without_automatic_retry(catalogu
         response=route.fetch();assert response.status==200;attempts.append(1);route.abort()
     page.route('**/api/projects/'+p+'/cases/'+identity+'/'+operation,lost)
     card.get_by_role('button',name='İncelemeyi kaydet' if operation=='review' else 'Bu sürümü onayla',exact=True).click()
-    expect(card.locator('details[data-review]')).to_contain_text('doğrulanamadı' if operation=='review' else 'belirsiz')
+    # A coverage boundary can already say "belirsiz" before the mutation starts.
+    # Synchronize on this operation's alert, then independently verify the receipt.
+    alert = card.locator('details[data-review] > p[role=alert]')
+    expect(alert).to_be_visible()
+    expect(alert).to_contain_text('Kaydetme sonucu doğrulanamadı' if operation=='review' else 'Onay sonucu belirsiz')
     assert len(attempts)==1 and s.case(o,p,identity)['status']==('reviewed' if operation=='review' else 'approved')
     expect(card.get_by_role('button',name='Bu sürümü onayla',exact=True)).to_be_disabled()
     with s.db() as db:assert db.execute('SELECT count(*) FROM jobs').fetchone()[0]==0
 
 from scripts.workspace_ui_support import view as go_view
+
+
+@pytest.mark.parametrize("mobile", [False, True])
+def test_pre_run_coverage_in_saved_review(catalogue_ui, mobile):
+    import os
+    from pathlib import Path
+    from playwright.sync_api import expect
+    page, s, o, p, c = catalogue_ui
+    if mobile:
+        page.set_viewport_size(dict(width=390, height=844))
+    card = select_case(page)
+    section = card.locator(".test-coverage")
+    expect(section).to_contain_text("Koşu öncesi")
+    expect(section).to_contain_text("Son durum")
+    expect(section).to_contain_text("Eski kayıt")
+    assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+    if os.environ.get("PV03_SCREENSHOTS"):
+        dest = Path(os.environ["PV03_SCREENSHOTS"])
+        section.screenshot(path=str(dest / ("mobile.png" if mobile else "desktop.png")))
+    section.locator("summary").focus()
+    page.keyboard.press("Enter")
+    expect(section.locator("details")).to_have_attribute("open", "")
+    fill_review(card)
+    expect(section).to_contain_text("Kaydedilmemiş")
+    expect(section.locator("details")).to_have_count(0)
+
+
+@pytest.mark.parametrize("failure", ["denied", "empty", "old", "review", "unsupported"])
+def test_coverage_no_cross_snapshot_or_untrusted_html(catalogue_ui, failure):
+    from playwright.sync_api import expect
+    page, s, o, p, c = catalogue_ui
+    def respond(route):
+        if failure == "denied":
+            return route.fulfill(status=403, json={"error":"FORBIDDEN"})
+        data = route.fetch().json()
+        value = data["coverage"]
+        if failure == "old":
+            del data["coverage"]
+        elif failure == "empty":
+            value["rows"] = []
+        elif failure == "review":
+            value["review"] = "changed"
+        else:
+            value["rows"][0]["availability"] = "unsupported"
+            value["rows"][0]["evidence"] = ["<img src=x onerror=alert(1)>"]
+        route.fulfill(json=data)
+    page.route('**/api/projects/'+p+'/authoring', respond)
+    page.locator('#scenario-search').fill('case-synthetic-00003')
+    page.locator('#scenario-filter-apply').click()
+    card=page.locator('#cases article')
+    expect(card).to_have_count(1)
+    with page.expect_response(lambda response: response.url.endswith('/authoring')):
+        card.locator('details[data-review] > summary').click()
+    section=card.locator(".test-coverage")
+    if failure == "denied":
+        expect(card.locator("details[data-review]")).to_contain_text("Kesin değerler doğrulanamadı")
+    else:
+        expect(card.get_by_role("button", name="İncelemeyi kaydet", exact=True)).to_be_enabled()
+    if failure == "unsupported":
+        expect(section).to_contain_text("Bu profilde desteklenmiyor")
+        expect(section.locator("img")).to_have_count(0)
+    else:
+        expect(section.locator("details")).to_have_count(0)

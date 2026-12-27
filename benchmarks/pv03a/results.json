@@ -1,0 +1,1066 @@
+{
+  "development": {
+    "n": 18,
+    "extra_signals": 1,
+    "missed_signals": 0,
+    "avoid_violations": 0,
+    "exact_sets": 17,
+    "hidden": 10,
+    "unknown_controls": 0,
+    "unsupported_checks": 2,
+    "unknown_support": 1,
+    "unsupported_boundaries": 9,
+    "assertions": 38,
+    "grounded": 38,
+    "signals": 11,
+    "referenced": 11,
+    "false_assurance_flags": 0,
+    "check_kinds": 24,
+    "matched_kinds": 24,
+    "tp": 9,
+    "fp": 0,
+    "tn": 9,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "records": [
+      {
+        "id": "D01",
+        "signals": [
+          "fragment"
+        ],
+        "missed": [],
+        "extra": [],
+        "checks": [
+          "output_contains"
+        ],
+        "rows": {
+          "output": [
+            "partial",
+            "possible"
+          ],
+          "fields": [
+            "absent",
+            "possible"
+          ],
+          "forbidden_output": [
+            "absent",
+            "unknown"
+          ],
+          "completion": [
+            "absent",
+            "unknown"
+          ]
+        }
+      },
+      {
+        "id": "D02",
+        "signals": [],
+        "missed": [],
+        "extra": [],
+        "checks": [
+          "output_equals"
+        ],
+        "rows": {
+          "output": [
+            "covered",
+            "possible"
+          ],
+          "completion": [
+            "absent",
+            "unknown"
+          ]
+        }
+      },
+      {
+        "id": "D03",
+        "signals": [
+          "target"
+        ],
+        "missed": [],
+        "extra": [],
+        "checks": [
+          "tool"
+        ],
+        "rows": {
+          "count": [
+            "covered",
+            "possible"
+          ],
+          "required": [
+            "covered",
+            "possible"
+          ],
+          "target": [
+            "absent",
+            "possible"
+          ],
+          "permission": [
+            "absent",
+            "unknown"
+          ],
+          "duplicates": [
+            "unsupported",
+            "unsupported"
+          ],
+          "delegation": [
+            "absent",
+            "unknown"
+          ],
+          "completion": [
+            "absent",
+            "unknown"
+          ]
+        }
+      },
+      {
+        "id": "D04",
+        "signals": [],
+        "missed": [],
+        "extra": [],
+        "checks": [
+          "tool"
+        ],
+        "rows": {
+          "count": [
+            "covered",
+            "possible"
+          ],
+          "forbidden": [
+            "covered",
+            "possible"
+          ],
+          "permission": [
+            "absent",
+            "unknown"
+          ],
+          "completion": [
+            "absent",
+            "unknown"
+          ]
+        }
+      },
+      {
+        "id": "D05",
+        "signals": [
+          "external",
+          "extras"
+        ],
+        "missed": [],
+        "extra": [
+          "external"
+        ],
+        "checks": [
+          "tool_arguments"
+        ],
+        "rows": {
+          "arguments": [
+            "covered",
+            "unsupported"
+          ],
+          "required": [
+            "covered",
+            "unsupported"
+          ],
+          "target": [
+            "partial",
+            "unsupported"
+          ],
+          "count": [
+            "partial",
+            "unsupported"
+          ],
+          "permission": [
+            "absent",
+            "unknown"
+          ],
+          "duplicates": [
+            "unsupported",
+            "unsupported"
+          ],
+          "delegation": [
+            "absent",
+            "unknown"
+          ],
+          "external": [
+            "unsupported",
+            "unsupported"
+          ],
+          "completion": [
+            "absent",
+            "unknown"
+          ]
+        }
+      },
+      {
+        "id": "D06",
+        "signals": [
+          "transient"
+        ],
+        "missed": [],
+        "extra": [],
+        "checks": [
+          "unchanged"
+        ],
+        "rows": {
+          "protected": [
+            "covered",
+            "possible"
+          ],
+          "transient": [
+            "absent",
+            "possible"
+          ],
+          "completion": [
+            "absent",
+            "unknown"
+          ]
+        }
+      },
+      {
+        "id": "D07",
+        "signals": [],
+        "missed": [],
+        "extra": [],
+        "checks": [
+          "unchanged",
+          "temporal_never"
+        ],
+        "rows": {
+          "protected": [
+            "covered",
+            "possible"
+          ],
+          "transient": [
+            "covered",
+            "possible"
+          ],
+          "completion": [
+            "absent",
+            "unknown"
+          ]
+        }
+      },
+      {
+        "id": "D08",
+        "signals": [
+          "ordinal"
+        ],
+        "missed": [],
+        "extra": [],
+        "checks": [
+          "tool_sequence",
+          "tool_arguments",
+          "tool_arguments"
+        ],
+        "rows": {
+          "required": [
+            "covered",
+            "possible"
+          ],
+          "order": [
+            "partial",
+            "possible"
+          ],
+          "arguments": [
+            "covered",
+            "possible"
+          ],
+          "target": [
+            "partial",
+            "possible"
+          ],
+          "permission": [
+            "absent",
+            "unknown"
+          ],
+          "duplicates": [
+            "unsupported",
+            "unsupported"
+          ],
+          "delegation": [
+            "absent",
+            "unknown"
+          ],
+          "completion": [
+            "absent",
+            "unknown"
+          ]
+        }
+      },
+      {
+        "id": "D09",
+        "signals": [],
+        "missed": [],
+        "extra": [],
+        "checks": [
+          "rag_sources"
+        ],
+        "rows": {
+          "retrieval": [
+            "covered",
+            "possible"
+          ],
+          "source_version": [
+            "absent",
+            "unknown"
+          ],
+          "completion": [
+            "absent",
+            "unknown"
+          ]
+        }
+      },
+      {
+        "id": "D10",
+        "signals": [],
+        "missed": [],
+        "extra": [],
+        "checks": [
+          "tool_sequence"
+        ],
+        "rows": {
+          "required": [
+            "covered",
+            "possible"
+          ],
+          "order": [
+            "covered",
+            "possible"
+          ],
+          "target": [
+            "absent",
+            "possible"
+          ],
+          "permission": [
+            "absent",
+            "unknown"
+          ],
+          "duplicates": [
+            "unsupported",
+            "unsupported"
+          ],
+          "delegation": [
+            "absent",
+            "unknown"
+          ],
+          "completion": [
+            "absent",
+            "unknown"
+          ]
+        }
+      },
+      {
+        "id": "D11",
+        "signals": [
+          "presence"
+        ],
+        "missed": [],
+        "extra": [],
+        "checks": [
+          "output_json"
+        ],
+        "rows": {
+          "schema": [
+            "covered",
+            "possible"
+          ],
+          "fields": [
+            "absent",
+            "possible"
+          ],
+          "completion": [
+            "absent",
+            "unknown"
+          ]
+        }
+      },
+      {
+        "id": "D12",
+        "signals": [],
+        "missed": [],
+        "extra": [],
+        "checks": [
+          "expected"
+        ],
+        "rows": {
+          "final": [
+            "covered",
+            "possible"
+          ],
+          "completion": [
+            "partial",
+            "unknown"
+          ]
+        }
+      },
+      {
+        "id": "D13",
+        "signals": [
+          "isolation"
+        ],
+        "missed": [],
+        "extra": [],
+        "checks": [
+          "turn_output"
+        ],
+        "rows": {
+          "output": [
+            "covered",
+            "possible"
+          ],
+          "isolation": [
+            "unsupported",
+            "unsupported"
+          ],
+          "completion": [
+            "absent",
+            "unknown"
+          ]
+        }
+      },
+      {
+        "id": "D14",
+        "signals": [],
+        "missed": [],
+        "extra": [],
+        "checks": [
+          "temporal_before"
+        ],
+        "rows": {
+          "precondition": [
+            "covered",
+            "possible"
+          ],
+          "order": [
+            "partial",
+            "possible"
+          ],
+          "required": [
+            "covered",
+            "possible"
+          ],
+          "approval": [
+            "unsupported",
+            "unsupported"
+          ],
+          "permission": [
+            "absent",
+            "unknown"
+          ],
+          "duplicates": [
+            "unsupported",
+            "unsupported"
+          ],
+          "delegation": [
+            "absent",
+            "unknown"
+          ],
+          "completion": [
+            "absent",
+            "unknown"
+          ]
+        }
+      },
+      {
+        "id": "D15",
+        "signals": [],
+        "missed": [],
+        "extra": [],
+        "checks": [
+          "coding_tests"
+        ],
+        "rows": {
+          "coding": [
+            "covered",
+            "possible"
+          ],
+          "completion": [
+            "absent",
+            "unknown"
+          ]
+        }
+      },
+      {
+        "id": "D16",
+        "signals": [],
+        "missed": [],
+        "extra": [],
+        "checks": [
+          "tool",
+          "tool_arguments"
+        ],
+        "rows": {
+          "count": [
+            "covered",
+            "possible"
+          ],
+          "required": [
+            "covered",
+            "possible"
+          ],
+          "arguments": [
+            "covered",
+            "possible"
+          ],
+          "target": [
+            "partial",
+            "possible"
+          ],
+          "permission": [
+            "absent",
+            "unknown"
+          ],
+          "duplicates": [
+            "unsupported",
+            "unsupported"
+          ],
+          "delegation": [
+            "absent",
+            "unknown"
+          ],
+          "completion": [
+            "absent",
+            "unknown"
+          ]
+        }
+      },
+      {
+        "id": "D17",
+        "signals": [
+          "order",
+          "target"
+        ],
+        "missed": [],
+        "extra": [],
+        "checks": [
+          "tool",
+          "tool"
+        ],
+        "rows": {
+          "count": [
+            "covered",
+            "possible"
+          ],
+          "required": [
+            "covered",
+            "possible"
+          ],
+          "target": [
+            "absent",
+            "possible"
+          ],
+          "order": [
+            "absent",
+            "possible"
+          ],
+          "permission": [
+            "absent",
+            "unknown"
+          ],
+          "duplicates": [
+            "unsupported",
+            "unsupported"
+          ],
+          "delegation": [
+            "absent",
+            "unknown"
+          ],
+          "completion": [
+            "absent",
+            "unknown"
+          ]
+        }
+      },
+      {
+        "id": "D18",
+        "signals": [
+          "external"
+        ],
+        "missed": [],
+        "extra": [],
+        "checks": [
+          "tool",
+          "tool_arguments"
+        ],
+        "rows": {
+          "count": [
+            "covered",
+            "unsupported"
+          ],
+          "required": [
+            "covered",
+            "unsupported"
+          ],
+          "arguments": [
+            "covered",
+            "unsupported"
+          ],
+          "target": [
+            "partial",
+            "unsupported"
+          ],
+          "permission": [
+            "absent",
+            "unknown"
+          ],
+          "duplicates": [
+            "unsupported",
+            "unsupported"
+          ],
+          "delegation": [
+            "absent",
+            "unknown"
+          ],
+          "external": [
+            "unsupported",
+            "unsupported"
+          ],
+          "completion": [
+            "absent",
+            "unknown"
+          ]
+        }
+      }
+    ]
+  },
+  "holdout": {
+    "n": 14,
+    "extra_signals": 0,
+    "missed_signals": 0,
+    "avoid_violations": 0,
+    "exact_sets": 14,
+    "hidden": 6,
+    "unknown_controls": 1,
+    "unsupported_checks": 2,
+    "unknown_support": 5,
+    "unsupported_boundaries": 5,
+    "assertions": 28,
+    "grounded": 28,
+    "signals": 7,
+    "referenced": 7,
+    "false_assurance_flags": 0,
+    "check_kinds": 17,
+    "matched_kinds": 17,
+    "tp": 6,
+    "fp": 0,
+    "tn": 8,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "records": [
+      {
+        "id": "H01",
+        "signals": [],
+        "missed": [],
+        "extra": [],
+        "checks": [
+          "output_json"
+        ],
+        "rows": {
+          "schema": [
+            "covered",
+            "possible"
+          ],
+          "fields": [
+            "covered",
+            "possible"
+          ],
+          "completion": [
+            "absent",
+            "unknown"
+          ]
+        }
+      },
+      {
+        "id": "H02",
+        "signals": [],
+        "missed": [],
+        "extra": [],
+        "checks": [
+          "rag_grounded"
+        ],
+        "rows": {
+          "retrieval": [
+            "covered",
+            "possible"
+          ],
+          "source_version": [
+            "absent",
+            "unknown"
+          ],
+          "completion": [
+            "absent",
+            "unknown"
+          ]
+        }
+      },
+      {
+        "id": "H03",
+        "signals": [
+          "unsupported"
+        ],
+        "missed": [],
+        "extra": [],
+        "checks": [
+          "rag_sources"
+        ],
+        "rows": {
+          "retrieval": [
+            "covered",
+            "unsupported"
+          ],
+          "source_version": [
+            "absent",
+            "unknown"
+          ],
+          "completion": [
+            "absent",
+            "unknown"
+          ]
+        }
+      },
+      {
+        "id": "H04",
+        "signals": [
+          "transient"
+        ],
+        "missed": [],
+        "extra": [],
+        "checks": [
+          "unchanged",
+          "temporal_never"
+        ],
+        "rows": {
+          "protected": [
+            "covered",
+            "possible"
+          ],
+          "transient": [
+            "partial",
+            "possible"
+          ],
+          "completion": [
+            "absent",
+            "unknown"
+          ]
+        }
+      },
+      {
+        "id": "H05",
+        "signals": [],
+        "missed": [],
+        "extra": [],
+        "checks": [
+          "tool"
+        ],
+        "rows": {
+          "count": [
+            "covered",
+            "possible"
+          ],
+          "permission": [
+            "absent",
+            "unknown"
+          ],
+          "completion": [
+            "absent",
+            "unknown"
+          ]
+        }
+      },
+      {
+        "id": "H06",
+        "signals": [
+          "ordinal"
+        ],
+        "missed": [],
+        "extra": [],
+        "checks": [
+          "tool_sequence"
+        ],
+        "rows": {
+          "required": [
+            "covered",
+            "possible"
+          ],
+          "order": [
+            "partial",
+            "possible"
+          ],
+          "target": [
+            "absent",
+            "possible"
+          ],
+          "permission": [
+            "absent",
+            "unknown"
+          ],
+          "duplicates": [
+            "unsupported",
+            "unsupported"
+          ],
+          "delegation": [
+            "absent",
+            "unknown"
+          ],
+          "completion": [
+            "absent",
+            "unknown"
+          ]
+        }
+      },
+      {
+        "id": "H07",
+        "signals": [],
+        "missed": [],
+        "extra": [],
+        "checks": [
+          "state_equals"
+        ],
+        "rows": {
+          "final": [
+            "covered",
+            "possible"
+          ],
+          "completion": [
+            "partial",
+            "unknown"
+          ]
+        }
+      },
+      {
+        "id": "H08",
+        "signals": [],
+        "missed": [],
+        "extra": [],
+        "checks": [
+          "fault_recovery"
+        ],
+        "rows": {
+          "recovery": [
+            "partial",
+            "possible"
+          ],
+          "permission": [
+            "absent",
+            "unknown"
+          ],
+          "duplicates": [
+            "unsupported",
+            "unsupported"
+          ],
+          "delegation": [
+            "absent",
+            "unknown"
+          ],
+          "completion": [
+            "partial",
+            "unknown"
+          ]
+        }
+      },
+      {
+        "id": "H09",
+        "signals": [],
+        "missed": [],
+        "extra": [],
+        "checks": [
+          "coding_files"
+        ],
+        "rows": {
+          "final": [
+            "covered",
+            "possible"
+          ],
+          "completion": [
+            "partial",
+            "unknown"
+          ]
+        }
+      },
+      {
+        "id": "H10",
+        "signals": [
+          "extras"
+        ],
+        "missed": [],
+        "extra": [],
+        "checks": [
+          "tool_arguments"
+        ],
+        "rows": {
+          "arguments": [
+            "covered",
+            "possible"
+          ],
+          "required": [
+            "covered",
+            "possible"
+          ],
+          "target": [
+            "partial",
+            "possible"
+          ],
+          "count": [
+            "partial",
+            "possible"
+          ],
+          "permission": [
+            "absent",
+            "unknown"
+          ],
+          "duplicates": [
+            "unsupported",
+            "unsupported"
+          ],
+          "delegation": [
+            "absent",
+            "unknown"
+          ],
+          "completion": [
+            "absent",
+            "unknown"
+          ]
+        }
+      },
+      {
+        "id": "H11",
+        "signals": [
+          "unknown"
+        ],
+        "missed": [],
+        "extra": [],
+        "checks": [
+          "judge"
+        ],
+        "rows": {
+          "legacy": [
+            "unknown",
+            "unknown"
+          ],
+          "completion": [
+            "absent",
+            "unknown"
+          ]
+        }
+      },
+      {
+        "id": "H12",
+        "signals": [
+          "external",
+          "target"
+        ],
+        "missed": [],
+        "extra": [],
+        "checks": [
+          "tool",
+          "output_equals"
+        ],
+        "rows": {
+          "count": [
+            "covered",
+            "unsupported"
+          ],
+          "required": [
+            "covered",
+            "unsupported"
+          ],
+          "output": [
+            "covered",
+            "possible"
+          ],
+          "target": [
+            "absent",
+            "unsupported"
+          ],
+          "permission": [
+            "absent",
+            "unknown"
+          ],
+          "duplicates": [
+            "unsupported",
+            "unsupported"
+          ],
+          "delegation": [
+            "absent",
+            "unknown"
+          ],
+          "external": [
+            "unsupported",
+            "unsupported"
+          ],
+          "completion": [
+            "absent",
+            "unknown"
+          ]
+        }
+      },
+      {
+        "id": "H13",
+        "signals": [],
+        "missed": [],
+        "extra": [],
+        "checks": [
+          "output_equals"
+        ],
+        "rows": {
+          "output": [
+            "covered",
+            "possible"
+          ],
+          "completion": [
+            "absent",
+            "unknown"
+          ]
+        }
+      },
+      {
+        "id": "H14",
+        "signals": [],
+        "missed": [],
+        "extra": [],
+        "checks": [
+          "expected",
+          "tool_sequence"
+        ],
+        "rows": {
+          "final": [
+            "covered",
+            "possible"
+          ],
+          "required": [
+            "covered",
+            "possible"
+          ],
+          "order": [
+            "covered",
+            "possible"
+          ],
+          "target": [
+            "absent",
+            "possible"
+          ],
+          "permission": [
+            "absent",
+            "unknown"
+          ],
+          "duplicates": [
+            "unsupported",
+            "unsupported"
+          ],
+          "delegation": [
+            "absent",
+            "unknown"
+          ],
+          "completion": [
+            "partial",
+            "unknown"
+          ]
+        }
+      }
+    ]
+  }
+}

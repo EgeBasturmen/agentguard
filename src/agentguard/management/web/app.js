@@ -213,6 +213,74 @@ async function openOverviewRun(id){const epoch=viewEpoch,scope=project;navigateW
 function resetScenarioState(reset){el('cases').setAttribute('aria-busy','false');scenarioState={generation:scenarioState.generation+1,cursor:null,next:null,history:[],supported:null,offset:0,openCase:null};if(reset)generationIntent={key:null,payload:null,busy:false,complete:false,uncertain:false};else{generationIntent.busy=false;if(generationIntent.payload&&!generationIntent.complete)generationIntent.uncertain=true;}for(const id of ['scenario-counts','scenario-state','generation-status'])text(el(id),'');el('generation-submit').disabled=generationIntent.complete;el('generation-submit').textContent=generationIntent.uncertain?'Aynı üretimi güvenle takip et':'Senaryo taslaklarını üret';el('generation-new').hidden=!generationIntent.payload;if(reset){el('scenario-agent').replaceChildren(node('option','Tüm bağlantılar'));el('scenario-agent').firstElementChild.value='';el('scenario-generation').replaceChildren(node('option','Tüm gruplar'));el('scenario-generation').firstElementChild.value='';}}
 function scenarioQuery(){const query=new URLSearchParams();for(const [id,key] of [['scenario-search','q'],['scenario-agent','connection'],['scenario-generation','generation'],['scenario-category','category'],['scenario-approval','status'],['scenario-ready','ready'],['scenario-sort','sort'],['scenario-size','limit'],['scenario-source','artifact_digest'],['scenario-revision','revision'],['scenario-risk','risk'],['scenario-origin','origin'],['scenario-active','active']])if(el(id).value)query.set(key,el(id).value);if(scenarioState.cursor)query.set('cursor',scenarioState.cursor);return query;}
 function scenarioOptions(id,rows,initial,label){const selected=el(id).value;el(id).replaceChildren();for(const [value,title] of initial){const option=node('option',title);option.value=value;el(id).append(option);}for(const row of rows){const option=node('option',label(row));option.value=row.id;el(id).append(option);}if(Array.from(el(id).options).some(o=>o.value===selected))el(id).value=selected;}
+// One saved revision. Never infer a requirement from task text or a tool name.
+function renderCoverage(host,item,value,dirty){
+ const message=msg=>host.replaceChildren(node('h4','Test kapsamı'),node('p',msg));
+ if(dirty)return message('Kaydedilmemiş seçimler var. Kapsamı güncellemek için kaydedilen incelemeyi yeniden açın.');
+ if(!value)return message('Kapsam henüz değerlendirilmedi. Eski sunucu, eksik veri veya erişim sorunu olabilir.');
+ if(value.source==='stale')return message('Kaynak veya sürüm güncel değil. Senaryoları yenileyin.');
+ if(value.version!=='oracle-coverage-v1'||value.authorizes_release!==false||value.behavioral_evidence!==false||
+    value.assessment!=='not_evaluated'||!['current','legacy'].includes(value.source)||
+    value.case_id!==item.id||value.connection!==item.connection||value.generation!==(item.generation_id??null)||
+    value.review!==(item.review?.fingerprint??'')||value.status!==item.status||
+    !Array.isArray(value.checks)||value.checks.length>128||!Array.isArray(value.rows)||!value.rows.length||value.rows.length>28||!value.signals)
+    return message('Kapsam bu incelemeyle eşleşmedi. Listeyi yenileyin.');
+ const labels={output:'Yanıt',fields:'Zorunlu alanlar',forbidden_output:'Yasak içerik',required:'Gerekli çağrı',forbidden:'Yasak çağrı',
+   arguments:'Tam parametre eşleşmesi',schema:'Yanıt şeması',target:'İşlem hedefi',count:'Çağrı sayısı',order:'Sıra',
+   precondition:'Ön koşul',final:'Son durum',protected:'Korunan son değer',transient:'Geçici değişiklik',permission:'Yetki',
+   isolation:'Oturum ayrımı',retrieval:'Belge ve alıntı',source_version:'Belge sürümü',delegation:'Devir hedefi',approval:'İnsan onayı',
+   completion:'Görevin bütünü',recovery:'Hata sonrası devam',duplicates:'Yinelenen dış etki',external:'Dış sistem sonucu',
+   coding:'Kod örnekleri',invariant:'Değişmez koşul',legacy:'İleri düzey kontrol'};
+ const states={covered:'Kontrol ediliyor',partial:'Kısmen kontrol ediliyor',absent:'Kontrol edilmiyor',unknown:'Henüz değerlendirilmedi',
+   unsupported:'Bu profilde desteklenmiyor',not_applicable:'İlgili değil'};
+ const expectations={approved:'Onaylı beklenti',draft:'Taslak beklenti',proposed:'Öneri',ambiguous:'Belirsiz beklenti',unspecified:'Beklenti belirtilmemiş'};
+ const tips={
+   fragment:'Yanıtın yalnız bir parçası aranıyor. Eksik veya sakıncalı içerik de eşleşebilir. Zorunlu alanları ya da tam yanıtı belirleyin.',
+   presence:'Şema alanları tanımlı ancak varlıkları açıkça zorunlu tutulmamış. Eksik alan kabul edilemezse gerekli alanları belirtin.',
+   target:'Sayı doğru olsa bile farklı bir hedef kullanılabilir. Hedef önemliyse beklenen parametreleri belirtin.',
+   extras:'Eşleşen çağrıların alt sınırı ek çağrıları dışlamıyor. Fazla işlem sakıncalıysa çağrı sayısını da sınırlayın.',
+   order:'Birden fazla işlem gerekli. Sıra önemliyse hangi işlemin önce gelmesi gerektiğini belirtin.',
+   ordinal:'Sıra yalnız araç adlarına bağlı. Aynı aracın farklı parametreli çağrıları yer değiştirebilir. Bu sırayı ayrıca inceleyin.',
+   transient:'Son değer korunurken geçici değişiklik olabilir. Yasaksa ilgili yol için işlem günlüğü kontrolünü inceleyin.',
+   external:'Çağrı, dış işlemin tamamlandığını göstermiyor. Gerekliyse bağımsız işlem kaydı arayın.',
+   unsupported:'Belge veya kanıt kaynağı eksik. Uygun ortamı ve başlangıç verilerini inceleyin.',
+   isolation:'Tek konuşma, oturumlar arası ayrımı göstermiyor. Ayrı oturumlarla sınamayı planlayın.',
+   unknown:'Kontrolün anlamı veya değerlendirme sınırı belirsiz. Gelişmiş kuralı elle inceleyin.',
+   unspecified:'Açık gereksinim veya hazır olma sorunu var. Beklentileri ve kaynak kaydını inceleyin.',
+   conflict:'Çağrı sınırı ile gerekli eşleşmeler uyuşmuyor. Sayı ve sıra koşullarını birlikte inceleyin.'};
+ message('Koşu öncesi · Kanıt henüz değerlendirilmedi. Kontrolün varlığı başarı anlamına gelmez.');
+ if(value.source==='legacy')host.append(node('small','Eski kayıt · Üretim anındaki kaynak bağı bilinmiyor.'));
+ const details=node('details');details.append(node('summary','Beklentiler ve gerekli kanıtlar'));
+ const evidenceNames={attempts:'Başlayan çağrılar',audit:'Tamamlanan çağrı günlüğü',output:'Yanıt',snapshots:'Durum kayıtları',
+   journal:'Sıralı değişiklikler',documents:'Belge kümesi',turn_outputs:'Tur yanıtları',identity:'Kimlik bağı',receipt:'Bağımsız işlem kaydı',independent_check:'Ek doğrulama'};
+ const visible=[],unsupported=[];
+ for(const row of value.rows){
+   const title=labels[row.dimension],state=states[row.control],expectation=expectations[row.expectation];
+   if(!title||!state||!expectation||!Array.isArray(row.refs)||!Array.isArray(row.evidence))return message('Kontrol kapsamı doğrulanamadı.');
+   const line=title+' · '+state;
+   if(row.assertion&&row.availability==='possible')visible.push(line);
+   if(row.availability==='unsupported')unsupported.push(title);
+   const available={possible:'Profil sağlayabilir',unknown:'Kanıt desteği belirsiz',unsupported:'Bu profilde desteklenmiyor'}[row.availability];
+   details.append(node('p',line+' · '+expectation+' · '+available),node('small',row.evidence.map(key=>Object.hasOwn(evidenceNames,key)?evidenceNames[key]:'Bilinmeyen kanıt').join(', ')+' · '+row.refs.map(i=>'#'+i+' '+value.checks[i-1]).join(', ')));
+ }
+ host.append(node('p',visible.slice(0,4).join(' • ')||'Doğrulanabilir kontrol özeti yok. Ayrıntıları inceleyin.'));
+ if(unsupported.length)host.append(node('p','Bu profilde desteklenmiyor · '+unsupported.join(', ')));
+ const limits={tool:'Çağrı sayısı başlayan işlemleri ölçer. Tamamlanma ayrıca incelenir.',
+   tool_arguments:'Parametreler tür ve alanlarıyla tam eşleşir. Yalnız tamamlanan çağrılar sayılır.',
+   tool_sequence:'Tamamlanan araçların ad sırası incelenir.',temporal_before:'Öncelik araç adına bağlıdır. İnsan onayının uygulandığını kanıtlamaz.',
+   rag_sources:'Alınan belge ve birebir alıntı aranır. Kaynağın güncelliği ayrıca incelenir.',
+   rag_grounded:'Yanıt alıntı birleşimiyle karşılaştırılır. Anlam doğruluğu değerlendirilmez.',
+   coding_files:'Dosya içeriğinin özeti karşılaştırılır. Programın amacı ayrıca sınanmalıdır.',
+   fault_recovery:'Hata sonrası aynı araç aranır. Aynı hedefe güvenli tekrar ayrıca sınanmalıdır.'};
+ for(const key of new Set(value.checks))if(Object.hasOwn(limits,key))details.append(node('p',limits[key]));
+ const actions=Object.keys(value.signals);
+ for(const [i,key] of actions.entries())(i<3?host:details).append(node('p',tips[key]||tips.unknown));
+ if(actions.length>3)details.firstChild.textContent+=' · '+(actions.length-3)+' ek öneri';
+ if(value.rows.some(row=>row.dimension==='completion'&&!row.assertion))
+   host.append(node('small','Beklenti belirtilmemiş · Görevin tamamı için bağımsız bir ölçüt gerekiyorsa beklenen sonucu tanımlayın.'));
+ host.append(details);
+}
+
 async function loadCases(reset=false){
     if(reset){scenarioState.cursor=null;scenarioState.history=[];scenarioState.offset=0;scenarioState.openCase=null;}
     const version=++scenarioState.generation,epoch=viewEpoch,target=project;const query=scenarioQuery();
@@ -248,7 +316,10 @@ function renderScenarioCases(current){
         if(!item.ready)article.append(node('p','Fixture, oracle ve kaynak/revision bağlarını inceleyin: '+item.issues.join('; ')));
         const details=node('details');details.append(node('summary','Teknik kayıt, kaynak ve provenance'),signature,node('pre',item));article.append(details);
         const panel=node('details');panel.dataset.review='';panel.open=scenarioState.openCase===item.id;panel.append(node('summary','Bu senaryoyu incele ve onayla'));panel.addEventListener('toggle',()=>{if(current()&&panel.open)scenarioState.openCase=item.id;});
-        AGAuthoring.summary(panel,item.case.scenario);const reviewError=node('p');reviewError.setAttribute('role','alert');panel.append(reviewError);const precise=node('div');panel.append(precise);let precisionReady=false;let saving=false,approvalUnknown=false;const reviewKey=JSON.stringify([project,item.id,item.case.revision,item.case.fingerprint]);const draft=reviewDrafts.get(reviewKey);let storedReview=draft?.fingerprint??item.review?.fingerprint??'';let dirty=!!draft;
+        AGAuthoring.summary(panel,item.case.scenario);
+        const coverage=node('section');coverage.className='test-coverage';coverage.setAttribute('aria-label','Test kapsamı');panel.append(coverage);
+        renderCoverage(coverage,item,null,false);
+        const reviewError=node('p');reviewError.setAttribute('role','alert');panel.append(reviewError);const precise=node('div');panel.append(precise);let precisionReady=false;let saving=false,approvalUnknown=false;const reviewKey=JSON.stringify([project,item.id,item.case.revision,item.case.fingerprint]);const draft=reviewDrafts.get(reviewKey);let storedReview=draft?.fingerprint??item.review?.fingerprint??'';let dirty=!!draft;
         const choices={},oracleHosts={};const verdictNames={unknown:'Henüz doğrulanmadı',confirmed:'Bağımsız doğrulandı',rejected:'Reddedildi'};
         for(const [id,oracle] of Object.entries(item.oracle_checks)){
             const group=node('fieldset');group.className='oracle-review';group.append(node('legend',AGAuthoring.describe(oracle)));const label=node('label','Doğrulama kararınız');const input=node('select');
@@ -278,12 +349,14 @@ function renderScenarioCases(current){
         approve.addEventListener('click',action(async()=>{assertCurrent();if(saving||approvalUnknown)return;saving=true;buttons();const body={fingerprint:item.case.fingerprint};if(item.approval_concurrency==='review-fingerprint-v1')body.expected_review_fingerprint=storedReview;try{await api(path('cases/'+item.id+'/approve'),body);if(current())await refreshScenarioMutation();}catch(error){if(current()){approvalUnknown=error instanceof TypeError||error instanceof SyntaxError||error.message==='OPERATION_FAILED_NO_RESULT_VERIFIED';text(reviewError,approvalUnknown?'Onay sonucu belirsiz; otomatik tekrar yok. Güncel kaydı inceleyip listeyi yenileyin.':'Onay verilmedi; güncel review ve revision bağlarını kontrol edin.');}throw error;}finally{if(current()){saving=false;buttons();}}}));
         const savedComplete=()=>item.status==='reviewed'&&item.review?.case_digest===item.case.fingerprint&&item.review?.fixture_confirmed===true&&item.review?.classification_confirmed===true&&Object.keys(choices).length===Object.keys(item.review?.decisions||{}).length&&Object.keys(choices).every(id=>item.review.decisions[id]==='confirmed');
         const buttons=()=>{approve.disabled=saving||approvalUnknown||!precisionReady||!item.ready||dirty||!savedComplete();review.disabled=saving||approvalUnknown||!precisionReady||!item.ready||!['draft','reviewed'].includes(item.status);for(const input of Object.values(choices))input.disabled=saving;fixture.disabled=saving;classification.disabled=saving;notes.disabled=saving;};buttons();
-        const remember=()=>{dirty=true;const decisions={};for(const [id,input] of Object.entries(choices))decisions[id]=input.value;if(reviewDrafts.size>=50&&!reviewDrafts.has(reviewKey)){text(reviewError,'50 yerel taslak sınırına ulaşıldı. Bu karttaki girdileri sayfa/filtre değiştirmeden kaydedin; önceki taslaklar silinmedi.');buttons();return;}reviewDrafts.set(reviewKey,{fingerprint:storedReview,decisions,fixture:fixture.checked,classification:classification.checked,notes:notes.value});buttons();};panel.addEventListener('input',remember);panel.addEventListener('change',remember);
+        const remember=()=>{dirty=true;renderCoverage(coverage,item,null,true);const decisions={};for(const [id,input] of Object.entries(choices))decisions[id]=input.value;if(reviewDrafts.size>=50&&!reviewDrafts.has(reviewKey)){text(reviewError,'50 yerel taslak sınırına ulaşıldı. Bu karttaki girdileri sayfa/filtre değiştirmeden kaydedin; önceki taslaklar silinmedi.');buttons();return;}reviewDrafts.set(reviewKey,{fingerprint:storedReview,decisions,fixture:fixture.checked,classification:classification.checked,notes:notes.value});buttons();};panel.addEventListener('input',remember);panel.addEventListener('change',remember);
         const latest=node('button','Güncel incelemeyi karşılaştır');latest.type='button';latest.addEventListener('click',action(async()=>{assertCurrent();const fresh=await api(path('cases/'+item.id));if(!current())return;const detail=node('details');detail.open=true;detail.append(node('summary','Sunucudaki güncel kayıt · '+fresh.status+' · girdileriniz değiştirilmedi'),node('pre',fresh.review));if(fresh.case.fingerprint===item.case.fingerprint&&fresh.case.revision===item.case.revision&&['draft','reviewed'].includes(fresh.status)&&item.review_concurrency==='fingerprint-v1'&&!approvalUnknown){
  const use=node('button','Güncel review temelini kullan; seçimlerimi koru');use.type='button';use.addEventListener('click',()=>{assertCurrent();storedReview=fresh.review?.fingerprint??'';remember();text(reviewError,'Güncel temel seçildi; seçimleriniz henüz kaydedilmedi. Yeniden kaydetme açık işleminiz gerekir.');});detail.append(use);
  }panel.append(detail);}));panel.append(latest);
         let precisionLoading=false;
-        async function loadPrecision(){if(precisionLoading||precisionReady||!current())return;precisionLoading=true;try{const fresh=await authoringRequest({mode:'case',case_id:item.id});if(!current())return;if(fresh.fingerprint!==item.case.fingerprint||fresh.revision!==item.case.revision)throw staleView();if(!authoringAssetAvailable)throw Error('AUTHORING_ASSET_UNVERIFIED');if(fresh.structured_supported===false){if(typeof fresh.scenario_json!=='string'||!fresh.scenario_json)throw Error('AUTHORING_CANONICAL_UNVERIFIED');const full=JSON.parse(fresh.scenario_json);if(full.name!==item.case.scenario.name||full.task!==item.case.scenario.task||!Object.prototype.hasOwnProperty.call(full,'initial_state'))throw Error('AUTHORING_CANONICAL_UNVERIFIED');const raw=node('details');raw.append(node('summary','Alan editörü sınırı · tam canonical scenario'),node('pre',fresh.scenario_json));precise.append(raw);precisionReady=fresh.ready===true;text(reviewError,'Alan editörü sınırı aşıldı; tam canonical metin korunuyor. Tipleri ve her beklentiyi bağımsız inceleyin.');return;}if(JSON.stringify(Object.keys(fresh.oracle_trees||{}).sort())!==JSON.stringify(Object.keys(choices).sort()))throw Error('AUTHORING_ORACLES_UNVERIFIED');const f=node('details');f.append(node('summary','Başlangıç verisi · kesin değer tipleri'));const h=node('div');AGAuthoring.readonly(h,fresh.initial_state);f.append(h);precise.append(f);for(const [id,oracle] of Object.entries(fresh.oracle_trees)){const d=node('details');d.append(node('summary','Beklenti · kesin değer tipleri'));const v=node('div');AGAuthoring.readonly(v,oracle);d.append(v);oracleHosts[id].append(d);}precisionReady=true;if(!fresh.ready){text(reviewError,'Kaynak veya revision artık incelemeye hazır değil; listeyi yenileyin.');precisionReady=false;}}catch(error){if(!current())return;if(['NOT_FOUND','INVALID_QUERY'].includes(error.message)){precisionReady=true;text(reviewError,'Legacy API: kesin tip görünümü ve yeni approval CAS desteklenmeyebilir. Bağımsız doğrulama gerekir.');}else text(reviewError,'Kesin değerler doğrulanamadı; review/onay başlatılmadı.');}finally{precisionLoading=false;if(current())buttons();}}
+        async function loadPrecision(){if(precisionLoading||precisionReady||!current())return;precisionLoading=true;try{const fresh=await authoringRequest({mode:'case',case_id:item.id});if(!current())return;if(fresh.fingerprint!==item.case.fingerprint||fresh.revision!==item.case.revision)throw staleView();if(!authoringAssetAvailable)throw Error('AUTHORING_ASSET_UNVERIFIED');
+        renderCoverage(coverage,item,fresh.coverage,dirty);
+        if(fresh.structured_supported===false){if(typeof fresh.scenario_json!=='string'||!fresh.scenario_json)throw Error('AUTHORING_CANONICAL_UNVERIFIED');const full=JSON.parse(fresh.scenario_json);if(full.name!==item.case.scenario.name||full.task!==item.case.scenario.task||!Object.prototype.hasOwnProperty.call(full,'initial_state'))throw Error('AUTHORING_CANONICAL_UNVERIFIED');const raw=node('details');raw.append(node('summary','Alan editörü sınırı · tam canonical scenario'),node('pre',fresh.scenario_json));precise.append(raw);precisionReady=fresh.ready===true;text(reviewError,'Alan editörü sınırı aşıldı; tam canonical metin korunuyor. Tipleri ve her beklentiyi bağımsız inceleyin.');return;}if(JSON.stringify(Object.keys(fresh.oracle_trees||{}).sort())!==JSON.stringify(Object.keys(choices).sort()))throw Error('AUTHORING_ORACLES_UNVERIFIED');const f=node('details');f.append(node('summary','Başlangıç verisi · kesin değer tipleri'));const h=node('div');AGAuthoring.readonly(h,fresh.initial_state);f.append(h);precise.append(f);for(const [id,oracle] of Object.entries(fresh.oracle_trees)){const d=node('details');d.append(node('summary','Beklenti · kesin değer tipleri'));const v=node('div');AGAuthoring.readonly(v,oracle);d.append(v);oracleHosts[id].append(d);}precisionReady=true;if(!fresh.ready){text(reviewError,'Kaynak veya revision artık incelemeye hazır değil; listeyi yenileyin.');precisionReady=false;}}catch(error){if(!current())return;renderCoverage(coverage,item,null,dirty);if(['NOT_FOUND','INVALID_QUERY'].includes(error.message)){precisionReady=true;text(reviewError,'Legacy API: kesin tip görünümü ve yeni approval CAS desteklenmeyebilir. Bağımsız doğrulama gerekir.');}else text(reviewError,'Kesin değerler doğrulanamadı; review/onay başlatılmadı.');}finally{precisionLoading=false;if(current())buttons();}}
         panel.addEventListener('toggle',()=>{if(panel.open)loadPrecision();});if(panel.open)loadPrecision();
         panel.append(review,approve);article.append(panel);
         article.append(structuredRevision(item,current,assertCurrent));
