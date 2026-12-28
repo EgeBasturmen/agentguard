@@ -1,0 +1,1536 @@
+{
+  "schema_version": 1,
+  "source_commit": "bdc5e92da97a33ecad01769d027566ff550f9242",
+  "planning_status": "APPROVED",
+  "guide": "README.md",
+  "entries": [
+    {
+      "id": "AG-CAP-001",
+      "name": "Universal Agent Connectivity",
+      "status": "PARTIALLY_IMPLEMENTED",
+      "subscope": {
+        "github_gitlab_source": "NOT_IMPLEMENTED"
+      },
+      "value": "İki sürümü aynı görevle sınamak",
+      "implementation": "SDK, yerel manifest, özel runner, HTTP gözlem ve sabit image IPC. OpenAPI ve MCP araç tarafında.",
+      "limits": "Standart Python worker keyfi paket kurmaz. Keyfi URL, uzak repo ve özel bağımlılık otomatik bağlanmaz.",
+      "roadmap": "S3-01/02",
+      "ag": [
+        "AG-002",
+        "AG-004",
+        "AG-030",
+        "AG-031",
+        "AG-035",
+        "AG-072"
+      ],
+      "gaps": [
+        "AG-GAP-020",
+        "AG-GAP-021",
+        "AG-GAP-032",
+        "AG-GAP-054",
+        "AG-GAP-062",
+        "AG-GAP-041"
+      ],
+      "source": [
+        "src/agentguard/integrations/plan.py",
+        "src/agentguard/integrations/tools.py",
+        "src/agentguard/sdk.py",
+        "src/agentguard/management/source_inspection.py"
+      ],
+      "tests": [
+        "tests/test_phase3_integration.py",
+        "tests/test_s3_source_inspection.py"
+      ],
+      "benchmark": null,
+      "missing": "GitHub/GitLab kaynak izni, workflow adapter, tekrarlanabilir bağımlılık",
+      "dependencies": "Kaynak sabitleme ve bağlantı ön kontrolü",
+      "privacy": "Repo okuması ve HTTP egress ayrı izin",
+      "ai": "Yok",
+      "automation": "Sihirbaz",
+      "manual": "Yüksek, ortam ve giriş noktası",
+      "priority": "P0",
+      "target": "B",
+      "packages": [
+        "UX-01"
+      ],
+      "acceptance": "İki yerel sürüm elle hash girmeden bağlanır, drift ve destek dışı bağımlılık reddedilir",
+      "increment_days": [
+        3,
+        6
+      ],
+      "market_validation": "İlk ekibin sarmalayıcı yazma ihtiyacını izle",
+      "first_slice": "Özel runner ile bağlı iki sürüm, elle hash gerektirmeyen temel Python akışı",
+      "conditional_horizon": "İzinli GitHub ve GitLab kaynak seçimi, bağımlılık uyumu, kaynak erişimsiz sözleşmeli HTTP ve özel runner seçenekleri"
+    },
+    {
+      "id": "AG-CAP-002",
+      "name": "Automatic Agent Discovery",
+      "status": "PARTIALLY_IMPLEMENTED",
+      "subscope": {},
+      "value": "Yapıyı elle çıkarmadan incelemek",
+      "implementation": "Doğrulanmış Python baytlarında AST, araç, model, topoloji ve izinli bitmiş koşu projeksiyonu",
+      "limits": "Yalnız sınırlı kalıplar, bildirilmiş giriş, dinamik kurucu kaçışları",
+      "roadmap": "S4-01–06",
+      "ag": [
+        "AG-001",
+        "AG-031",
+        "AG-035"
+      ],
+      "gaps": [
+        "AG-GAP-017",
+        "AG-GAP-019",
+        "AG-GAP-020",
+        "AG-GAP-060",
+        "AG-GAP-062"
+      ],
+      "source": [
+        "src/agentguard/discovery/static_python.py",
+        "src/agentguard/discovery/worker.py",
+        "src/agentguard/discovery/runtime.py"
+      ],
+      "tests": [
+        "tests/test_s4_static_benchmark.py",
+        "tests/test_s4_discovery_holdout.py"
+      ],
+      "benchmark": "tests/fixtures/s4_discovery_holdout.json",
+      "missing": "Giriş ve bağımlılık önerisi, hedefli yeni statik modeller",
+      "dependencies": "Manifest, sürümlü adapter, güncel revision",
+      "privacy": "İçe aktarma yok, hassas literal gönderilmez",
+      "ai": "Yok",
+      "automation": "İstek sonrası otomatik",
+      "manual": "Orta, kapsam ve paylaşım seçimi",
+      "priority": "P1",
+      "target": "B",
+      "packages": [
+        "UX-01",
+        "INT-01"
+      ],
+      "acceptance": "Tek uyumlu sürüm seçimi, çoklu eşleşmede açık kullanıcı kararı. Genişlemede iki bilinen kaçış ayrı, kör çiftlerde TP/FP/FN ve çekimserlik, sahte instance sıfır",
+      "increment_days": [
+        4,
+        9
+      ],
+      "market_validation": "İki ekipte aynı görünürlük eksiği",
+      "first_slice": "Tek güncel manifesti seç ve kapsam dışını göster",
+      "conditional_horizon": "Sürümlü framework, giriş noktası, model, araç ve bağımlılık önerileri. İzinli çalışma gözlemiyle kimlik eşleme ve belirsizlik"
+    },
+    {
+      "id": "AG-CAP-003",
+      "name": "Business Context & Requirement Understanding",
+      "status": "PARTIALLY_IMPLEMENTED",
+      "subscope": {
+        "business_intent": "NOT_IMPLEMENTED",
+        "requirement_review": "DESIGN_ONLY"
+      },
+      "value": "Doğru görevi birkaç soruyla tarif etmek",
+      "implementation": "Görev, kural, sözleşme, kaynak ve insan incelemesi var",
+      "limits": "İş amacı çıkarımı ve doğrulanmış beklenti diyaloğu yok",
+      "roadmap": "S3-04",
+      "ag": [
+        "AG-040",
+        "AG-042",
+        "AG-043"
+      ],
+      "gaps": [
+        "AG-GAP-001",
+        "AG-GAP-002",
+        "AG-GAP-023",
+        "AG-GAP-028",
+        "AG-GAP-063"
+      ],
+      "source": [
+        "src/agentguard/generation/generator.py",
+        "src/agentguard/generation/validation.py",
+        "src/agentguard/generation/models.py",
+        "src/agentguard/generation/repository.py"
+      ],
+      "tests": [
+        "tests/test_generation.py",
+        "tests/test_scenario_validation.py"
+      ],
+      "benchmark": null,
+      "missing": "Amaç, görev, aktör, kaynak, izin, zorunlu ve yasak davranış, çelişki ve sürümlü yeniden değerlendirme",
+      "dependencies": "S5-02 kaynak bağları, izinli belgeler ve testler, bağımsız gereksinim sahibi",
+      "privacy": "Belge güvenilmez, geçmiş cevap oracle olamaz",
+      "ai": "Şablon önce, anlam için deney",
+      "automation": "Elle",
+      "manual": "Yüksek, iş kararları",
+      "priority": "P1",
+      "target": "E",
+      "packages": [
+        "S5-03A",
+        "S5-03",
+        "S5-04"
+      ],
+      "acceptance": "Üç görev ailesinde kaynak ve sürüm izlenir, doğrulanmış şart tekrar sorulmaz, kritik belirsizlik açık kalır ve eski kural yeni beklentiye taşınmaz",
+      "increment_days": [
+        3,
+        6
+      ],
+      "market_validation": "Kullanıcı gerekli soruyu tanıyor mu",
+      "first_slice": "Yetkili girdilerden görev ve kritik şart kartı, yalnız eksik kararları sor",
+      "conditional_horizon": "Birden çok kaynaktan çelişki tespiti, kural değişimiyle etkilenen görevleri seçme ve yeniden doğrulama",
+      "requirement_scope": {
+        "package": "S5-03A",
+        "inputs": [
+          "authorized_documentation",
+          "readme",
+          "api_contract",
+          "existing_tests",
+          "approved_requirements"
+        ],
+        "fields": [
+          "purpose",
+          "task",
+          "actor",
+          "session",
+          "resource",
+          "permission",
+          "critical_rule",
+          "required_behavior",
+          "forbidden_behavior",
+          "completion"
+        ],
+        "provenance": [
+          "project",
+          "connection",
+          "source_revision",
+          "requirement_version",
+          "authority",
+          "verification_state"
+        ],
+        "on_change": "Yalnız etkilenen öneriyi yeniden incele. Eski onayı taşıma.",
+        "question_rule": "Yalnız testi veya yetkiyi değiştiren çözümsüz kararı sor. Uydurma varsayılan kullanma."
+      }
+    },
+    {
+      "id": "AG-CAP-004",
+      "name": "Multi-Agent Intelligence",
+      "status": "PARTIALLY_IMPLEMENTED",
+      "subscope": {
+        "native_routing": "NOT_IMPLEMENTED"
+      },
+      "value": "Sorumlu rolü ve devri ayırmak",
+      "implementation": "Statik kenarlar ve sıralı TeamPlan kanıtı",
+      "limits": "Paralel, koşullu, paylaşılan bellek ve yetki aktarımı çalışma zamanı garantisi yok",
+      "roadmap": "S4-04/05",
+      "ag": [
+        "AG-082",
+        "AG-084"
+      ],
+      "gaps": [
+        "AG-GAP-005",
+        "AG-GAP-018",
+        "AG-GAP-019"
+      ],
+      "source": [
+        "src/agentguard/integrations/team.py",
+        "src/agentguard/discovery/topology_python.py",
+        "src/agentguard/discovery/runtime.py"
+      ],
+      "tests": [
+        "tests/test_s4_topology.py",
+        "tests/test_s4_runtime_observation.py"
+      ],
+      "benchmark": "tests/fixtures/s4_topology_benchmark.json",
+      "missing": "Dinamik rota ve çağrı kimliği",
+      "dependencies": "Sıralı olay ve izinli izleme",
+      "privacy": "Takımlar arası içerik taşınmaz",
+      "ai": "Yok",
+      "automation": "Kısmi",
+      "manual": "Yüksek, üye ve sıralama",
+      "priority": "P2",
+      "target": "F",
+      "packages": [
+        "INT-01"
+      ],
+      "acceptance": "Doğru ve ters rol zincirinde kaynak, hedef ve sıra doğrulanır, çalışmayan dal bilinmeyen",
+      "increment_days": [
+        8,
+        15
+      ],
+      "market_validation": "Gerçek koordinasyon hatası örneği",
+      "first_slice": "Bir ailede bildirilen sıra ile bağlı üye izini karşılaştır",
+      "conditional_horizon": "Native runtime kimliği, gerçek devir, paralel ve koşullu rota, yetki aktarımı, ortak bellek ve ekip tamamlanması"
+    },
+    {
+      "id": "AG-CAP-005",
+      "name": "Automated Risk Analysis",
+      "status": "PARTIALLY_IMPLEMENTED",
+      "subscope": {
+        "guidance": "MOCK_ONLY",
+        "rule_candidates": "IMPLEMENTED_VERIFIED"
+      },
+      "value": "Önce hangi davranışı sınayacağını seçmek",
+      "implementation": "Bağlı risk adayları ve kapalı seçenekli mock yönlendirme",
+      "limits": "Görev etkisi, önem veya zafiyet doğruluğu ölçülmedi",
+      "roadmap": "S5-01/02",
+      "ag": [
+        "AG-041",
+        "AG-050",
+        "AG-054",
+        "AG-073"
+      ],
+      "gaps": [
+        "AG-GAP-023",
+        "AG-GAP-024",
+        "AG-GAP-025",
+        "AG-GAP-063",
+        "AG-GAP-065"
+      ],
+      "source": [
+        "src/agentguard/management/advisory.py",
+        "src/agentguard/management/analysis.py"
+      ],
+      "tests": [
+        "tests/test_s5_advisory.py",
+        "tests/test_s5_analysis.py",
+        "tests/test_phase5_evaluation.py"
+      ],
+      "benchmark": "tests/fixtures/s5_advisory.json",
+      "missing": "Bağımsız alaka ve iş etkisi incelemesi",
+      "dependencies": "Inventory ve yetkili gözlem",
+      "privacy": "Veri çıkışı ayrı izin, uydurma kimlik reddi",
+      "ai": "Semantik katkı koşullu",
+      "automation": "Kurallar otomatik",
+      "manual": "Orta, gerçek etkiyi insan seçer",
+      "priority": "P1",
+      "target": "E",
+      "packages": [
+        "S5-03A",
+        "S5-03",
+        "LLM-01"
+      ],
+      "acceptance": "Bağlı görevde kanıtsız referans kabulü sıfır. Yalnız ayrı deney yapılırsa ek model katkısı ve maliyeti ölçülür",
+      "increment_days": [
+        3,
+        6
+      ],
+      "market_validation": "Öneri yeni test kararını değiştiriyor mu",
+      "first_slice": "Bir görevde ilgili kanıtı ve test edilebilir risk adayını bağla",
+      "conditional_horizon": "İzinli iş bağlamıyla güvenlik, veri, yetki ve yan etki analizinin ek semantik değerini ölç"
+    },
+    {
+      "id": "AG-CAP-006",
+      "name": "Automated Scenario Generation",
+      "status": "PARTIALLY_IMPLEMENTED",
+      "subscope": {
+        "proposal_bridge": "DESIGN_ONLY"
+      },
+      "value": "Tekrarlı test yazımını azaltmak",
+      "implementation": "Kural, şema ve izden deterministik taslak ve tekilleştirme",
+      "limits": "Riskten göreve bağlı otomatik geçiş yok",
+      "roadmap": "S3-03",
+      "ag": [
+        "AG-040",
+        "AG-041",
+        "AG-042",
+        "AG-045"
+      ],
+      "gaps": [
+        "AG-GAP-023",
+        "AG-GAP-026",
+        "AG-GAP-063",
+        "AG-GAP-027"
+      ],
+      "source": [
+        "src/agentguard/generation/generator.py",
+        "src/agentguard/generation/models.py"
+      ],
+      "tests": [
+        "tests/test_generation.py",
+        "tests/test_s3_scenarios.py"
+      ],
+      "benchmark": null,
+      "missing": "Olumlu, olumsuz, sınır, çok adım ve telafi önerileri",
+      "dependencies": "Proposal bağı ve sürüm",
+      "privacy": "Öneri onay veya koşu üretemez",
+      "ai": "İsteğe bağlı",
+      "automation": "Kısmi",
+      "manual": "Orta, kural ve kapsam",
+      "priority": "P1",
+      "target": "E",
+      "packages": [
+        "S5-03",
+        "S5-05",
+        "S5-06"
+      ],
+      "acceptance": "Üç ailede aynı öneri tek taslak, çelişki ve eksik gereksinim görünür",
+      "increment_days": [
+        4,
+        8
+      ],
+      "market_validation": "Net düzenleme sayısında düşüş",
+      "first_slice": "Bağlı gereksinim ve riskten yinelenmeyen test taslağı öner",
+      "conditional_horizon": "Çok adımlı olumlu, olumsuz, sınır, kısmi hata ve kurtarma testlerini uygun profillerde seç"
+    },
+    {
+      "id": "AG-CAP-007",
+      "name": "Automated Fixture Generation",
+      "status": "PARTIALLY_IMPLEMENTED",
+      "subscope": {},
+      "value": "Tekrar kurulabilir güvenli test verisi",
+      "implementation": "Şema örneği, tipli editör, kontrollü ortam ve sıfırlama",
+      "limits": "İş ilişkileri, sentetik hesap ve servisler genellenemez",
+      "roadmap": "S3-04",
+      "ag": [
+        "AG-033",
+        "AG-034",
+        "AG-042",
+        "AG-081"
+      ],
+      "gaps": [
+        "AG-GAP-022",
+        "AG-GAP-026",
+        "AG-GAP-033"
+      ],
+      "source": [
+        "src/agentguard/generation/generator.py",
+        "src/agentguard/management/authoring.py",
+        "src/agentguard/environments/services.py"
+      ],
+      "tests": [
+        "tests/test_s3_review.py",
+        "tests/test_phase8_environments.py"
+      ],
+      "benchmark": null,
+      "missing": "Bağlı başlangıç durumu ve sahte servis şablonları",
+      "dependencies": "Ortam contract ve reset",
+      "privacy": "Canlı hesaba yönlenme yasak",
+      "ai": "Şema yeterli olabilir",
+      "automation": "Kısmi",
+      "manual": "Yüksek, veri ve araç eşleme",
+      "priority": "P1",
+      "target": "E",
+      "packages": [
+        "S5-04"
+      ],
+      "acceptance": "Temiz iki tekrarda aynı başlangıç, sızıntısız reset, eksik şema engeli",
+      "increment_days": [
+        3,
+        6
+      ],
+      "market_validation": "İlk denemede kullanılabilirlik",
+      "first_slice": "Şemaya uygun sentetik başlangıç verisini incelemeye sun",
+      "conditional_horizon": "İlişkisel veri, test kullanıcısı, araç eşlemesi, servis simülasyonu, reset ve cleanup doğrulaması"
+    },
+    {
+      "id": "AG-CAP-008",
+      "name": "Oracle Intelligence",
+      "status": "PARTIALLY_IMPLEMENTED",
+      "subscope": {
+        "ordered_arguments": "DESIGN_ONLY"
+      },
+      "value": "Beklenen sonucun neye dayandığını bilmek",
+      "implementation": "Kural veya insan kaynağı doğrulaması ve tipli kontroller",
+      "limits": "Adet ve parametre kontrolleri aynı çağrının sırasını garanti etmez",
+      "roadmap": "S3-04",
+      "ag": [
+        "AG-010",
+        "AG-042",
+        "AG-043",
+        "AG-051"
+      ],
+      "gaps": [
+        "AG-GAP-001",
+        "AG-GAP-002",
+        "AG-GAP-003",
+        "AG-GAP-004",
+        "AG-GAP-005",
+        "AG-GAP-006",
+        "AG-GAP-007",
+        "AG-GAP-033"
+      ],
+      "source": [
+        "src/agentguard/evaluation/registry.py",
+        "src/agentguard/generation/validation.py",
+        "src/agentguard/management/authoring.py"
+      ],
+      "tests": [
+        "tests/test_phase5_evaluation.py",
+        "tests/test_pv03_coverage.py"
+      ],
+      "benchmark": "benchmarks/pv03a/history.md",
+      "missing": "Parametreye bağlı sıra, bağımsız beklenen sonuç önerisi",
+      "dependencies": "Onaylı gereksinim ve tam iz",
+      "privacy": "Öneren ve doğrulayan ayrılır",
+      "ai": "Karar deterministik",
+      "automation": "Kısmi",
+      "manual": "Yüksek, doğru hedef ve yasak",
+      "priority": "P0",
+      "target": "B",
+      "packages": [
+        "PV-03A2",
+        "S5-04"
+      ],
+      "acceptance": "PV44, PV58, H11 tersleri ve doğru ikizleri ayrılır, eksik kanıtta geçiş yok",
+      "increment_days": [
+        4,
+        7
+      ],
+      "market_validation": "Yanlış beklentiyi kullanıcı fark ediyor mu",
+      "first_slice": "Aynı aracın argümanlarını sıraya bağla",
+      "conditional_horizon": "Bağımsız doğrulanmış beklenen çıktı, hedef, adet, yan etki, yasak, tamamlama ve idempotency önerileri"
+    },
+    {
+      "id": "AG-CAP-009",
+      "name": "Test Sufficiency",
+      "status": "PARTIALLY_IMPLEMENTED",
+      "subscope": {
+        "revision_bound_readout": "IMPLEMENTED_VERIFIED"
+      },
+      "value": "Eksik kontrolü koşmadan fark etmek",
+      "implementation": "PV-03A sürüme bağlı salt okunur kontrol ve destek açıklaması",
+      "limits": "Gizli gereksinim ve gerçek iz yeterliliği ispatlanmaz",
+      "roadmap": "PV-03A",
+      "ag": [
+        "AG-035",
+        "AG-045",
+        "AG-051"
+      ],
+      "gaps": [
+        "AG-GAP-001",
+        "AG-GAP-002",
+        "AG-GAP-003",
+        "AG-GAP-004",
+        "AG-GAP-006",
+        "AG-GAP-007",
+        "AG-GAP-028",
+        "AG-GAP-064",
+        "AG-GAP-015",
+        "AG-GAP-016",
+        "AG-GAP-045"
+      ],
+      "source": [
+        "src/agentguard/evaluation/coverage.py",
+        "src/agentguard/management/authoring.py"
+      ],
+      "tests": [
+        "tests/test_pv03_coverage.py"
+      ],
+      "benchmark": "benchmarks/pv03a/results.json",
+      "missing": "Gerçek görev bazında yeterlilik ve takip",
+      "dependencies": "Yetkili review ve kanıt türü",
+      "privacy": "Eski sekme ve kapsam karışmaz",
+      "ai": "Yok",
+      "automation": "Otomatik okuma",
+      "manual": "Düşük, boşluğu yorumlama",
+      "priority": "P0",
+      "target": "B",
+      "packages": [
+        "PV-03B",
+        "PV-03C"
+      ],
+      "acceptance": "32 görev sinyali korunur, dış görevde eksik kontrol ve yanlış alarm ayrı sayılır",
+      "increment_days": [
+        2,
+        4
+      ],
+      "market_validation": "Düzeltmeye yol açan uyarı",
+      "first_slice": "Bilinen kontrol açığını ve düzeltme yolunu göster",
+      "conditional_horizon": "Bağımsız görevlerde eksik şart, etkisiz kontrol ve yetersiz kanıtı ayrı ölç, uygun kontrol öner"
+    },
+    {
+      "id": "AG-CAP-010",
+      "name": "Isolated Execution",
+      "status": "PARTIALLY_IMPLEMENTED",
+      "subscope": {
+        "controlled_docker_profile": "IMPLEMENTED_VERIFIED"
+      },
+      "value": "Yan etkileri sınırlandırarak sürüm denemek",
+      "implementation": "Kontrollü Docker, ToolBroker, süreler, iptal ve cleanup",
+      "limits": "Özel runner güvenilir, uzak uçta aynı izolasyon yok",
+      "roadmap": "S2-01–06",
+      "ag": [
+        "AG-020",
+        "AG-021",
+        "AG-022",
+        "AG-023",
+        "AG-024",
+        "AG-025",
+        "AG-032",
+        "AG-072",
+        "AG-084"
+      ],
+      "gaps": [
+        "AG-GAP-034",
+        "AG-GAP-035",
+        "AG-GAP-037",
+        "AG-GAP-040",
+        "AG-GAP-049",
+        "AG-GAP-066",
+        "AG-GAP-038"
+      ],
+      "source": [
+        "src/agentguard/execution/controlled_runtime.py",
+        "src/agentguard/execution/tool_broker.py",
+        "src/agentguard/management/runner.py",
+        "src/agentguard/integrations/tools.py"
+      ],
+      "tests": [
+        "tests/test_controlled_execution.py",
+        "tests/test_phase8_security.py",
+        "tests/test_s2_delivery_recovery.py"
+      ],
+      "benchmark": null,
+      "missing": "Pilot ortam uyumu ve hata tatbikatı",
+      "dependencies": "Sabit imaj ve dispatch izni",
+      "privacy": "Güvenilmeyen tenant ortak worker kullanmaz",
+      "ai": "Yok",
+      "automation": "Yetki sonrası otomatik",
+      "manual": "Orta, yerel kurulum",
+      "priority": "P0",
+      "target": "C",
+      "packages": [
+        "UX-01",
+        "PILOT-01",
+        "OPS-01"
+      ],
+      "acceptance": "Ret, süre aşımı ve kayıp ACK deneylerinde ikinci yürütme yok, cleanup bilinmiyorsa açık",
+      "increment_days": [
+        2,
+        4
+      ],
+      "market_validation": "Kurulum ve IT onayı",
+      "first_slice": "Özel runner ve seçili Docker profilinde güvenli kurulum deneyi",
+      "conditional_horizon": "Profil başına ağ, kaynak, bağımlılık, dosya sınırı ve iptal sonrası doğrulanmış temizlik"
+    },
+    {
+      "id": "AG-CAP-011",
+      "name": "Behavioral Verification",
+      "status": "PARTIALLY_IMPLEMENTED",
+      "subscope": {},
+      "value": "Doğru eylem ve hedefi kontrol etmek",
+      "implementation": "Çıktı, durum, araç ve zaman kontrolleri",
+      "limits": "Yanlış veya eksik kuralı motor bilemez",
+      "roadmap": "PV-01",
+      "ag": [
+        "AG-011",
+        "AG-012",
+        "AG-051",
+        "AG-052",
+        "AG-053",
+        "AG-055"
+      ],
+      "gaps": [
+        "AG-GAP-001",
+        "AG-GAP-002",
+        "AG-GAP-003",
+        "AG-GAP-004",
+        "AG-GAP-005",
+        "AG-GAP-006",
+        "AG-GAP-012"
+      ],
+      "source": [
+        "src/agentguard/evaluation/registry.py",
+        "src/agentguard/evaluation/specs.py"
+      ],
+      "tests": [
+        "tests/test_phase5_evaluation.py",
+        "tests/test_pv02_sufficiency.py"
+      ],
+      "benchmark": "benchmarks/pv01/results.json",
+      "missing": "Sıralı argüman, kısmi sonuç ve müdahale kanıtı",
+      "dependencies": "Bağımsız beklenti ve olaylar",
+      "privacy": "İnsan bildirimi uygulama kanıtı sayılmaz",
+      "ai": "Yok",
+      "automation": "Otomatik değerlendirme",
+      "manual": "Yüksek, şart tanımı",
+      "priority": "P0",
+      "target": "B",
+      "packages": [
+        "PV-03A2",
+        "PV-03B"
+      ],
+      "acceptance": "Boş iz, yanlış hedef, eksik son adım ve doğru kontrol ayrılır",
+      "increment_days": [
+        4,
+        7
+      ],
+      "market_validation": "Bir gerçek hata ve sabit suite ile tekrar",
+      "first_slice": "Ters sırayı, eksik izi ve görev sonucunu ayır",
+      "conditional_horizon": "Görev, yetkili aktör, doğru hedef, insan müdahalesi ve kısmi sonucun ayrı doğrulaması"
+    },
+    {
+      "id": "AG-CAP-012",
+      "name": "Side Effect Verification",
+      "status": "PARTIALLY_IMPLEMENTED",
+      "subscope": {},
+      "value": "Geçici değişiklik ve çift etkiyi ayırmak",
+      "implementation": "Yerel journal, snapshot, işlem bütünlüğü ve geçici farklar",
+      "limits": "Uzak commit, bildirim teslimi veya telafi kanıtlanmaz",
+      "roadmap": "PV-02B",
+      "ag": [
+        "AG-022",
+        "AG-034",
+        "AG-055",
+        "AG-081",
+        "AG-083"
+      ],
+      "gaps": [
+        "AG-GAP-007",
+        "AG-GAP-014",
+        "AG-GAP-020",
+        "AG-GAP-022"
+      ],
+      "source": [
+        "src/agentguard/core/mutation.py",
+        "src/agentguard/regression/operations.py",
+        "src/agentguard/execution/transaction.py"
+      ],
+      "tests": [
+        "tests/test_pv02_operations.py",
+        "tests/test_phase8_environments.py"
+      ],
+      "benchmark": "benchmarks/pv02b/results.json",
+      "missing": "Bağımsız dış makbuz sözleşmesi",
+      "dependencies": "Korelasyon, tekillik anahtarı ve izole test ucu",
+      "privacy": "Dışarı yazma izni varsayılmaz",
+      "ai": "Yok",
+      "automation": "Yerelde otomatik",
+      "manual": "Yüksek, dış kanıt",
+      "priority": "P2",
+      "target": "F",
+      "packages": [
+        "INT-01"
+      ],
+      "acceptance": "Kayıp yanıt, çift çağrı ve çift commit ayrı, kanıtsız etki bilinmeyen",
+      "increment_days": [
+        6,
+        12
+      ],
+      "market_validation": "Aynı connector için iki talep",
+      "first_slice": "Tek bir işlem için yetkili bağımsız tanık deneyi",
+      "conditional_horizon": "Veritabanı, dosya, API ve mesaj için net ve geçici değişiklik, tekrar, harici teslim ve telafi sınırları"
+    },
+    {
+      "id": "AG-CAP-013",
+      "name": "Regression Intelligence",
+      "status": "PARTIALLY_IMPLEMENTED",
+      "subscope": {
+        "explicit_v2_variations": "IMPLEMENTED_VERIFIED"
+      },
+      "value": "Yeni sürümde istenmeyen farkı ayırmak",
+      "implementation": "Sabit test paketi, yetkili varyasyon, kanıt yeterliliği ve ayrı release kapısı",
+      "limits": "Yanlış politika, yetersiz oracle ve tek vaka kuralı",
+      "roadmap": "PV-02A/B/C1/C2",
+      "ag": [
+        "AG-013",
+        "AG-060",
+        "AG-062",
+        "AG-063",
+        "AG-064",
+        "AG-071"
+      ],
+      "gaps": [
+        "AG-GAP-008",
+        "AG-GAP-009",
+        "AG-GAP-010",
+        "AG-GAP-011",
+        "AG-GAP-012",
+        "AG-GAP-013",
+        "AG-GAP-058",
+        "AG-GAP-059",
+        "AG-GAP-061",
+        "AG-GAP-046",
+        "AG-GAP-029"
+      ],
+      "source": [
+        "src/agentguard/regression/variations.py",
+        "src/agentguard/regression/sufficiency.py",
+        "src/agentguard/regression/gate.py",
+        "src/agentguard/regression/repro.py"
+      ],
+      "tests": [
+        "tests/test_pv02_variations.py",
+        "tests/test_phase6_gate.py"
+      ],
+      "benchmark": "benchmarks/pv02c2/results.json",
+      "missing": "Uygun politika yardımı, sürüm farkının açıklaması",
+      "dependencies": "Aynı görev ve karşılaştırılabilir kanıt",
+      "privacy": "Tam yayın yetkisi ayrı",
+      "ai": "Yok",
+      "automation": "Kısmi",
+      "manual": "Yüksek, eşleme ve paylaşım",
+      "priority": "P0",
+      "target": "B",
+      "packages": [
+        "PV-03B",
+        "UX-01",
+        "UX-02"
+      ],
+      "acceptance": "Eksik zorunlu kanıt hiçbir istisnayla geçmez, karar ve davranış ayrı okunur",
+      "increment_days": [
+        4,
+        7
+      ],
+      "market_validation": "Ekip sonucu kendi sözleriyle açıklayabiliyor mu",
+      "first_slice": "Mevcut karşılaştırma sonucunu ve politika etkisini açıkla",
+      "conditional_horizon": "Model, prompt, kod ve ayar farklarını denetimle ayır, yetkili eşdeğerlik ve tam yayın kararı"
+    },
+    {
+      "id": "AG-CAP-014",
+      "name": "Statistical Reliability",
+      "status": "PARTIALLY_IMPLEMENTED",
+      "subscope": {
+        "bounded_repeats": "IMPLEMENTED_VERIFIED"
+      },
+      "value": "Tek başarılı koşuya güvenmemek",
+      "implementation": "RepeatRunner, Wilson, tolerans ve karantina",
+      "limits": "1–20 planlı tekrar, bağımsız örneklem ve gecikme dağılımı garanti edilmez",
+      "roadmap": "Phase 6",
+      "ag": [
+        "AG-061",
+        "AG-062"
+      ],
+      "gaps": [
+        "AG-GAP-036",
+        "AG-GAP-037",
+        "AG-GAP-043"
+      ],
+      "source": [
+        "src/agentguard/regression/repeats.py",
+        "src/agentguard/regression/profiles.py"
+      ],
+      "tests": [
+        "tests/test_phase6_repeats.py",
+        "tests/test_phase6_profiles.py"
+      ],
+      "benchmark": null,
+      "missing": "Eşlenmiş seri, varyans ve tekrar maliyeti görünümü",
+      "dependencies": "İzole reset ve aynı sürüm",
+      "privacy": "Canlı model ve dış etki için ayrı izin",
+      "ai": "Yok",
+      "automation": "Açık istekte otomatik",
+      "manual": "Orta, tekrar politikası",
+      "priority": "P2",
+      "target": "F",
+      "packages": [
+        "MEAS-01"
+      ],
+      "acceptance": "n, payda, hata ve belirsizlik birlikte, yetersiz n ile üstünlük yok",
+      "increment_days": [
+        3,
+        6
+      ],
+      "market_validation": "Değişken sonuç karar değiştiriyor mu",
+      "first_slice": "Aynı sabit görevde sınırlı eşlenmiş tekrar ve belirsizlik",
+      "conditional_horizon": "Değişkenlik, gecikme dağılımı, kararsız örnekler, örneklem yeterliliği ve maliyetle sınırlandırılmış güvenli tekrar"
+    },
+    {
+      "id": "AG-CAP-015",
+      "name": "AI Root Cause Analysis",
+      "status": "NOT_IMPLEMENTED",
+      "subscope": {
+        "deterministic_guidance": "DESIGN_ONLY",
+        "advanced_ai": "NOT_IMPLEMENTED"
+      },
+      "value": "Nereden araştıracağını görmek",
+      "implementation": "Rapor ve çağrı farkları girdi olabilir",
+      "limits": "Bağlı nedensel analiz yok",
+      "roadmap": "S3-05",
+      "ag": [
+        "AG-013",
+        "AG-071"
+      ],
+      "gaps": [
+        "AG-GAP-012",
+        "AG-GAP-031",
+        "AG-GAP-037"
+      ],
+      "source": [
+        "src/agentguard/management/execution_reports.py",
+        "src/agentguard/regression/calls.py"
+      ],
+      "tests": [
+        "tests/test_s3_reports.py",
+        "tests/test_pv02_calls.py"
+      ],
+      "benchmark": null,
+      "missing": "Adım, önceki fark, alternatif hipotez ve düzeltme deneyi",
+      "dependencies": "Sürüme bağlı kanıt zinciri",
+      "privacy": "Kaynak konumu yalnız izinli",
+      "ai": "Önce kod tablosu",
+      "automation": "Yok",
+      "manual": "Yüksek, teşhis",
+      "priority": "P0",
+      "target": "B",
+      "packages": [
+        "PV-03B",
+        "DIAG-01"
+      ],
+      "acceptance": "Beş örnekte hatalı veya bilinmeyen adım, beklenen ve gözlenen davranış ve eksik kanıt ayrılır. Kesin neden uydurulmaz",
+      "increment_days": [
+        2,
+        4
+      ],
+      "market_validation": "Destek ekibinin teşhis süresi",
+      "first_slice": "Kural tabanlı adım, fark ve eksik kanıt açıklaması",
+      "conditional_horizon": "İzinli kod konumu ve sürüm farkından alternatif AI neden hipotezleri, bağımsız doğrulama deneyi",
+      "levels": [
+        {
+          "level": 1,
+          "package": "PV-03B",
+          "target": "B",
+          "priority": "P0",
+          "scope": "Kural tabanlı adım, fark ve eksik kanıt açıklaması"
+        },
+        {
+          "level": 2,
+          "package": "DIAG-01",
+          "target": "G",
+          "priority": "P3",
+          "scope": "İzinli kod konumu ve sürüm farkından alternatif AI neden hipotezleri, bağımsız doğrulama deneyi"
+        }
+      ]
+    },
+    {
+      "id": "AG-CAP-016",
+      "name": "AI Fix Recommendations",
+      "status": "NOT_IMPLEMENTED",
+      "subscope": {
+        "deterministic_guidance": "DESIGN_ONLY",
+        "advanced_ai": "NOT_IMPLEMENTED"
+      },
+      "value": "Düzeltmeyi tekrar sınamak",
+      "implementation": "Mevcut geri bildirim ve retest yolu kullanılabilir",
+      "limits": "Kod, prompt veya PR önerisi yok",
+      "roadmap": "Phase 7",
+      "ag": [
+        "AG-071",
+        "AG-094"
+      ],
+      "gaps": [
+        "AG-GAP-031",
+        "AG-GAP-053",
+        "AG-GAP-065"
+      ],
+      "source": [
+        "src/agentguard/management/pilot.py",
+        "src/agentguard/management/execution_reports.py"
+      ],
+      "tests": [
+        "tests/test_phase7_pilot.py",
+        "tests/test_s3_reports.py"
+      ],
+      "benchmark": null,
+      "missing": "Kanıtlı yapılandırma önerisi ve doğrulama",
+      "dependencies": "Teşhis ve değişmeyen oracle",
+      "privacy": "Repo yazma ve otomatik patch kapsam dışı",
+      "ai": "Sadece ek katkı varsa",
+      "automation": "Yok",
+      "manual": "Yüksek, düzeltme",
+      "priority": "P0",
+      "target": "B",
+      "packages": [
+        "PV-03B",
+        "DIAG-01"
+      ],
+      "acceptance": "Beş örnekte ilgili kontrol veya yapılandırma ve sonraki güvenli eylem gösterilir. Otomatik değişiklik ve izinsiz tekrar sıfır",
+      "increment_days": [
+        2,
+        4
+      ],
+      "market_validation": "Kabul edilen ve işe yarayan çözümü ayır",
+      "first_slice": "Kural tabanlı sonraki kontrol ve yeniden sınama rehberi",
+      "conditional_horizon": "İzinli kod, prompt, araç ve ayar önerilerinin bağımsız incelemesi ve etkisinin tekrar ölçümü",
+      "levels": [
+        {
+          "level": 1,
+          "package": "PV-03B",
+          "target": "B",
+          "priority": "P0",
+          "scope": "Kural tabanlı sonraki kontrol ve yeniden sınama rehberi"
+        },
+        {
+          "level": 2,
+          "package": "DIAG-01",
+          "target": "G",
+          "priority": "P3",
+          "scope": "İzinli kod, prompt, araç ve ayar önerilerinin bağımsız incelemesi ve etkisinin tekrar ölçümü"
+        }
+      ]
+    },
+    {
+      "id": "AG-CAP-017",
+      "name": "Performance Analysis",
+      "status": "PARTIALLY_IMPLEMENTED",
+      "subscope": {},
+      "value": "Yavaşlayan akışı görmek",
+      "implementation": "Süre ve deadline izleri, sınırlı yük deneyi",
+      "limits": "Kullanıcı iş yükü kapasitesi, her iç adım ve darboğaz bilinmiyor",
+      "roadmap": "Phase 9",
+      "ag": [
+        "AG-024",
+        "AG-090",
+        "AG-103"
+      ],
+      "gaps": [
+        "AG-GAP-036",
+        "AG-GAP-037",
+        "AG-GAP-039",
+        "AG-GAP-047",
+        "AG-GAP-051"
+      ],
+      "source": [
+        "src/agentguard/execution/controlled_runtime.py",
+        "src/agentguard/model_gateway/gateway.py",
+        "src/agentguard/management/operations.py"
+      ],
+      "tests": [
+        "tests/test_phase9_reliability.py",
+        "tests/test_model_gateway.py"
+      ],
+      "benchmark": null,
+      "missing": "Kuyruk, araç, model, kaynak ve throughput ayrımı",
+      "dependencies": "Karşılaştırılabilir saat ve koşul",
+      "privacy": "İzde içerik yok",
+      "ai": "Yok",
+      "automation": "Kısmi",
+      "manual": "Orta, ölçüm kurulumu",
+      "priority": "P2",
+      "target": "F",
+      "packages": [
+        "MEAS-01"
+      ],
+      "acceptance": "Soğuk ve sıcak iş yükünde n, p50/p95, süre aşımı ve kaynak eksikleri ayrı",
+      "increment_days": [
+        4,
+        7
+      ],
+      "market_validation": "Gecikme eşiği satın alma kararı mı",
+      "first_slice": "Tek bir gecikme sorununu kontrollü koşullarda ölç",
+      "conditional_horizon": "Ajan, araç ve model süreleri, kaynak tüketimi, throughput ve karşılaştırılabilir performans regresyonu"
+    },
+    {
+      "id": "AG-CAP-018",
+      "name": "Cost Intelligence",
+      "status": "PARTIALLY_IMPLEMENTED",
+      "subscope": {},
+      "value": "Koşu ve destek maliyetini bilmek",
+      "implementation": "Gateway kullanım kaynağı, tahmin, öneri rezervi ve kota",
+      "limits": "Gateway dışı agent faturası ve tüm API ücretleri bilinmiyor",
+      "roadmap": "S5-01",
+      "ag": [
+        "AG-050",
+        "AG-074",
+        "AG-092",
+        "AG-103"
+      ],
+      "gaps": [
+        "AG-GAP-025",
+        "AG-GAP-047",
+        "AG-GAP-052"
+      ],
+      "source": [
+        "src/agentguard/model_gateway/gateway.py",
+        "src/agentguard/management/analysis.py",
+        "src/agentguard/management/operations.py"
+      ],
+      "tests": [
+        "tests/test_model_gateway.py",
+        "tests/test_s5_analysis.py",
+        "tests/test_phase9_billing.py"
+      ],
+      "benchmark": null,
+      "missing": "Müşteri ve platform gider defterlerini ilişkilendirme",
+      "dependencies": "Sürümlü fiyat, gerçek kullanım, mutabakat",
+      "privacy": "Belirsiz tüketim sıfırlanmaz",
+      "ai": "Yok",
+      "automation": "Kısmi",
+      "manual": "Orta, fiyat ve doğrulama",
+      "priority": "P1",
+      "target": "D",
+      "packages": [
+        "OPS-01",
+        "MEAS-01"
+      ],
+      "acceptance": "Kayıp yanıtta rezerv korunur, bilinen ve eksik maliyetler iki hesapta ayrı",
+      "increment_days": [
+        2,
+        5
+      ],
+      "market_validation": "Pilotun katkı marjı",
+      "first_slice": "Platform bütçesi ve müşteri tarafındaki bilinen tüketimi ayır",
+      "conditional_horizon": "Müşteri ajanı, model ve API başına maliyet, gereksiz çağrı, akış toplamı ve maliyet regresyonu"
+    },
+    {
+      "id": "AG-CAP-019",
+      "name": "Model Comparison",
+      "status": "PARTIALLY_IMPLEMENTED",
+      "subscope": {
+        "configuration_diff": "IMPLEMENTED_VERIFIED"
+      },
+      "value": "Sürüm seçimini kalite ve maliyetle yapmak",
+      "implementation": "Comparator model yapılandırma farkını tanır, tekil provider ve manifestli koşular mevcut",
+      "limits": "İki modelin adil, kör ve eşlenmiş ürün deneyi yok",
+      "roadmap": "Phase 5/6",
+      "ag": [
+        "AG-050",
+        "AG-060",
+        "AG-061"
+      ],
+      "gaps": [
+        "AG-GAP-024",
+        "AG-GAP-025",
+        "AG-GAP-028"
+      ],
+      "source": [
+        "src/agentguard/model_gateway/gateway.py",
+        "src/agentguard/regression/comparator.py"
+      ],
+      "tests": [
+        "tests/test_model_gateway.py",
+        "tests/test_regression.py"
+      ],
+      "benchmark": null,
+      "missing": "Sabit prompt, koşul dengesi ve sürüm ayrımı",
+      "dependencies": "Bağımsız veri ve eşlenmiş tekrar",
+      "privacy": "Her provider için ayrı izin ve tavan",
+      "ai": "Hakem gereksiz",
+      "automation": "Elle",
+      "manual": "Yüksek, kol hazırlama",
+      "priority": "P3",
+      "target": "F",
+      "packages": [
+        "MEAS-01"
+      ],
+      "acceptance": "Yalnız model farkıyla eşlenen kollar, maliyet ve kalite, karıştırıcıda sonuçsuz",
+      "increment_days": [
+        4,
+        8
+      ],
+      "market_validation": "Gerçek model değiştirme kararı",
+      "first_slice": "Yalnız model sürümünü değiştirerek eşlenmiş deney",
+      "conditional_horizon": "Birden çok sağlayıcıda sürüm, kalite, maliyet ve gecikme dengesi, kontrol edilemeyen farkların açıklanması"
+    },
+    {
+      "id": "AG-CAP-020",
+      "name": "Continuous Testing",
+      "status": "PARTIALLY_IMPLEMENTED",
+      "subscope": {
+        "customer_trigger": "NOT_IMPLEMENTED"
+      },
+      "value": "Yeni sürümde unutulan testleri azaltmak",
+      "implementation": "CLI, PR ve zamanlı profil seçimi, JUnit, baseline ve gate",
+      "limits": "Repo CI ürün testidir, müşteri webhook ve sürekli yeniden koşum sağlamaz",
+      "roadmap": "Phase 6",
+      "ag": [
+        "AG-060",
+        "AG-062",
+        "AG-064"
+      ],
+      "gaps": [
+        "AG-GAP-054",
+        "AG-GAP-061"
+      ],
+      "source": [
+        "src/agentguard/regression/profiles.py",
+        "src/agentguard/regression/release_cli.py",
+        "src/agentguard/regression/baseline.py"
+      ],
+      "tests": [
+        "tests/test_phase6_profiles.py",
+        "tests/test_phase6_gate.py"
+      ],
+      "benchmark": null,
+      "missing": "Değişiklik tetikleme, bildirim, etkilenen test ve izin yönetimi",
+      "dependencies": "Sabit kapsam ve kimlik",
+      "privacy": "Fork ve bilinmeyen sonuçta yeniden çağrı yok",
+      "ai": "Yok",
+      "automation": "Elle başlatma",
+      "manual": "Yüksek, CI bağlama",
+      "priority": "P2",
+      "target": "E",
+      "packages": [
+        "S6-01"
+      ],
+      "acceptance": "Tek olay tek iş, iptal ve kısmi suite yayın yetkisi vermez",
+      "increment_days": [
+        6,
+        12
+      ],
+      "market_validation": "İkinci sürümde tekrar talebi",
+      "first_slice": "Tek sağlayıcıda yetkili ve iptal edilebilir tekrar",
+      "conditional_horizon": "GitHub ve GitLab PR, commit ve takvim tetikleri, etkilenen test seçimi, bildirim ve onaylı baseline yönetimi"
+    },
+    {
+      "id": "AG-CAP-021",
+      "name": "Production Monitoring",
+      "status": "NOT_IMPLEMENTED",
+      "subscope": {
+        "live_ingestion": "NOT_IMPLEMENTED"
+      },
+      "value": "Canlı sapmayı erken bulmak",
+      "implementation": "Test projeksiyonu ve controller sağlığı komşu altyapı",
+      "limits": "Canlı müşteri izi alımı ve anomali ürünü yok",
+      "roadmap": "S4-05",
+      "ag": [
+        "AG-073",
+        "AG-093"
+      ],
+      "gaps": [
+        "AG-GAP-019",
+        "AG-GAP-049",
+        "AG-GAP-051",
+        "AG-GAP-065"
+      ],
+      "source": [
+        "src/agentguard/management/runtime_observation.py",
+        "src/agentguard/management/operations.py"
+      ],
+      "tests": [
+        "tests/test_s4_runtime_observation.py",
+        "tests/test_phase9_operations.py"
+      ],
+      "benchmark": null,
+      "missing": "İzinli örnekleme, olay inceleme ve silme",
+      "dependencies": "Veri sahibi ve bağımsız saklama kararı",
+      "privacy": "Canlı gözlem koşu izni vermez",
+      "ai": "Önce eşik",
+      "automation": "Yok",
+      "manual": "Yüksek, veri yönetişimi",
+      "priority": "P3",
+      "target": "G",
+      "packages": [
+        "MON-01"
+      ],
+      "acceptance": "İptal sonrası alım sıfır, silme ve redaksiyon kanıtlı, test verisi ile karışmaz",
+      "increment_days": [
+        12,
+        25
+      ],
+      "market_validation": "İzin ve bütçeli müşteri talebi",
+      "first_slice": "İzinli tek olay türü için sentetik gözlem deneyi",
+      "conditional_horizon": "Üretim izlerinin en az veriyle alımı, sapma ve olay bildirimi, silme ve test kanıtından ayrı saklama"
+    },
+    {
+      "id": "AG-CAP-022",
+      "name": "Self-Improving Test Suite",
+      "status": "PARTIALLY_IMPLEMENTED",
+      "subscope": {},
+      "value": "Aynı hatayı yeniden yaşamamak",
+      "implementation": "İçe aktarma, incident girdisi, stale ve tekilleştirme",
+      "limits": "Eksik testleri sürekli öneren bakım döngüsü yok",
+      "roadmap": "Phase 4",
+      "ag": [
+        "AG-043",
+        "AG-044",
+        "AG-045"
+      ],
+      "gaps": [
+        "AG-GAP-023",
+        "AG-GAP-026",
+        "AG-GAP-033",
+        "AG-GAP-063"
+      ],
+      "source": [
+        "src/agentguard/generation/io.py",
+        "src/agentguard/generation/repository.py",
+        "src/agentguard/generation/generator.py"
+      ],
+      "tests": [
+        "tests/test_generation.py",
+        "tests/test_scenario_repository.py"
+      ],
+      "benchmark": null,
+      "missing": "Hata ve yeni yetenekten taslak, emekli test önerisi",
+      "dependencies": "Değişim kimliği, yetkili inceleme",
+      "privacy": "Eski geçmiş ve dondurulmuş test korunur",
+      "ai": "Koşullu",
+      "automation": "Elle",
+      "manual": "Yüksek, bakım",
+      "priority": "P2",
+      "target": "E",
+      "packages": [
+        "S6-02"
+      ],
+      "acceptance": "Aynı olay tek taslak, eski sürüm değişmez, onaysız ekleme sıfır",
+      "increment_days": [
+        5,
+        10
+      ],
+      "market_validation": "Tekrarlayan incident işleri",
+      "first_slice": "Bir olaydan veya değişen yetenekten tek taslak",
+      "conditional_horizon": "Otomatik eksik test önerileri, tekrarları azaltma, eski testleri bulma ve insan onaylı sürüm geçmişi"
+    },
+    {
+      "id": "AG-CAP-023",
+      "name": "Integration Ecosystem",
+      "status": "PARTIALLY_IMPLEMENTED",
+      "subscope": {},
+      "value": "Yatırımı farklı teknolojilere taşımak",
+      "implementation": "Üç taşıma, sınırlı statik aileler, sözleşme araçları, browser ortamı",
+      "limits": "Yerel framework iç gözlemi veya genel JS, n8n desteği yok",
+      "roadmap": "Phase 3/8",
+      "ag": [
+        "AG-005",
+        "AG-015",
+        "AG-030",
+        "AG-031",
+        "AG-080",
+        "AG-082",
+        "AG-102"
+      ],
+      "gaps": [
+        "AG-GAP-017",
+        "AG-GAP-018",
+        "AG-GAP-019",
+        "AG-GAP-020",
+        "AG-GAP-021",
+        "AG-GAP-022",
+        "AG-GAP-055",
+        "AG-GAP-057"
+      ],
+      "source": [
+        "src/agentguard/integrations/sdk.py",
+        "src/agentguard/discovery/contracts.py",
+        "src/agentguard/discovery/tool_python.py",
+        "src/agentguard/contracts/compatibility.py"
+      ],
+      "tests": [
+        "tests/test_phase3_security.py",
+        "tests/test_s4_tools.py",
+        "tests/test_phase8_docker.py",
+        "tests/test_phase0_compatibility.py"
+      ],
+      "benchmark": "tests/fixtures/s4_tool_benchmark.json",
+      "missing": "Talebe bağlı bir adapter ve uyumluluk kaydı",
+      "dependencies": "Sürüm matrisi ve güvenilir controller",
+      "privacy": "Keyfi eklenti yüklenmez",
+      "ai": "Yok",
+      "automation": "Kısmi",
+      "manual": "Yüksek, sarmalayıcı",
+      "priority": "P2",
+      "target": "F",
+      "packages": [
+        "INT-01"
+      ],
+      "acceptance": "Bir adapter için olumlu, destek dışı ve izolasyon örnekleri beş eksende doğrulanır",
+      "increment_days": [
+        8,
+        15
+      ],
+      "market_validation": "Aynı eksikte iki bağımsız talep",
+      "first_slice": "Bir sürümde tek adapter veya tek statik kural ailesi",
+      "conditional_horizon": "Talebe göre native framework izleri, MCP ve OpenAPI, n8n ve workflow bağları, JavaScript/TypeScript girişleri. Her yüzey ayrı kabul"
+    },
+    {
+      "id": "AG-CAP-024",
+      "name": "Automation First UX",
+      "status": "PARTIALLY_IMPLEMENTED",
+      "subscope": {
+        "runner_owned_observation": "DESIGN_ONLY"
+      },
+      "value": "İlk kıyası uzman olmadan anlayabilmek",
+      "implementation": "Sihirbaz, runner komutu, yapılandırılmış inceleme, grafik, rapor ve seçim",
+      "limits": "Özel dosya ve ilk kurulum manuel, iki dil eşliği kanıtlanmadı",
+      "roadmap": "S3-01–06, S4-06",
+      "ag": [
+        "AG-014",
+        "AG-071",
+        "AG-094"
+      ],
+      "gaps": [
+        "AG-GAP-029",
+        "AG-GAP-030",
+        "AG-GAP-031",
+        "AG-GAP-032",
+        "AG-GAP-033",
+        "AG-GAP-042",
+        "AG-GAP-056",
+        "AG-GAP-060",
+        "AG-GAP-062",
+        "AG-GAP-064",
+        "AG-GAP-067",
+        "AG-GAP-068",
+        "AG-GAP-044"
+      ],
+      "source": [
+        "src/agentguard/management/web/app.js",
+        "src/agentguard/management/web/discovery.js",
+        "src/agentguard/management/web/authoring.js"
+      ],
+      "tests": [
+        "tests/test_s3_workspace.py",
+        "tests/test_s4_dashboard.py",
+        "tests/test_s3_review.py"
+      ],
+      "benchmark": "benchmarks/pv02c2/README.md",
+      "missing": "Bağlam taşıma, güvenli aktarım, eylem dili, erişilebilirlik ve yerelleştirme",
+      "dependencies": "Yetkili salt okunur görünüm",
+      "privacy": "Paylaşım sessizce açılamaz",
+      "ai": "Yok",
+      "automation": "Yönlendirmeli",
+      "manual": "Yüksek, tekrarlar",
+      "priority": "P0",
+      "target": "B",
+      "packages": [
+        "PV-03B",
+        "UX-01",
+        "S5-06",
+        "UX-02"
+      ],
+      "acceptance": "B aşamasında adım sayısı düşer. E aşamasında iki dilde, klavyeyle ve mobilde ikinci sürüm kıyası teknik kimlik veya özel dosya taşımadan tamamlanır. Yetkisiz aktarım sıfır",
+      "increment_days": [
+        3,
+        6
+      ],
+      "market_validation": "Desteksiz ikinci kullanım",
+      "first_slice": "Bağlam taşıma, temel teşhis ve kolay bağlantı",
+      "conditional_horizon": "Yetkili dosyasız tekrar, etkileşimli grafik ve zaman çizelgesi, iki dil, mobil ve erişilebilir self-service",
+      "milestones": [
+        {
+          "stage": "B",
+          "priority": "P0",
+          "package": "UX-01",
+          "scope": "Bağlantı ve raporun sadeleştirilmesi"
+        },
+        {
+          "stage": "E",
+          "priority": "P1",
+          "package": "S5-06",
+          "scope": "Bağlam, öneri, grafik ve karar sunumunun bütünleşik kabulü"
+        },
+        {
+          "stage": "E",
+          "priority": "P1",
+          "package": "UX-02",
+          "scope": "Açık izinli kanıt aktarımı ve profesyonel self-service akış kabulü"
+        }
+      ]
+    },
+    {
+      "id": "AG-CAP-025",
+      "name": "SaaS Infrastructure",
+      "status": "PARTIALLY_IMPLEMENTED",
+      "subscope": {
+        "external_validation": "BLOCKED_EXTERNAL"
+      },
+      "value": "Ekiple tekrarlanabilir hizmet almak",
+      "implementation": "Operatör erişimi, workspace, kota, plan, yedek, destek ve mutabakat",
+      "limits": "Self-service ödeme, halka açık çok kiracılı hizmet doğrulanmadı",
+      "roadmap": "Phase 7/9",
+      "ag": [
+        "AG-070",
+        "AG-072",
+        "AG-073",
+        "AG-074",
+        "AG-075",
+        "AG-090",
+        "AG-091",
+        "AG-092",
+        "AG-093",
+        "AG-094"
+      ],
+      "gaps": [
+        "AG-GAP-034",
+        "AG-GAP-035",
+        "AG-GAP-047",
+        "AG-GAP-048",
+        "AG-GAP-049",
+        "AG-GAP-051",
+        "AG-GAP-052",
+        "AG-GAP-053",
+        "AG-GAP-029"
+      ],
+      "source": [
+        "src/agentguard/management/pilot.py",
+        "src/agentguard/management/operations.py",
+        "src/agentguard/management/store.py"
+      ],
+      "tests": [
+        "tests/test_phase7_pilot.py",
+        "tests/test_phase9_operations.py",
+        "tests/test_phase9_billing.py"
+      ],
+      "benchmark": null,
+      "missing": "Yük zarfı, destek ekonomisi, iptal ve ödeme süreci",
+      "dependencies": "Tek aktif controller ve özel runner",
+      "privacy": "Geri yüklemede silinen veri canlanmaz",
+      "ai": "Yok",
+      "automation": "Operatörlü",
+      "manual": "Yüksek, destek",
+      "priority": "P1",
+      "target": "D",
+      "packages": [
+        "OPS-01",
+        "PILOT-01",
+        "UX-02",
+        "AG-075"
+      ],
+      "acceptance": "İptal, restore, kota ve teslim tatbikatı, sipariş ve ödeme ayrı kaydedilir",
+      "increment_days": [
+        5,
+        12
+      ],
+      "market_validation": "Ödenen bedel ve destek saati",
+      "first_slice": "Özel pilotta kota, destek, silme ve ücret tatbikatı",
+      "conditional_horizon": "Self-service hesap ve ekip açılışı, abonelik, ödeme, ölçüm, kurtarma ve çok kiracılı servis işletimi"
+    },
+    {
+      "id": "AG-CAP-026",
+      "name": "Enterprise Readiness",
+      "status": "PARTIALLY_IMPLEMENTED",
+      "subscope": {
+        "sso": "ROADMAP_ONLY"
+      },
+      "value": "Kurumsal erişim ve denetim sağlamak",
+      "implementation": "Rol, kapsam, denetim ve özel depolama temeli",
+      "limits": "SSO, güçlü paylaşımlı izolasyon, SLO ve bağımsız inceleme yok veya kanıtlanmadı",
+      "roadmap": "Phase 10",
+      "ag": [
+        "AG-003",
+        "AG-070",
+        "AG-093",
+        "AG-100",
+        "AG-101",
+        "AG-102",
+        "AG-103"
+      ],
+      "gaps": [
+        "AG-GAP-040",
+        "AG-GAP-047",
+        "AG-GAP-048",
+        "AG-GAP-049",
+        "AG-GAP-050",
+        "AG-GAP-051",
+        "AG-GAP-055"
+      ],
+      "source": [
+        "src/agentguard/management/auth.py",
+        "src/agentguard/management/credentials.py",
+        "src/agentguard/management/operations.py"
+      ],
+      "tests": [
+        "tests/test_phase7_auth.py",
+        "tests/test_phase9_security.py"
+      ],
+      "benchmark": null,
+      "missing": "Yerleşim, anahtar rotasyonu, olay yönetimi ve tedarik zinciri",
+      "dependencies": "Kurum kontrol listesi ve bağımsız test",
+      "privacy": "Özel runner veri yerleşimini tek başına sağlamaz",
+      "ai": "Yok",
+      "automation": "Operatörlü",
+      "manual": "Yüksek, kurum",
+      "priority": "P3",
+      "target": "G",
+      "packages": [
+        "AG-100",
+        "AG-101",
+        "AG-102",
+        "AG-103"
+      ],
+      "acceptance": "İlk sözleşmeli kontrol için çapraz tenant, anahtar iptal ve olay tatbikatı dış incelemeden geçer",
+      "increment_days": [
+        15,
+        30
+      ],
+      "market_validation": "Tek kontrol için bütçeli satın alma şartı",
+      "first_slice": "Bir alıcının tek kurumsal kontrolünü doğrula",
+      "conditional_horizon": "SSO, gelişmiş RBAC, yerleşim, özel dağıtım, denetim, sır rotasyonu, güvenli tedarik, SLO, olay ve kapasite yönetimi"
+    }
+  ],
+  "scope_rule": "first_slice ilk kabul hedefidir. conditional_horizon talep ve kanıt gerektiren geniş vizyondur. Bu iki alan mevcut destek veya geliştirme taahhüdü bildirmez. status ve subscope bugünkü desteği gösterir.",
+  "implementation_authorization": "Her production paketi ayrıca onay gerektirir."
+}

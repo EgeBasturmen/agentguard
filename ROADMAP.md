@@ -1,4 +1,6 @@
 AgentGuard — Genel Amaçlı Platform Roadmap’i
+
+[Güncel ürün yol haritası](docs/product/README.md)
 Tarih: 28 Ekim 2026
 
 Bu plan, kullanıcı tarafından paylaşılan 0.1.0 kaynak kodunun önceki teknik incelemesini temel alır. Ürün kapsamı sipariş, CRM veya başka bir sektörle sınırlandırılmaz. Önceki planın sektör odaklı başlangıç önerisinin yerine geçer; doğrulanmış teknik bulgular geçerliliğini korur. Aşağıdaki API, komut, modül ve ekran adları hedef tasarımdır; mevcut özellik oldukları iddia edilmez.
