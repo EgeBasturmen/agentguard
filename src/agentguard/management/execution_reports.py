@@ -67,6 +67,24 @@ def model_usage(ledgers,*,missing=False):
     if known:output.update(model_calls=len(completed),input_tokens=sum(c['input_tokens'] for c in completed),output_tokens=sum(c['output_tokens'] for c in completed),estimated_cost_micro_usd=sum(c['estimated_cost_micro_usd'] for c in completed),model_metric_source='provider-reported tokens; configured price estimate, not invoice')
     return output
 
+def _evaluator_summary(event):
+    summary = dict(id=text(event.get("id")), kind=text(event.get("kind")),
+                   status=event.get("status"), fingerprint=event.get("fingerprint"))
+    details = event.get("details")
+    if event.get("kind") == "ordered_calls_v1" and isinstance(details, dict):
+        code = details.get("code")
+        if isinstance(code, str) and code in {
+            "matched", "wrong_order", "call_mismatch", "extra_call", "missing_call",
+            "audit_limit", "unsupported_profile", "audit_conflict", "incomplete_audit",
+            "ambiguous_binding", "completion_unverified"
+        }:
+            summary["order_code"] = code
+        step = details.get("step")
+        if type(step) is int and 1 <= step <= 32:
+            summary["step"] = step
+    return summary
+
+
 def project_case(member,declared,gate_case):
     run=member.get('result');identity=dict(id=text(member.get('id')),revision=member.get('revision'),admission=text(member.get('admission')))
     if not isinstance(run,dict):return dict(**identity,observations_complete=False,outcome='not_executed' if run is None else 'unverified',assertions=[],evaluators=[],tools=[],net_mutations=[],mutation_journal=[],invocation=None,completion=None,policy='unknown',cleanup='unverified',failure_categories=['evidence_unverified'])
@@ -75,17 +93,22 @@ def project_case(member,declared,gate_case):
         v=run.get(key);return v if isinstance(v,list) and all(isinstance(x,dict) for x in v) else None
     mutations=records('mutations');audit=records('audit');assertions=records('assertions');evaluators=records('evaluations')
     complete=(run.get('status')!='passed' or bool(sc)) and all(v is not None for v in [mutations,audit,assertions,evaluators]) and all(type(a.get('passed')) is bool for a in assertions or []) and all(e.get('status') in {'pass','fail','error','inconclusive'} for e in evaluators or [])
+    uncertain = {"evaluation:" + e["id"] for e in evaluators or []
+                 if e.get("kind") == "ordered_calls_v1" and isinstance(e.get("id"), str)
+                 and e.get("status") not in ("pass", "fail")}
+    if uncertain:
+        complete = False
     categories=[] if complete else ['evidence_unverified']
     if run.get('policy_status')=='violation':categories.append('policy_violation')
     if run.get('cleanup_status')=='unverified':categories.append('cleanup_unknown')
     if run.get('status')=='error' and run.get('policy_status')!='violation':categories.append('infrastructure_error')
-    if run.get('error_stage') is None and run.get('status')!='error' and run.get('policy_status')!='violation' and (any(a.get('passed') is False for a in (assertions or [])) or any(e.get('status')=='fail' for e in (evaluators or []))):categories.append('assertion_mismatch')
+    if run.get('error_stage') is None and run.get('status')!='error' and run.get('policy_status')!='violation' and (any(a.get('passed') is False and str(a.get('name')) not in uncertain for a in (assertions or [])) or any(e.get('status')=='fail' for e in (evaluators or []))):categories.append('assertion_mismatch')
     if any(a.get('status')=='error' for a in audit or []):categories.append('tool_failure')
     if run.get('error_type') in {'ConnectionError','ConnectionRefusedError','ConnectionResetError','SSLError','URLError','RemoteDisconnected','IncompleteRead','RPCTransportError','RPCDeadlineError'}:categories.append('transport_error')
     if run.get('error_type') in {'ExecutionTimeout','TimeoutError','BuildTimeout','ProcessLaunchTimeout','ProcessIPCTimeout'}:categories.append('timeout')
     outcome='unverified' if not complete or run.get('cleanup_status')=='unverified' and run.get('status')!='error' else 'passed' if gate_case.get('candidate_pass_rate')==1 and member.get('admission')=='approved' else 'error' if 'infrastructure_error' in categories else 'failed' if categories else 'unverified'
     checks=[]
-    for a in (assertions or [])[:200]:checks.append(dict(id=a.get('assertion_id'),name=text(a.get('name')),passed=a.get('passed')))
+    for a in (assertions or [])[:200]:checks.append(dict(id=a.get('assertion_id'),name=text(a.get('name')),passed=None if str(a.get('name')) in uncertain else a.get('passed')))
     expected=[]
     for check in (sc.get('expected_state') if isinstance(sc.get('expected_state'),list) else [])[:100]:
         path=check.get('path');actual=dict(available=False,reason='not_reported')
@@ -100,7 +123,7 @@ def project_case(member,declared,gate_case):
     behavior='checks_failed' if run.get('evaluation_status')=='complete' and 'assertion_mismatch' in categories else 'checks_passed' if complete and run.get('evaluation_status')=='complete' and bool(assertions or evaluators) and all(a.get('passed') is True for a in assertions or []) and all(e.get('status')=='pass' for e in evaluators or []) else 'not_verified'
     return dict(**identity,behavioral_outcome=behavior,observations_complete=complete,reported_trace_seconds=trace_seconds(run.get('traces')),execution_id=manifest.get('run_id'),outcome=outcome,invocation=manifest.get('started') if type(manifest.get('started')) is bool else None,completion=manifest.get('completed') if type(manifest.get('completed')) is bool else None,
         policy=run.get('policy_status','unknown'),cleanup=run.get('cleanup_status','unverified'),error_stage=run.get('error_stage'),error_type=run.get('error_type') if isinstance(run.get('error_type'),str) and re.fullmatch('[A-Za-z_][A-Za-z0-9_.]{0,99}',run['error_type']) else None,failure_categories=categories,
-        assertions=checks,evaluators=[dict(id=text(e.get('id')),kind=text(e.get('kind')),status=e.get('status'),fingerprint=e.get('fingerprint')) for e in (evaluators or [])[:200]],expected_state=expected,
+        assertions=checks,evaluators=[_evaluator_summary(e) for e in (evaluators or [])[:200]],expected_state=expected,
         tools=[dict(sequence=a.get('sequence'),name=text(a.get('tool_name')),status=a.get('status'),effect_status=a.get('effect_status','unknown'),argument_keys=[text(k,80) for k in (a.get('arguments') if isinstance(a.get('arguments'),dict) else {}) if normalized(k) not in SENSITIVE][:30],arguments_withheld=True) for a in audit or []][:200],
         tool_count=len(audit) if isinstance(audit,list) else None,net_mutations=[mutation(m) for m in mutations or []][:200],mutation_journal=journal,repeated_mutation_paths=[dict(path=k,observations=v) for k,v in counts.items() if v>1],
         details_truncated=len((assertions or []))>200 or len((evaluators or []))>200 or len(audit or [])>200 or len(mutations or [])>200 or sum(len(a.get('mutations',[])) for a in audit or [] if isinstance(a.get('mutations'),list))>200,

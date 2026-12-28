@@ -43,11 +43,11 @@ def derive(scenario, controlled, approved):
     if controlled:
         required.update(("cleanup", "authorization", "call_audit", "operation_sequence",
                          "canonical_arguments", "resource_identity"))
-    if scenario.tool_expectations or kinds & {"tool_arguments", "tool_sequence", "temporal_before", "fault_recovery"}:
+    if scenario.tool_expectations or kinds & {"tool_arguments", "tool_sequence", "ordered_calls_v1", "temporal_before", "fault_recovery"}:
         required.add("call_audit")
-    if "tool_arguments" in kinds:
+    if kinds & {"tool_arguments", "ordered_calls_v1"}:
         required.update(("canonical_arguments", "resource_identity"))
-    if kinds & {"tool_sequence", "temporal_before", "fault_recovery"}:
+    if kinds & {"tool_sequence", "ordered_calls_v1", "temporal_before", "fault_recovery"}:
         required.add("operation_sequence")
     if scenario.expected_state or scenario.forbidden_changes or scenario.invariants or kinds & {
             "state_equals", "temporal_never", "coding_files"}:
@@ -93,6 +93,16 @@ def assess(runs, availability, status, findings, operations):
                 missing.add("evaluation")
         if "final_snapshot" in policy.required and "mutations" not in r.model_fields_set:
             missing.add("final_snapshot")
+        if "ordered_calls_v1" in {s.kind for s in manifest.scenario.evaluations}:
+            if not controlled:
+                unsupported = True
+            for finding in r.evaluations:
+                if finding.kind == "ordered_calls_v1" and finding.status in {"inconclusive", "error"}:
+                    missing.add("operation_sequence")
+                    if finding.details.get("code") == "audit_conflict":
+                        invalid = True
+                    if finding.details.get("code") == "ambiguous_binding":
+                        reasons.add("occurrence_binding_unresolved")
         if not controlled:
             # Local observation counts trace events, not broker receipts.
             if "call_audit" in policy.required and "traces" not in r.model_fields_set:

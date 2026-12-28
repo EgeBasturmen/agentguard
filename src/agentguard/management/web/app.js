@@ -240,7 +240,7 @@ function renderCoverage(host,item,value,dirty){
    target:'Sayı doğru olsa bile farklı bir hedef kullanılabilir. Hedef önemliyse beklenen parametreleri belirtin.',
    extras:'Eşleşen çağrıların alt sınırı ek çağrıları dışlamıyor. Fazla işlem sakıncalıysa çağrı sayısını da sınırlayın.',
    order:'Birden fazla işlem gerekli. Sıra önemliyse hangi işlemin önce gelmesi gerektiğini belirtin.',
-   ordinal:'Sıra yalnız araç adlarına bağlı. Aynı aracın farklı parametreli çağrıları yer değiştirebilir. Bu sırayı ayrıca inceleyin.',
+   ordinal:'Sıra yalnız araç adlarına bağlı olabilir veya aynı koşul tekrarlanabilir. Aynı aracın farklı parametreli çağrıları yer değiştirebilir. Bu sırayı ayrıca inceleyin.',
    transient:'Son değer korunurken geçici değişiklik olabilir. Yasaksa ilgili yol için işlem günlüğü kontrolünü inceleyin.',
    external:'Çağrı, dış işlemin tamamlandığını göstermiyor. Gerekliyse bağımsız işlem kaydı arayın.',
    unsupported:'Belge veya kanıt kaynağı eksik. Uygun ortamı ve başlangıç verilerini inceleyin.',
@@ -267,6 +267,7 @@ function renderCoverage(host,item,value,dirty){
  if(unsupported.length)host.append(node('p','Bu profilde desteklenmiyor · '+unsupported.join(', ')));
  const limits={tool:'Çağrı sayısı başlayan işlemleri ölçer. Tamamlanma ayrıca incelenir.',
    tool_arguments:'Parametreler tür ve alanlarıyla tam eşleşir. Yalnız tamamlanan çağrılar sayılır.',
+   ordered_calls_v1:'Belirtilen araçların tüm çağrıları sırayla ve seçilen parametrelerle eşleşmelidir. Diğer araçların sırası denetlenmez.',
    tool_sequence:'Tamamlanan araçların ad sırası incelenir.',temporal_before:'Öncelik araç adına bağlıdır. İnsan onayının uygulandığını kanıtlamaz.',
    rag_sources:'Alınan belge ve birebir alıntı aranır. Kaynağın güncelliği ayrıca incelenir.',
    rag_grounded:'Yanıt alıntı birleşimiyle karşılaştırılır. Anlam doğruluğu değerlendirilmez.',

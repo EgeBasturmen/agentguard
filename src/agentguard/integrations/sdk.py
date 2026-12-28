@@ -15,7 +15,7 @@ from agentguard.execution.tool_registry import ToolRegistry
 from agentguard.orchestration.controller import RunController
 from agentguard.runner.runner import ScenarioRunner
 from agentguard.security.policy import SecurityPolicy
-from agentguard.evaluation.specs import requires_business_evidence
+from agentguard.evaluation.specs import requires_business_evidence, ordered_tools
 
 @dataclass
 class PreflightResult:
@@ -43,11 +43,13 @@ def preflight(scenario,agent,environment,tools,policy,required_capabilities=(),m
     if any(check.kind=='judge' for check in scenario.evaluations) and model_config is None:result.issues.append('Judge requires a configured model gateway')
     if any(f.tool_name not in names or f.tool_name not in policy.allowed_tools or f.tool_name=='model.generate' for f in scenario.faults):result.issues.append('Faults require a permitted discovered non-model tool')
     if scenario.turns and not isinstance(agent,PythonAgent):result.issues.append('Multi-turn sessions require the built-in controlled Python worker')
-    if isinstance(agent,HTTPAgent) and (scenario.faults or model_config is not None or any(check.kind in {'tool_arguments','tool_sequence','temporal_never','temporal_before','rag_sources','rag_grounded','coding_tests','fault_recovery'} for check in scenario.evaluations)):
+    if isinstance(agent,HTTPAgent) and (scenario.faults or model_config is not None or any(check.kind in {'tool_arguments','tool_sequence','ordered_calls_v1','temporal_never','temporal_before','rag_sources','rag_grounded','coding_tests','fault_recovery'} for check in scenario.evaluations)):
         result.issues.append('HTTP endpoint cannot verify controller tool/model/fault evidence')
     if model_config is not None and model_config.mode=='mock' and requires_business_evidence(scenario):result.issues.append('Mock model cannot establish live business-state correctness')
     if len(names)!=len(set(names)): result.issues.append('Duplicate tool identities')
     if not set(policy.allowed_tools).issubset(names): result.issues.append('Policy references undiscovered tools')
+    if not ordered_tools(scenario) <= set(names).intersection(policy.allowed_tools):
+        result.issues.append("Ordered checks require permitted discovered tools")
     if any(check.tool_name not in names for check in scenario.tool_expectations): result.issues.append('Expected tool was not discovered')
     if policy.allow_network or policy.allow_host_environment or policy.allow_host_filesystem or policy.execution_mode!='isolated':
         result.issues.append('Agent host/network grants are not supported; broker endpoints need separate grants')

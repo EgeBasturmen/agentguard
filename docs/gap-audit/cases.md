@@ -289,3 +289,7 @@ Bütün satırlarda coverage tespit paketi PV-03A'dır. Aşağıdaki mekanizma b
 | PV44, PV58, H11 | AG-GAP-005 | Aynı adlı çağrıda ordinal bağ eksik | PV-03A2 sınırlı argument-bound ordered evaluator. Rol, selector veya parça sırası kullanıcı tarafından belirtilir. | PV44/PV58/H11 ters ve doğru ikizleri, fazla/eksik çağrı, belirsiz bağ ve eksik audit. |
 | PV40, PV54, PV61, H20 | AG-GAP-006 | Zorunlu eylem veya sonuç belirtilmemiş | Kullanıcı zorunlu eylem, adet ve kalıcı sonucu belirtir. Mevcut kontrol uygunsa onaylı oracle, kapsam dışıysa ayrı tasarım. PV-03B unknown ayrımını sunar. | Eksik ve tamamlanmış eylem, isteğe bağlı B12, PV40/PV54 sonuçsuz durumu ayrı. |
 | PV25 | AG-GAP-007 | Ara durum yasağı oracle açığı | Kullanıcı korunacak yolu ve geçici yasağı belirtir. Mevcut journal ve temporal_never kullanılır. | PV25 ihlali, B02/B06 meşru ara değişimi ve eksik journal farklı sonuç verir. |
+
+## PV-03A2 · Yeni gereksinimle yerel karşılaştırma
+
+Açık gereksinimle üç ters sıra BLOCK, üç doğru ikiz ALLOW. Tekrar, boş, kesik ve belirsiz kayıtlar ayrı sınandı. Tarihsel 36 yanlış ALLOW değişmedi. Gereksinim keşfi ve harici sonuç kanıtı kapsam dışı. Commit ve CI bekliyor. [Kural](../pv-03a2-ordered-calls.md) · [Karşılaştırma ve üç yanlış BLOCK](../../benchmarks/pv03a2/README.md). PV44 ve PV58 için uzman kontrolleri de sırayı kaçırmıştı. H11 için özgün oracle yalnız son değeri kontrol ediyordu. Bu üç kayıtta yeni kontrol ancak kullanıcı gereksinimi verir ve onaylarsa geçerlidir. Diğer 33 tarihsel kayıt yeniden sınıflandırılmadı.

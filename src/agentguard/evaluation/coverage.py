@@ -25,7 +25,7 @@ Level = Literal["draft", "approved", "proposed", "ambiguous", "unspecified"]
 Control = Literal["covered", "partial", "absent", "unsupported", "unknown", "not_applicable"]
 Kind = Literal["expected", "unchanged", "tool", "invariant", "output_contains",
                "output_equals", "output_json", "state_equals", "coding_files",
-               "tool_arguments", "tool_sequence", "temporal_before", "temporal_never",
+               "tool_arguments", "ordered_calls_v1", "tool_sequence", "temporal_before", "temporal_never",
                "rag_sources", "rag_grounded", "coding_tests", "turn_output",
                "fault_recovery", "judge", "other"]
 
@@ -155,6 +155,7 @@ def _describe(sc, transport, kind, approved, proposed, unresolved, required):
 
     required_tools, limits, arguments = defaultdict(list), {}, defaultdict(dict)
     sequences, pairs, protected, guards = [], [], [], []
+    ordered_counts, distinct_steps = {}, set()
     has_exact = any(e.kind == "output_equals" for e in sc.evaluations)
     for _ in sc.expected_state:
         add("final", [check("expected")], "snapshots")
@@ -212,6 +213,21 @@ def _describe(sc, transport, kind, approved, proposed, unresolved, required):
             arguments[name][key] = max(arguments[name].get(key, 0), c["min_calls"])
             add("arguments", [r], "audit")
             add("required", [r], "audit")
+        elif k == "ordered_calls_v1":
+            for dim in ("required", "order", "count"):
+                add(dim, [r], "audit")
+            add("arguments", [r], "audit", "partial" if any(s["path"] for s in c["steps"]) else "covered")
+            add("target", [r], "audit", "partial")
+            for name, count in Counter(s["tool_name"] for s in c["steps"]).items():
+                if name in ordered_counts and ordered_counts[name][0] != count:
+                    flag("conflict", r, ordered_counts[name][1])
+                ordered_counts[name] = (count, r)
+                if len({canonical_json(s) for s in c["steps"] if s["tool_name"] == name}) == count:
+                    distinct_steps.add(name)
+                else:
+                    flag("ordinal", r)
+                if name in limits and limits[name][0] < count:
+                    flag("conflict", r, limits[name][1])
         elif k == "tool_sequence":
             sequences.append((Counter(c["tools"]), r))
             for name in set(c["tools"]):
@@ -259,19 +275,30 @@ def _describe(sc, transport, kind, approved, proposed, unresolved, required):
             flag("transient", ref)
     for before, after, ref in pairs:
         for name in {before, after}:
-            if len(arguments.get(name, {})) > 1:
+            if len(arguments.get(name, {})) > 1 and name not in distinct_steps:
                 flag("ordinal", ref)
     for counts, ref in sequences:
-        if max(counts.values()) > 1:
+        for name, (count, ordered_ref) in ordered_counts.items():
+            if counts[name] != count:
+                flag("conflict", ref, ordered_ref)
+        if any(n > 1 and name not in distinct_steps for name, n in counts.items()):
             flag("ordinal", ref)
     for name, refs in required_tools.items():
         caps = [counts[name] for counts, _ in sequences]
+        if name in ordered_counts:
+            count, ordered_ref = ordered_counts[name]
+            caps.append(count)
+            if any(t.tool_name == name and t.times is not None and t.times != count for t in sc.tool_expectations):
+                flag("conflict", ordered_ref, *refs)
         if name in limits:
             caps.append(limits[name][0])
         needed = sum(arguments[name].values())
         if caps and min(caps) < max(1, needed):
             flag("conflict", *refs)
             add("target", refs, "audit", "unknown")
+        elif name in ordered_counts:
+            # The typed steps already describe target coverage within this tool.
+            continue
         elif needed == 0:
             # An exact sequence specifies tool names only. No selector is inferred.
             add("target", refs, "audit", "absent")

@@ -29,6 +29,52 @@ class Arguments(Model):
     min_calls: int=Field(default=1,ge=1,le=10000)
 class Sequence(Model):
     tools: list[str]=Field(min_length=1,max_length=100)
+class OrderedStep(Model):
+    tool_name: str = Field(min_length=1, max_length=100)
+    path: list[str | int] = Field(max_length=8)
+    value: Any
+
+    @model_validator(mode="after")
+    def validate_selector(self):
+        if not self.tool_name.strip() or any(
+            not 0 <= k <= 65535 if type(k) is int else len(k) > 128 for k in self.path
+        ):
+            raise ValueError("Invalid ordered call selector")
+        if not self.path and type(self.value) is not dict:
+            raise ValueError("Root selector requires an argument object")
+        return self
+
+
+class OrderedCalls(Model):
+    steps: list[OrderedStep] = Field(min_length=2, max_length=32)
+
+    @model_validator(mode="after")
+    def bounded(self):
+        from agentguard.core.manifest import canonical_json
+        stack = [(s.value, 0) for s in self.steps]
+        nodes = 0
+        while stack:
+            item, depth = stack.pop()
+            nodes += 1
+            if depth > 8 or nodes > 512:
+                raise ValueError("Ordered argument limit")
+            if type(item) in (dict, list):
+                if len(item) > 128:
+                    raise ValueError("Ordered collection limit")
+                children = item.values() if type(item) is dict else item
+                stack.extend((v, depth+1) for v in children)
+            elif item is not None and type(item) not in (str, bool, int, float):
+                raise ValueError("Expected JSON data")
+        if len(canonical_json(self.model_dump()).encode()) > 16384:
+            raise ValueError("Ordered contract limit")
+        return self
+
+
+def ordered_tools(scenario):
+    return {step["tool_name"] for spec in scenario.evaluations if spec.kind == "ordered_calls_v1"
+            for step in spec.config["steps"]}
+
+
 class Before(Model):
     before: str=Field(min_length=1,max_length=100)
     after: str=Field(min_length=1,max_length=100)
@@ -63,7 +109,7 @@ class TurnOutput(Model):
     text: str=Field(max_length=8192)
 
 CONFIGS={'output_json':OutputJSON,'output_contains':Text,'output_equals':Text,
-    'tool_arguments':Arguments,'tool_sequence':Sequence,'state_equals':PathValue,
+    'tool_arguments':Arguments,'ordered_calls_v1':OrderedCalls,'tool_sequence':Sequence,'state_equals':PathValue,
     'temporal_never':PathOnly,'temporal_before':Before,'rag_sources':Sources,'rag_grounded':Sources,
     'coding_files':Files,'coding_tests':CodingTests,'judge':Judge,'fault_recovery':Recovery,'turn_output':TurnOutput}
 

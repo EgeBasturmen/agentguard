@@ -14,6 +14,8 @@ CAP ve GAP alanları sırasıyla AG-CAP- ve AG-GAP- son ekleridir. CAP tüketile
 
 CAP 008, 011 · GAP 005
 
+[Yerel kural ve sınırları](../pv-03a2-ordered-calls.md) · [Sabit deney](../../benchmarks/pv03a2/README.md). Eski senaryolar ve tarihsel ölçümler korunur. Teknik kapanış için ayrıca kabul gerekir.
+
 PV-03A. Aynı aracı iki kez kullanan görevde yanlış sırayı yakala. Sürümlü argüman ve sıra kontrolü.
 
 - **Bileşen ve sınır** — EvaluationSpec, registry.evaluate, tam ve tipli audit. Küresel zaman ve dataflow yok.

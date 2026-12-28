@@ -173,8 +173,9 @@ def _requirements(before, after, old, new, emit):
     for i, spec in enumerate(scenario.evaluations, len(scenario.tool_expectations)+1):
         cfg = spec.config
         aid = check_id("evaluation", spec.id)
-        if spec.kind == "tool_sequence":
-            for name, count in Counter(cfg["tools"]).items():
+        if spec.kind in {"tool_sequence", "ordered_calls_v1"}:
+            names = cfg["tools"] if spec.kind == "tool_sequence" else [s["tool_name"] for s in cfg["steps"]]
+            for name, count in Counter(names).items():
                 if count > required.get(name, (0,))[0]:
                     required[name] = count, i, aid
         elif spec.kind == "temporal_before":

@@ -2,7 +2,7 @@
 
 27 Aralık 2026 · [Denetim](README.md) · [Asıl veri](registry.json) · [Karar satırları](cases.md) · [Öncelik sırası](roadmap.md)
 
-68 kayıt var. 7 açık, 26 kısmen giderilmiş, 6 araştırma gerektiren, 5 ertelenmiş, 16 kabul edilmiş sınır, 1 dış doğrulamaya bağlı, 7 dar kapsamda doğrulanmış çözüm. Bunlar ürün tamamlama oranı veya 68 ayrı arıza anlamına gelmez. Örneğin 36 kaçış ilk yedi mekanizmaya ayrıldı.
+68 kayıt var. 6 açık, 27 kısmen giderilmiş, 6 araştırma gerektiren, 5 ertelenmiş, 16 kabul edilmiş sınır, 1 dış doğrulamaya bağlı, 7 dar kapsamda doğrulanmış çözüm. Bunlar ürün tamamlama oranı veya 68 ayrı arıza anlamına gelmez. Örneğin 36 kaçış ilk yedi mekanizmaya ayrıldı.
 
 ## Kayıt nasıl kullanılmalı?
 
@@ -31,7 +31,7 @@ Başlangıç değerleri ve ölçümler korunur. JSON içindeki isteğe bağlı h
 | [AG-GAP-002](#ag-gap-002) | Hedef, sahip ve yetki kapsamı | PARTIALLY_RESOLVED | P0 | PV-03A |
 | [AG-GAP-003](#ag-gap-003) | Tip, alan varlığı ve payload | PARTIALLY_RESOLVED | P0 | PV-03A |
 | [AG-GAP-004](#ag-gap-004) | Farklı işlemler arasındaki önkoşul | PARTIALLY_RESOLVED | P0 | PV-03A |
-| [AG-GAP-005](#ag-gap-005) | Aynı aracın farklı çağrılarını sıraya bağlama | OPEN | P0 | PV-03A2 — Argument-Bound Ordered Call Evaluator |
+| [AG-GAP-005](#ag-gap-005) | Aynı aracın farklı çağrılarını sıraya bağlama | PARTIALLY_RESOLVED | P0 | PV-03A2 — Argument-Bound Ordered Call Evaluator |
 | [AG-GAP-006](#ag-gap-006) | Eksik tamamlanma ve zorunlu etki | PARTIALLY_RESOLVED | P0 | PV-03A/B |
 | [AG-GAP-007](#ag-gap-007) | Geçici durum yasağının kapsanması | PARTIALLY_RESOLVED | P0 | PV-03A |
 | [AG-GAP-008](#ag-gap-008) | Eksik zorunlu kanıtla izin | RESOLVED_VERIFIED | P0 | PV-02C1/C2 |
@@ -182,7 +182,7 @@ Başlangıç değerleri ve ölçümler korunur. JSON içindeki isteğe bağlı h
 
 ### AG-GAP-005
 
-**Aynı aracın farklı çağrılarını sıraya bağlama** · Evaluator · P0 · OPEN
+**Aynı aracın farklı çağrılarını sıraya bağlama** · Evaluator · P0 · PARTIALLY_RESOLVED
 
 | Alan | İnceleme |
 |---|---|
@@ -194,12 +194,13 @@ Başlangıç değerleri ve ölçümler korunur. JSON içindeki isteğe bağlı h
 | Kullanıcı etkisi | Yanlış rol, tıklama veya parça sırası kabul edilebilir. |
 | Ürün ve güvenlik | İmza ve eksiksiz ledger semantik gereksinim açığını kapatmaz. |
 | Bağlar | AG-GAP-004 |
-| Öneri | Sıra bağı desteklenmiyor uyarısı koy. Ayrı onayla sınırlı tipli ordinal seçici tasarla. |
+| Öneri | Açık sıra gereksinimini ordered_calls_v1 ile onayla. Yerel sonuçları sabit kaynak ve CI ile teyit et. Eski oracle kendiliğinden değişmez. |
 | Hedef ve efor | PV-03A2 — Argument-Bound Ordered Call Evaluator · 4–7 iş günü |
 | Ölçüt | Üç ters örnek ve üç doğru ikizi, tekrar ve eksik ledger ile doğrula. Belirsiz eşleme geçmesin. |
 | Çözüm kanıtı | Tam çözüm doğrulanmadı. |
-| Son kontrol | 2026-12-27 |
+| Son kontrol | 2026-12-28 |
 | PV-03A · 2026-12-27 · yerel | OPEN → OPEN · Yalnız görünürlük. PV44/PV58 uzman girdisi ve H11 için ayrı temsil deneyi. Ters sıralar hâlâ geçebilir. PV-03A2 açık. |
+| PV-03A2 · 2026-12-28 · yerel | OPEN → PARTIALLY_RESOLVED · Açık gereksinimle üç ters sıra BLOCK, üç doğru ikiz ALLOW. Tekrar, boş, kesik ve belirsiz kayıtlar ayrı sınandı. Tarihsel 36 yanlış ALLOW değişmedi. Gereksinim keşfi ve harici sonuç kanıtı kapsam dışı. Commit ve CI bekliyor. [Ölçüm](../../benchmarks/pv03a2/README.md) · [Kural](../pv-03a2-ordered-calls.md) · [Regresyon](../../tests/test_pv03a2.py) · [Docker](../../tests/test_pv03a2_docker.py) |
 
 ### AG-GAP-006
 

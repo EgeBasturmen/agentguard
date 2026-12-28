@@ -49,6 +49,16 @@ def evidence_errors(result: RunResult) -> list[str]:
                 finding=next(f for f in result.evaluations if f.id==spec.id)
                 EvaluationFinding.model_validate(finding.model_dump())
                 assertion=assertions.get(check_id('evaluation',spec.id))
+                if spec.kind == "ordered_calls_v1":
+                    from agentguard.evaluation.ordered import verify_ordered
+                    if not verify_ordered(result, spec, finding):
+                        raise ValueError("Unverified ordered evidence")
+                    if (finding.status == "fail" and assertion is not None and not assertion.passed
+                            and result.status == "failed" and not result.passed
+                            and finding.spec_digest == digest(spec.model_dump(mode="json"))
+                            and finding.evidence_digest == digest(evidence) and finding.kind == spec.kind):
+                        # A verified mismatch is an intact negative result. effective_pass still rejects it.
+                        continue
                 if finding.spec_digest!=digest(spec.model_dump(mode='json')) or finding.evidence_digest!=digest(result.evaluation_evidence) or finding.kind!=spec.kind or finding.status!='pass' or assertion is None or not assertion.passed:raise ValueError('Evaluator missing, failed or inconclusive')
             if len(result.turn_outputs)!=len(manifest_for_checks.scenario.turns):raise ValueError('Declared session was not fully observed')
         except (ValueError,TypeError,KeyError):problems.append('Evaluator/session evidence is incomplete or inconsistent.')

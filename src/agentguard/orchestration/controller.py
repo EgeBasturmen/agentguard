@@ -49,13 +49,16 @@ class RunController:
         class Relay:
             def run(self, task, sandbox):
                 runtime.execute(agent, task, sandbox.broker, policy, manifest, cancel_event, execution_deadline=execution_deadline,turns=[turn.task for turn in scenario.turns] or None)
+                holders["returned"] = True
                 return runtime.output
         policy_data = policy.model_dump(mode="json")
         policy_data["allowed_tools"] = sorted(policy_data["allowed_tools"])
         for scopes in policy_data["resource_scopes"].values():
             for key in scopes: scopes[key] = sorted(scopes[key])
         digest = hashlib.sha256(json.dumps(policy_data, sort_keys=True).encode()).hexdigest()
-        evidence=lambda sandbox:dict(audit=sandbox.broker.audit,authoritative=True,output=runtime.output,turn_outputs=runtime.turn_outputs,gateway=model_gateway,cancel_event=cancel_event,deadline=evaluation_deadline)
+        evidence=lambda sandbox:dict(audit=sandbox.broker.audit,authoritative=True,
+            audit_count=sandbox.broker.call_count,audit_complete=manifest.started and manifest.completed and holders.get("returned", False),
+            output=runtime.output,turn_outputs=runtime.turn_outputs,gateway=model_gateway,cancel_event=cancel_event,deadline=evaluation_deadline)
         result = ScenarioRunner(StateView, environment_id=f"controlled.simulator.v1:{environment_identity or environment}:{digest}",evidence_provider=evidence).run(scenario, Relay())
         broker = holders.get("broker")
         result.execution_context = controlled_context("container.ipc" if isinstance(agent,ContainerLaunchSpec) else "python.container")

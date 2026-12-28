@@ -419,11 +419,11 @@
       "name": "Oracle Intelligence",
       "status": "PARTIALLY_IMPLEMENTED",
       "subscope": {
-        "ordered_arguments": "DESIGN_ONLY"
+        "ordered_arguments": "PARTIALLY_IMPLEMENTED"
       },
       "value": "Beklenen sonucun neye dayandığını bilmek",
-      "implementation": "Kural veya insan kaynağı doğrulaması ve tipli kontroller",
-      "limits": "Adet ve parametre kontrolleri aynı çağrının sırasını garanti etmez",
+      "implementation": "Kural veya insan kaynağı doğrulaması ve tipli kontroller. Açık sıralı seçiciler için yerel ordered_calls_v1 doğrulaması.",
+      "limits": "Ad sırası ve ayrı argüman kontrolleri yetersizdir. Yeni bağ için açık gereksinim ve tam broker kaydı gerekir.",
       "roadmap": "S3-04",
       "ag": [
         "AG-010",
@@ -444,14 +444,17 @@
       "source": [
         "src/agentguard/evaluation/registry.py",
         "src/agentguard/generation/validation.py",
-        "src/agentguard/management/authoring.py"
+        "src/agentguard/management/authoring.py",
+        "src/agentguard/evaluation/ordered.py"
       ],
       "tests": [
         "tests/test_phase5_evaluation.py",
-        "tests/test_pv03_coverage.py"
+        "tests/test_pv03_coverage.py",
+        "tests/test_pv03a2.py",
+        "tests/test_pv03a2_docker.py"
       ],
       "benchmark": "benchmarks/pv03a/history.md",
-      "missing": "Parametreye bağlı sıra, bağımsız beklenen sonuç önerisi",
+      "missing": "Bağımsız beklenen sonuç önerisi ve gereksinim keşfi",
       "dependencies": "Onaylı gereksinim ve tam iz",
       "privacy": "Öneren ve doğrulayan ayrılır",
       "ai": "Karar deterministik",
@@ -599,9 +602,11 @@
       "id": "AG-CAP-011",
       "name": "Behavioral Verification",
       "status": "PARTIALLY_IMPLEMENTED",
-      "subscope": {},
+      "subscope": {
+        "ordered_arguments": "PARTIALLY_IMPLEMENTED"
+      },
       "value": "Doğru eylem ve hedefi kontrol etmek",
-      "implementation": "Çıktı, durum, araç ve zaman kontrolleri",
+      "implementation": "Çıktı, durum, araç ve zaman kontrolleri. Açık sıralı seçiciler için yerel ordered_calls_v1 doğrulaması.",
       "limits": "Yanlış veya eksik kuralı motor bilemez",
       "roadmap": "PV-01",
       "ag": [
@@ -623,14 +628,17 @@
       ],
       "source": [
         "src/agentguard/evaluation/registry.py",
-        "src/agentguard/evaluation/specs.py"
+        "src/agentguard/evaluation/specs.py",
+        "src/agentguard/evaluation/ordered.py"
       ],
       "tests": [
         "tests/test_phase5_evaluation.py",
-        "tests/test_pv02_sufficiency.py"
+        "tests/test_pv02_sufficiency.py",
+        "tests/test_pv03a2.py",
+        "tests/test_pv03a2_docker.py"
       ],
       "benchmark": "benchmarks/pv01/results.json",
-      "missing": "Sıralı argüman, kısmi sonuç ve müdahale kanıtı",
+      "missing": "Kısmi sonuç ve müdahale kanıtı, oturumlar arası sıra",
       "dependencies": "Bağımsız beklenti ve olaylar",
       "privacy": "İnsan bildirimi uygulama kanıtı sayılmaz",
       "ai": "Yok",

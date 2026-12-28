@@ -67,6 +67,11 @@ def evaluate(spec,context):
     try:binding=digest(evidence_payload(context))
     except (ValueError,TypeError):return EvaluationFinding(id=spec.id,kind=kind,status='error',details={'reason':'Invalid observation payload'},spec_digest=digest(spec.model_dump(mode='json')),evidence_digest=digest(None))
     try:
+        if kind == "ordered_calls_v1":
+            from agentguard.evaluation.ordered import ordered_result
+            status, details = ordered_result(c["steps"], context)
+            return EvaluationFinding(id=spec.id, kind=kind, status=status, details=details,
+                                     spec_digest=digest(spec.model_dump(mode="json")), evidence_digest=binding)
         if kind=='output_json':
             output=_output(context)
             from agentguard.integrations.http import _json

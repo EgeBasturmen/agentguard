@@ -97,7 +97,7 @@ window.AGAuthoring=(()=>{
   if(check.kind==='unchanged')return 'Değişmemesi gereken alan · '+displayPath(check.path);
   if(check.kind==='tool')return 'Tool · '+check.tool_name+' · '+(check.times!=null?'tam '+check.times+' çağrı':'en fazla '+check.max_times+' çağrı');
   if(check.kind==='invariant'||(check.params&&check.name))return 'Mevcut legacy invariant · '+check.name;
-  const names={tool_arguments:'Tool parametreleri',tool_sequence:'Tool çağrı sırası',output_json:'Yanıt şeması',output_contains:'Yanıtta gereken metin',output_equals:'Beklenen yanıt',state_equals:'Beklenen state',temporal_never:'Çalışma boyunca değişmemeli',temporal_before:'Zamansal çağrı sırası',rag_sources:'Kaynak ve alıntı kanıtı',rag_grounded:'Alıntı tabanlı yanıt',coding_files:'Dosya hash kontrolü',coding_tests:'İzole coding testleri',turn_output:'Konuşma turu yanıtı',fault_recovery:'Hata sonrası toparlanma',judge:'Kalibrasyonlu opsiyonel model değerlendirmesi'};
+  const names={ordered_calls_v1:'Parametreye bağlı zorunlu çağrı sırası',tool_arguments:'Tool parametreleri',tool_sequence:'Tool çağrı sırası',output_json:'Yanıt şeması',output_contains:'Yanıtta gereken metin',output_equals:'Beklenen yanıt',state_equals:'Beklenen state',temporal_never:'Çalışma boyunca değişmemeli',temporal_before:'Zamansal çağrı sırası',rag_sources:'Kaynak ve alıntı kanıtı',rag_grounded:'Alıntı tabanlı yanıt',coding_files:'Dosya hash kontrolü',coding_tests:'İzole coding testleri',turn_output:'Konuşma turu yanıtı',fault_recovery:'Hata sonrası toparlanma',judge:'Kalibrasyonlu opsiyonel model değerlendirmesi'};
   return (names[check.kind]||'Gelişmiş doğrulama · '+check.kind)+(check.config?.tool_name?' · '+check.config.tool_name:'');
  }
  function summary(host,scenario){

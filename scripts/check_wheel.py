@@ -106,7 +106,17 @@ assert not direct_url or not json.loads(direct_url).get("dir_info", {}).get("edi
 fixtures = importlib.resources.files("agentguard.demo.fixtures")
 for name in ("refund_order.yaml", "crm_update.yaml"):
     assert yaml.safe_load(fixtures.joinpath(name).read_text(encoding="utf-8"))["name"]
-print(json.dumps({"version": distribution.version, "python": sys.version.split()[0],
+from agentguard.evaluation.specs import EvaluationSpec
+from agentguard.evaluation.registry import evaluate
+from agentguard.execution.records import AuditEvent
+steps = [dict(tool_name="read", path=["page"], value=i) for i in (1, 2)]
+spec = EvaluationSpec(id="pages", kind="ordered_calls_v1", config=dict(steps=steps))
+for order, status in [([1, 2], "pass"), ([2, 1], "fail")]:
+    audit = [AuditEvent(sequence=i, tool_name="read", arguments=dict(page=n), status="completed")
+             for i, n in enumerate(order, 1)]
+    assert evaluate(spec, dict(authoritative=True, audit=audit, audit_count=2, audit_complete=True)).status == status
+assert evaluate(spec, {}).status == "inconclusive"
+print(json.dumps({"pv03a2_ordered_calls": True, "version": distribution.version, "python": sys.version.split()[0],
                   "fixture": str(fixtures.joinpath("refund_order.yaml"))}))
 '''
         details = json.loads(run([python, "-I", "-c", probe]+(['--browser'] if browser else [])))

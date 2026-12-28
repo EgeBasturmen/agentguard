@@ -217,6 +217,13 @@ class RegressionComparator:
             after = candidate_assertions[identity]
             name = after.name
 
+            if name.startswith("evaluation:") and any(
+                f.kind == "ordered_calls_v1" and name == "evaluation:" + f.id
+                and f.status in {"inconclusive", "error"}
+                for run in (baseline, candidate) for f in run.evaluations
+            ):
+                # Evidence insufficiency blocks independently. It is not a failed behavior.
+                continue
             if before.passed and not after.passed:
 
                 findings.append(

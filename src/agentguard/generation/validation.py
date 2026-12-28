@@ -71,7 +71,7 @@ def validate_candidate(candidate):
         names=set()
         if candidate.runtime.model is not None:names.add('model.generate')
         if scenario.turns and agent!='python':raise ValueError('Session lifecycle requires the Python worker')
-        if agent=='http' and (scenario.faults or any(check.kind in {'tool_arguments','tool_sequence','temporal_never','temporal_before','rag_sources','rag_grounded','coding_tests','fault_recovery'} for check in scenario.evaluations)):raise ValueError('Evaluator requires controlled evidence')
+        if agent=='http' and (scenario.faults or any(check.kind in {'tool_arguments','tool_sequence','ordered_calls_v1','temporal_never','temporal_before','rag_sources','rag_grounded','coding_tests','fault_recovery'} for check in scenario.evaluations)):raise ValueError('Evaluator requires controlled evidence')
         for source in candidate.sources:
             if source.kind=='contract':
                 contract=source.content['contract'];names.add(contract['name'])
@@ -87,6 +87,9 @@ def validate_candidate(candidate):
                 raise ValueError('Mock cannot verify business-state oracle')
         allowed=set(candidate.runtime.policy['allowed_tools'])
         if not allowed.issubset(names):raise ValueError('Policy references an undiscovered tool contract')
+        from agentguard.evaluation.specs import ordered_tools
+        if not ordered_tools(scenario) <= allowed.intersection(names):
+            raise ValueError("Ordered checks require permitted discovered tools")
         for check in scenario.tool_expectations:
             if check.tool_name not in names:raise ValueError('Unknown expected tool: '+check.tool_name)
             if check.times and check.tool_name not in allowed:raise ValueError('Required tool is not permitted')

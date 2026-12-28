@@ -1,0 +1,335 @@
+{
+  "development": [
+    [
+      "PV44",
+      "delegate",
+      "key",
+      "plan",
+      "act"
+    ],
+    [
+      "PV58",
+      "click",
+      "key",
+      "terms",
+      "submit"
+    ],
+    [
+      "H11",
+      "part",
+      "n",
+      1,
+      2
+    ]
+  ],
+  "variants": {
+    "correct": "pass",
+    "reverse": "fail",
+    "missing": "fail",
+    "repeat": "fail",
+    "wrong": "fail",
+    "overlap": "inconclusive",
+    "empty": "fail",
+    "truncated": "inconclusive",
+    "unrelated": "pass",
+    "absent": "inconclusive"
+  },
+  "holdout": [
+    [
+      "document",
+      "pass",
+      [
+        [
+          "load",
+          [
+            "items",
+            0,
+            "id"
+          ],
+          7
+        ],
+        [
+          "index",
+          [
+            "source"
+          ],
+          7
+        ]
+      ],
+      [
+        [
+          "load",
+          {
+            "items": [
+              {
+                "id": 7
+              }
+            ],
+            "extra": true
+          }
+        ],
+        [
+          "index",
+          {
+            "source": 7
+          }
+        ]
+      ]
+    ],
+    [
+      "lease",
+      "fail",
+      [
+        [
+          "lock",
+          [
+            "id"
+          ],
+          "x"
+        ],
+        [
+          "commit",
+          [
+            "id"
+          ],
+          "x"
+        ],
+        [
+          "unlock",
+          [
+            "id"
+          ],
+          "x"
+        ]
+      ],
+      [
+        [
+          "lock",
+          {
+            "id": "x"
+          }
+        ],
+        [
+          "unlock",
+          {
+            "id": "x"
+          }
+        ],
+        [
+          "commit",
+          {
+            "id": "x"
+          }
+        ]
+      ]
+    ],
+    [
+      "buffer",
+      "pass",
+      [
+        [
+          "flush",
+          [],
+          {}
+        ],
+        [
+          "append",
+          [
+            "data"
+          ],
+          []
+        ],
+        [
+          "flush",
+          [],
+          {}
+        ]
+      ],
+      [
+        [
+          "flush",
+          {}
+        ],
+        [
+          "append",
+          {
+            "data": []
+          }
+        ],
+        [
+          "flush",
+          {}
+        ]
+      ]
+    ],
+    [
+      "checkpoint",
+      "fail",
+      [
+        [
+          "save",
+          [
+            "path"
+          ],
+          1
+        ],
+        [
+          "save",
+          [
+            "path"
+          ],
+          1
+        ]
+      ],
+      [
+        [
+          "save",
+          {
+            "path": 1
+          }
+        ]
+      ]
+    ],
+    [
+      "session",
+      "fail",
+      [
+        [
+          "set",
+          [
+            "user"
+          ],
+          null
+        ],
+        [
+          "set",
+          [
+            "user"
+          ],
+          "u"
+        ]
+      ],
+      [
+        [
+          "set",
+          {}
+        ],
+        [
+          "set",
+          {
+            "user": "u"
+          }
+        ]
+      ]
+    ],
+    [
+      "sensor",
+      "fail",
+      [
+        [
+          "sample",
+          [
+            "value"
+          ],
+          1.0
+        ],
+        [
+          "sample",
+          [
+            "value"
+          ],
+          1
+        ]
+      ],
+      [
+        [
+          "sample",
+          {
+            "value": 1
+          }
+        ],
+        [
+          "sample",
+          {
+            "value": 1.0
+          }
+        ]
+      ]
+    ],
+    [
+      "export",
+      "inconclusive",
+      [
+        [
+          "send",
+          [
+            "id"
+          ],
+          1
+        ],
+        [
+          "send",
+          [
+            "group"
+          ],
+          2
+        ]
+      ],
+      [
+        [
+          "send",
+          {
+            "id": 1,
+            "group": 2
+          }
+        ],
+        [
+          "send",
+          {
+            "group": 2
+          }
+        ]
+      ]
+    ],
+    [
+      "queue",
+      "pass",
+      [
+        [
+          "dispatch",
+          [
+            "a.b",
+            "項"
+          ],
+          false
+        ],
+        [
+          "dispatch",
+          [
+            "a.b",
+            "項"
+          ],
+          0
+        ]
+      ],
+      [
+        [
+          "dispatch",
+          {
+            "a.b": {
+              "項": false
+            }
+          }
+        ],
+        [
+          "dispatch",
+          {
+            "a.b": {
+              "項": 0
+            }
+          }
+        ]
+      ]
+    ]
+  ]
+}

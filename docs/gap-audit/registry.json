@@ -181,7 +181,7 @@
       "title": "Aynı aracın farklı çağrılarını sıraya bağlama",
       "category": "Evaluator",
       "first_package": "PV-01",
-      "status": "OPEN",
+      "status": "PARTIALLY_RESOLVED",
       "source_refs": [
         "src/agentguard/evaluation/registry.py:82",
         "src/agentguard/regression/operations.py:159"
@@ -199,12 +199,12 @@
       "dependencies": [
         "AG-GAP-004"
       ],
-      "recommendation": "Sıra bağı desteklenmiyor uyarısı koy. Ayrı onayla sınırlı tipli ordinal seçici tasarla.",
+      "recommendation": "Açık sıra gereksinimini ordered_calls_v1 ile onayla. Yerel sonuçları sabit kaynak ve CI ile teyit et. Eski oracle kendiliğinden değişmez.",
       "target_package": "PV-03A2 — Argument-Bound Ordered Call Evaluator",
       "effort_days": "4–7",
       "acceptance": "Üç ters örnek ve üç doğru ikizi, tekrar ve eksik ledger ile doğrula. Belirsiz eşleme geçmesin.",
       "resolution_evidence": null,
-      "last_verified": "2026-12-27",
+      "last_verified": "2026-12-28",
       "history": [
         {
           "package": "PV-03A",
@@ -218,6 +218,22 @@
             "scripts/test_s3_review_ui.py",
             "benchmarks/pv03a/README.md",
             "benchmarks/pv03a/history.md"
+          ]
+        },
+        {
+          "package": "PV-03A2",
+          "date": "2026-12-28",
+          "previous_status": "OPEN",
+          "status": "PARTIALLY_RESOLVED",
+          "note": "Açık gereksinimle üç ters sıra BLOCK, üç doğru ikiz ALLOW. Tekrar, boş, kesik ve belirsiz kayıtlar ayrı sınandı. Tarihsel 36 yanlış ALLOW değişmedi. Gereksinim keşfi ve harici sonuç kanıtı kapsam dışı. Commit ve CI bekliyor.",
+          "verification": "local",
+          "refs": [
+            "src/agentguard/evaluation/ordered.py",
+            "tests/test_pv03a2.py",
+            "tests/test_pv03a2_docker.py",
+            "benchmarks/pv03a2/README.md",
+            "benchmarks/pv03a2/managed.py",
+            "docs/pv-03a2-ordered-calls.md"
           ]
         }
       ]
