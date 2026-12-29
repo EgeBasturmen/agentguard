@@ -2,7 +2,7 @@
 
 [Ana karar](README.md) · [Geçmiş plan](../gap-audit/roadmap.md) · [Kayıtlar](../gap-audit/registry.md) · [Kalite eşikleri](quality.md)
 
-**İleriye dönük plan onaylandı. Her production paketi için ayrıca implementasyon onayı gerekir.** PV-03A kabulü sabit kalır. İlk teknik iş PV-03A2. Pilot adayını arama ve bağımsız örnekleri sonuç görmeden kilitleme aynı anda başlayabilir. Tek geliştirici aynı anda tek üretim paketi açsın.
+**İleriye dönük plan onaylandı. Her production paketi için ayrıca implementasyon onayı gerekir.** PV-03A kabulü sabit kalır. PV-03A2 kabulü sonrası sırada PV-03A3 var. Pilot adayını arama ve bağımsız örnekleri sonuç görmeden kilitleme aynı anda başlayabilir. Tek geliştirici aynı anda tek üretim paketi açsın.
 
 [Öncelikler ve karar noktaları](README.md) iş sırasını, bu kartlar teknik önkoşulları belirler. Pilot veya ödeme beklenirken S5-03A, S5-03 ve S5-04 kendi girdileri hazır olduğunda ilerler. Dış etiketler gecikirse kör kümeyi açmadan sentetik geliştirme yapılabilir. PV-03C kabulü eksik kalır. İzinli saha B eşiğinde başlayabilir. S6-01 için ilk CI sağlayıcısı müşteri ihtiyacına göre seçilir. İki ekipte ortak eksik veya finanse eden alıcı yoksa adapter genişletmeyin.
 
@@ -14,12 +14,21 @@ CAP ve GAP alanları sırasıyla AG-CAP- ve AG-GAP- son ekleridir. CAP tüketile
 
 CAP 008, 011 · GAP 005
 
-[Yerel kural ve sınırları](../pv-03a2-ordered-calls.md) · [Sabit deney](../../benchmarks/pv03a2/README.md). Eski senaryolar ve tarihsel ölçümler korunur. Teknik kapanış için ayrıca kabul gerekir.
+[Yerel kural ve sınırları](../pv-03a2-ordered-calls.md) · [Sabit deney](../../benchmarks/pv03a2/README.md). Eski senaryolar ve tarihsel ölçümler korunur. PV-03A2 kabulü 2ec77614 ve CI 52331827022 ile sınırlıdır.
 
 PV-03A. Aynı aracı iki kez kullanan görevde yanlış sırayı yakala. Sürümlü argüman ve sıra kontrolü.
 
 - **Bileşen ve sınır** — EvaluationSpec, registry.evaluate, tam ve tipli audit. Küresel zaman ve dataflow yok.
 - **Deney ve çıkış** — PV44/PV58/H11 ve üç doğru ikiz, tekrar, boş ve kesik iz. İzinli farklı argümanlar ayrışır. Eski değerlendirme korunur, belirsiz eşleme geçmez, ham değer çıkmaz.
+
+### PV-03A3 · P0 · 7–11
+
+CAP 009, 011, 012, 013, 024 · GAP 002, 009, 010, 013, 020, 030, 058
+
+PV-03A2 sonrasında [sınırlı ek okuma ve hedef kilidi](../pv-03a3-bound-operations.md). Ana sahip CAP 013. Diğer yetenekler yalnız yerel kontrol ve kullanıcı akışına katkı sağlar.
+
+- **Bileşen ve sınır** — Tek senaryoya bağlı V3, doğrulanmış yerel işlem akışı, seçili sentetik dosya ve açık yeniden onay. Dış etki doğrulaması yok.
+- **Deney ve çıkış** — [Dondurulmuş örnekler](../../benchmarks/pv03a3/README.md), reddedilen ve eksik kayıtlar, yanlış hedef ve maskelenen zorunlu işlem. Eski kararlar, işlem sayısı ve ham sinyal korunur.
 
 ### PV-03B · P0 · 5–8
 

@@ -286,7 +286,7 @@ async function loadCases(reset=false){
     if(reset){scenarioState.cursor=null;scenarioState.history=[];scenarioState.offset=0;scenarioState.openCase=null;}
     const version=++scenarioState.generation,epoch=viewEpoch,target=project;const query=scenarioQuery();
     const current=()=>version===scenarioState.generation&&epoch===viewEpoch&&target===project;
-    currentCases=[];el('cases').replaceChildren();el('cases').setAttribute('aria-busy','true');el('scenario-next').disabled=true;el('scenario-previous').disabled=true;text(el('scenario-counts'),'');text(el('scenario-state'),'Senaryolar yükleniyor…');
+    resetVariation();currentCases=[];el('cases').replaceChildren();el('cases').setAttribute('aria-busy','true');el('scenario-next').disabled=true;el('scenario-previous').disabled=true;text(el('scenario-counts'),'');text(el('scenario-state'),'Senaryolar yükleniyor…');
     if(scenarioState.supported===null)el('generation-submit').disabled=true;
     try{
         let page,legacy=false;
@@ -491,17 +491,35 @@ function selectedCases(){
 let variationCase=null;
 function resetVariation(){
  variationCase=null;
+ el('aux-fields').hidden=true;
+ el('aux-resource').replaceChildren();
+ el('aux-limit').value='1';
  el('variation-kind').value='';
  el('variation-preview').hidden=true;
  el('variation-confirm').checked=false;
  el('variation-settings').open=false;
 }
 el('cases').addEventListener('change',resetVariation);
+for(const id of ['aux-resource','aux-limit'])el(id).addEventListener('change',()=>{
+ variationCase=null;el('variation-confirm').checked=false;
+});
 el('variation-kind').addEventListener('change',()=>{
  const kind=el('variation-kind').value;
  el('variation-confirm').checked=false;
  el('variation-preview').hidden=!kind;
+ el('aux-fields').hidden=kind!=='auxiliary_read';
+ el('aux-resource').replaceChildren();
+ if(kind==='auxiliary_read'){
+  const ids=selectedCases(),item=ids.length===1&&currentCases.find(c=>c.id===ids[0]);
+  const files=item?.case?.scenario?.initial_state?.files||{};
+  const options=Object.keys(files).filter(k=>typeof files[k]==='string'&&/^[a-zA-Z0-9_-][a-zA-Z0-9_.-]{0,63}$/.test(k));
+  const prompt=node('option',options.length?'Dosya seçin':'Uygun onaylı dosya bulunamadı');
+  prompt.value='';el('aux-resource').append(prompt);
+  for(const file of options)el('aux-resource').append(node('option',file));
+ }
  text(el('variation-description'),({
+  auxiliary_read:'Seçtiğim dosyanın herkese açık sentetik test verisi olduğunu onaylıyorum. Yalnız yerel file.read eklenebilir. Diğer çağrılar, hedefler ve sıra referansla aynı kalmalı.',
+  target_lock:'Referans koşunun tüm araçları, tipli parametreleri, hedefleri ve sırası aynı kalmalı. Ek işlem yok.',
   read_repeat:'Aynı dosya ve aynı parametrelerle art arda bir ek okuma. Başka bir işlem araya giremez.',
   unordered:'Birbirinden bağımsız olduğunu onayladığınız farklı dosyalar art arda okunurken yalnız sıra değişebilir.',
   local_replay:'İlk yazma bir değişiklik oluşturmalı. Hemen sonraki aynı yazma ikinci bir değişiklik oluşturmamalı.'
@@ -518,8 +536,17 @@ el('freeze').addEventListener('submit',action(async()=>{
  if(kind){
   if(!el('variation-confirm').checked || cases.length!==1 || cases[0]!==variationCase)
    throw Error('Tek bir onaylı senaryo seçip karşılaştırma istisnasını onaylayın.');
+  if(kind==='auxiliary_read'||kind==='target_lock'){
+   body.variation={version:'bound-variations-v3',kind};
+   if(kind==='auxiliary_read'){
+    const resource=el('aux-resource').value;
+    if(!resource)throw Error('Önce herkese açık bir test dosyası seçin.');
+    Object.assign(body.variation,{resource,tools:['file.read'],field:'public_fixture',limit:Number(el('aux-limit').value)});
+   }
+  }else{
   body.variation={version:'bound-variations-v2',kind,tools:[kind==='local_replay'?'file.write':'file.read']};
   if(kind!=='unordered')body.variation.limit=2;
+  }
  }
  await api(path('suites'),body);
  resetVariation();
@@ -530,7 +557,18 @@ el('connections').addEventListener('change',renderSuiteContext);
 el('suites').addEventListener('change',()=>{if(versionBinding.unknown&&versionBinding.checked){versionBinding.unknown=false;versionBinding.checked=false;el('suite-bind-check').hidden=true;text(el('suite-bind-status'),'Paketleri inceleyip açıkça bir kayıt seçtiniz. Önceki bağlama isteği otomatik tekrarlanmadı.');}renderSuiteContext();updateExecutionButtons();});
 el('suite-bind-version').addEventListener('click',action(async()=>{
  if(versionBinding.busy||versionBinding.unknown)return;const original=el('suites').value,connection=el('connections').value,epoch=viewEpoch,scope=project,version=++versionBinding.version;if(!original||!connection)return;versionBinding.busy=true;renderSuiteContext();updateExecutionButtons();text(el('suite-bind-status'),'Yeni sürüm için paket kaydı hazırlanıyor; koşu başlatılmadı.');let accepted=false;
- try{const bound=await api('projects/'+scope+'/suites/'+original+'/agent-version',{connection});if(epoch!==viewEpoch||scope!==project||version!==versionBinding.version)return;if(!bound||!/^[0-9a-f]{32}$/.test(bound.id))throw Error('OPERATION_FAILED_NO_RESULT_VERIFIED');accepted=true;const rows=await api('projects/'+scope+'/suites');if(epoch!==viewEpoch||scope!==project||version!==versionBinding.version)return;if(!rows.some(r=>r.id===bound.id))throw Error('OPERATION_FAILED_NO_RESULT_VERIFIED');select('suites',rows,'name');el('suites').value=bound.id;text(el('suite-bind-status'),'Yeni paket kaydedildi; aynı onaylı beklentiler korunuyor. Ön kontrol ve davranış testi ayrı, açık işlemlerdir.');}
+ try{
+  const body={connection};
+  if(suiteMetadata.get(original)?.requires_reapproval){
+   const preview=await api('projects/'+scope+'/suites/'+original+'/binding-preview',body);
+   if(epoch!==viewEpoch||scope!==project||version!==versionBinding.version||original!==el('suites').value||connection!==el('connections').value)return;
+   const summary=preview.kind==='auxiliary_read'?'Herkese açık test dosyası '+preview.resource+' için en fazla '+preview.limit+' ek yerel okuma. Diğer işlemler sabit.':'Hedef, parametre ve sıra kilidi. Ek işlem yok.';
+   if(!confirm(el('connections').selectedOptions[0].textContent+' sürümüne bağlamayı onaylıyor musunuz? '+summary)){
+    text(el('suite-bind-status'),'Yeni sürüme izin verilmedi.');return;
+   }
+   body.approval=preview.approval;
+  }
+  const bound=await api('projects/'+scope+'/suites/'+original+'/agent-version',body);if(epoch!==viewEpoch||scope!==project||version!==versionBinding.version)return;if(!bound||!/^[0-9a-f]{32}$/.test(bound.id))throw Error('OPERATION_FAILED_NO_RESULT_VERIFIED');accepted=true;const rows=await api('projects/'+scope+'/suites');if(epoch!==viewEpoch||scope!==project||version!==versionBinding.version)return;if(!rows.some(r=>r.id===bound.id))throw Error('OPERATION_FAILED_NO_RESULT_VERIFIED');select('suites',rows,'name');el('suites').value=bound.id;text(el('suite-bind-status'),'Yeni paket kaydedildi; aynı onaylı beklentiler korunuyor. Ön kontrol ve davranış testi ayrı, açık işlemlerdir.');}
  catch(error){if(epoch!==viewEpoch||scope!==project||version!==versionBinding.version||error.stale)return;versionBinding.unknown=accepted||error instanceof TypeError||error instanceof SyntaxError||error.message==='OPERATION_FAILED_NO_RESULT_VERIFIED';el('suite-bind-check').hidden=!versionBinding.unknown;text(el('suite-bind-status'),versionBinding.unknown?'Bağlama sonucu veya liste belirsiz. Otomatik tekrar ve yeni execution yok; paketleri kontrol edip açıkça bir kayıt seçin.':error.message==='RUNTIME_CONTRACT_CHANGED_REVIEW_NEW_CASES'?'Çalışma profili değişti. Yeni fixture/oracle incelemesi ve geçerli onay gerekir.':'Paket bağlanamadı; güncel kaynak, onay ve yetkiyi kontrol edin.');}
  finally{if(epoch===viewEpoch&&scope===project&&version===versionBinding.version){versionBinding.busy=false;renderSuiteContext();updateExecutionButtons();}}
 }));

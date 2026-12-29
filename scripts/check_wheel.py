@@ -116,7 +116,11 @@ for order, status in [([1, 2], "pass"), ([2, 1], "fail")]:
              for i, n in enumerate(order, 1)]
     assert evaluate(spec, dict(authoritative=True, audit=audit, audit_count=2, audit_complete=True)).status == status
 assert evaluate(spec, {}).status == "inconclusive"
-print(json.dumps({"pv03a2_ordered_calls": True, "version": distribution.version, "python": sys.version.split()[0],
+from agentguard.regression.variations import Variation, V3
+assert Variation(version=V3, kind="target_lock").selected() == set()
+assert Variation(version=V3, kind="auxiliary_read", tools=["file.read"], resource="guide", limit=1,
+                 field="public_fixture").selected() == {"file.read"}
+print(json.dumps({"pv03a3_variations": True, "pv03a2_ordered_calls": True, "version": distribution.version, "python": sys.version.split()[0],
                   "fixture": str(fixtures.joinpath("refund_order.yaml"))}))
 '''
         details = json.loads(run([python, "-I", "-c", probe]+(['--browser'] if browser else [])))

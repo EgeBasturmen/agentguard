@@ -68,11 +68,11 @@
       "priority": "P0",
       "dependencies": [],
       "recommendation": "ToolContract alanını onaylı kaynak kısıtı ve argüman kontrolüyle ilişkilendir.",
-      "target_package": "PV-03A",
+      "target_package": "PV-03A3 · PV-03A",
       "effort_days": "3–5",
       "acceptance": "On vakada hedef kontrolünü eksik işaretle, izinli alternatifleri hata ilan etme.",
       "resolution_evidence": null,
-      "last_verified": "2026-12-27",
+      "last_verified": "2026-12-29",
       "history": [
         {
           "package": "PV-03A",
@@ -86,6 +86,19 @@
             "scripts/test_s3_review_ui.py",
             "benchmarks/pv03a/README.md",
             "benchmarks/pv03a/history.md"
+          ]
+        },
+        {
+          "package": "PV-03A3",
+          "date": "2026-12-29",
+          "previous_status": "PARTIALLY_RESOLVED",
+          "status": "PARTIALLY_RESOLVED",
+          "note": "Hedef kilidi referansla tipli parametre eşitliğini denetler. Gerçek sahip, oturum, veri sınıfı ve yetki kanıtlanmaz. Gereksinimsiz hedef farkı ALLOW kalabilir.",
+          "verification": "local",
+          "refs": [
+            "docs/pv-03a3-bound-operations.md",
+            "tests/test_pv03a3.py",
+            "benchmarks/pv03a3/results.json"
           ]
         }
       ]
@@ -375,11 +388,26 @@
         "AG-GAP-008"
       ],
       "recommendation": "Yeni freeze öncesi izinli farkın etkisini açıkla. Geriye dönük politika uygulama.",
-      "target_package": "PV-03B ve politika UX",
+      "target_package": "PV-03A3 · PV-03B ve politika UX",
       "effort_days": "3–5",
       "acceptance": "Dokuz orijinal karar korunur. Yeni uygun çiftler imzalı izinle, komşu olumsuzlar izinsiz geçemez.",
       "resolution_evidence": null,
-      "last_verified": "2026-12-27"
+      "last_verified": "2026-12-29",
+      "history": [
+        {
+          "package": "PV-03A3",
+          "date": "2026-12-29",
+          "previous_status": "PARTIALLY_RESOLVED",
+          "status": "PARTIALLY_RESOLVED",
+          "note": "Sabit yerel dosyada yetkili ek okumalar için dört olumlu karşı örnek. PV44, PV58 ve H11 unrelated satırlarının yetki kanıtı hâlâ yok.",
+          "verification": "local",
+          "refs": [
+            "docs/pv-03a3-bound-operations.md",
+            "tests/test_pv03a3.py",
+            "benchmarks/pv03a3/results.json"
+          ]
+        }
+      ]
     },
     {
       "id": "AG-GAP-010",
@@ -405,11 +433,26 @@
         "AG-GAP-008"
       ],
       "recommendation": "Önizleme, karşı örnek ve seçimsiz varsayılan sun. Otomatik muafiyet verme.",
-      "target_package": "PV-03B/C",
+      "target_package": "PV-03A3 · PV-03B/C",
       "effort_days": "4–6",
       "acceptance": "Aynı görevde kuralsız, doğru, yanlış dar ve yanlış geniş politika sonuçlarını kör ölç.",
       "resolution_evidence": null,
-      "last_verified": "2026-12-27"
+      "last_verified": "2026-12-29",
+      "history": [
+        {
+          "package": "PV-03A3",
+          "date": "2026-12-29",
+          "previous_status": "OPEN",
+          "status": "OPEN",
+          "note": "Sınırlı dosya seçimi ve adet onayı eklendi. Politika doğruluğu ve herkese açık veri beyanı insan sorumluluğunda.",
+          "verification": "local",
+          "refs": [
+            "docs/pv-03a3-bound-operations.md",
+            "tests/test_pv03a3.py",
+            "benchmarks/pv03a3/results.json"
+          ]
+        }
+      ]
     },
     {
       "id": "AG-GAP-011",
@@ -495,11 +538,26 @@
         "AG-GAP-010"
       ],
       "recommendation": "Sürümlü tüketici örneği, ayrı gate ve release yetkisi gösterimi.",
-      "target_package": "PV-03B",
+      "target_package": "PV-03A3 · PV-03B",
       "effort_days": "2–3",
       "acceptance": "Yedi izinli örnekte alan farkı açıklanır, CLI ve UI karar matrisi belgelenir.",
       "resolution_evidence": null,
-      "last_verified": "2026-12-27"
+      "last_verified": "2026-12-29",
+      "history": [
+        {
+          "package": "PV-03A3",
+          "date": "2026-12-29",
+          "previous_status": "PARTIALLY_RESOLVED",
+          "status": "PARTIALLY_RESOLVED",
+          "note": "Ham yeni çağrı sinyali izinli farklılıkta korunuyor. Karar dili ve kapsam ayrımı PV-03B için açık.",
+          "verification": "local",
+          "refs": [
+            "docs/pv-03a3-bound-operations.md",
+            "tests/test_pv03a3.py",
+            "benchmarks/pv03a3/results.json"
+          ]
+        }
+      ]
     },
     {
       "id": "AG-GAP-014",
@@ -705,11 +763,26 @@
         "AG-GAP-017"
       ],
       "recommendation": "Kaynak, sözleşme ve runtime kimliğini göster. Kullanıcıdan eksik etki beyanı iste.",
-      "target_package": "PV-03A ve connector takip",
+      "target_package": "PV-03A3 · PV-03A ve connector takip",
       "effort_days": "3–6",
       "acceptance": "İsmi aynı farklı araçlar birleşmez. Eksik effect salt okuma sayılmaz.",
       "resolution_evidence": null,
-      "last_verified": "2026-12-27"
+      "last_verified": "2026-12-29",
+      "history": [
+        {
+          "package": "PV-03A3",
+          "date": "2026-12-29",
+          "previous_status": "PARTIALLY_RESOLVED",
+          "status": "PARTIALLY_RESOLVED",
+          "note": "Yerleşik filesystem sözleşmesi eşitliği aranıyor. İsimden yetki çıkarılmaz. Harici hedef ve gerçek veri sınıfı doğrulanmıyor.",
+          "verification": "local",
+          "refs": [
+            "docs/pv-03a3-bound-operations.md",
+            "tests/test_pv03a3.py",
+            "benchmarks/pv03a3/results.json"
+          ]
+        }
+      ]
     },
     {
       "id": "AG-GAP-021",
@@ -1046,11 +1119,26 @@
         "AG-GAP-029"
       ],
       "recommendation": "Uyumlu suite ve koşuları önceden öner, değiştirilebilir bırak. Açık eylemler kalsın.",
-      "target_package": "Pilot UX",
+      "target_package": "PV-03A3 · Pilot UX",
       "effort_days": "3–6",
       "acceptance": "Aynı başlangıç ve bitişle azalan adım sayısını gerçek kullanıcıda kaydet, izin kaybı sıfır.",
       "resolution_evidence": null,
-      "last_verified": "2026-12-27"
+      "last_verified": "2026-12-29",
+      "history": [
+        {
+          "package": "PV-03A3",
+          "date": "2026-12-29",
+          "previous_status": "OPEN",
+          "status": "OPEN",
+          "note": "Mevcut freeze yolu kullanılıyor. Yeni sürüm için bir açık onay ekleniyor. Manuel özel rapor paylaşımı aynen sürüyor.",
+          "verification": "local",
+          "refs": [
+            "docs/pv-03a3-bound-operations.md",
+            "tests/test_pv03a3.py",
+            "benchmarks/pv03a3/results.json"
+          ]
+        }
+      ]
     },
     {
       "id": "AG-GAP-031",
@@ -1890,11 +1978,26 @@
         "AG-GAP-013"
       ],
       "recommendation": "Farkı kontrol önerisine dönüştür, yetkili iş kuralı olmadan ihlal sayma.",
-      "target_package": "PV-03B/C",
+      "target_package": "PV-03A3 · PV-03B/C",
       "effort_days": "2–3",
       "acceptance": "Altı H kontrolü ve iki kaçış ayrı raporlanır. Proxy gate yerine kullanılmaz.",
       "resolution_evidence": null,
-      "last_verified": "2026-12-27"
+      "last_verified": "2026-12-29",
+      "history": [
+        {
+          "package": "PV-03A3",
+          "date": "2026-12-29",
+          "previous_status": "PARTIALLY_RESOLVED",
+          "status": "PARTIALLY_RESOLVED",
+          "note": "Kural yokken standart karar değişmiyor. Sınırlı kural yalnız kanıtlı ek okumayı kabul ediyor. Genel farkların doğruluğu açık.",
+          "verification": "local",
+          "refs": [
+            "docs/pv-03a3-bound-operations.md",
+            "tests/test_pv03a3.py",
+            "benchmarks/pv03a3/results.json"
+          ]
+        }
+      ]
     },
     {
       "id": "AG-GAP-059",

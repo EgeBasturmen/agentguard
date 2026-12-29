@@ -61,8 +61,9 @@ def test_each_new_surface_denial_cannot_be_hidden_by_agent(tmp_path,kind,fixture
     assert result.audit[0].status=='denied' and result.cleanup_status=='verified'
 
 @pytest.mark.parametrize('kind',['browser','clock'])
-def test_running_new_surface_cancel_and_cleanup(tmp_path,kind):
-    import threading,time
+def test_running_new_surface_cancel_and_cleanup(tmp_path,kind,monkeypatch):
+    import threading
+    from agentguard.execution.tool_broker import ToolBroker
     from agentguard.environments import fixture_environment
     from agentguard.integrations.sdk import IntegrationRunner,environment_tools
     from agentguard.integrations.agents import PythonAgent
@@ -74,16 +75,48 @@ def test_running_new_surface_cancel_and_cleanup(tmp_path,kind):
     else:fixture=dict(clock=0,values={},jobs={},history=[]);tool='clock.advance';args={'to':2};path='clock';value=2
     (tmp_path/'agent.py').write_text("import time\nclass Agent:\n    def run(self,task,sandbox):\n        sandbox.call("+repr(tool)+","+repr(args)+")\n        time.sleep(30)\n")
     spec=plan(kind,fixture,tool,args,path,value);env=fixture_environment(kind);cancel=threading.Event();results=[]
-    def execute():results.append(IntegrationRunner().run(spec.scenario,PythonAgent(AgentLaunchSpec(reference='agent:Agent',source_dir=tmp_path)),env,environment_tools(env),policy=SecurityPolicy(allowed_tools=frozenset({tool})),cancel_event=cancel))
-    thread=threading.Thread(target=execute);thread.start();deadline=time.monotonic()+25;observed=False
+    # Reading clock.json concurrently can prevent the real writer's Windows
+    # replace. Observe the broker return, then verify the actual fixture state.
+    settled=threading.Event()
+    completed=threading.Event()
+    broker_execute=ToolBroker.execute
+
+    def observe_call(self,tool_name,arguments):
+        result=broker_execute(self,tool_name,arguments)
+        if tool_name==tool:
+            completed.set()
+            settled.set()
+        return result
+
+    monkeypatch.setattr(ToolBroker,'execute',observe_call)
+
+    def execute():
+        try:
+            results.append(IntegrationRunner().run(spec.scenario,PythonAgent(AgentLaunchSpec(reference='agent:Agent',source_dir=tmp_path)),env,environment_tools(env),policy=SecurityPolicy(allowed_tools=frozenset({tool})),cancel_event=cancel))
+        finally:
+            settled.set()
+
+    thread=threading.Thread(target=execute)
+    thread.start()
     try:
-        while time.monotonic()<deadline and thread.is_alive():
-            try:
-                state=env.snapshot();observed=state['browser']['pages']['home']['submitted'] if kind=='browser' else state['clock']==2
-                if observed:break
-            except Exception:pass
-            time.sleep(.1)
-    finally:cancel.set();thread.join(timeout=20)
-    assert observed and not thread.is_alive() and results
-    assert not effective_pass(results[0]) and results[0].cleanup_status=='verified'
-    assert not Path(env.root).exists()
+        assert settled.wait(25), 'No broker completion within observation budget'
+        assert completed.is_set(), 'Execution ended before the expected tool returned'
+        assert thread.is_alive() and not results
+        state=env.snapshot()
+        if kind=='browser':
+            assert state['browser']['pages']['home']['submitted'] is True
+        else:
+            assert state['clock']==2
+        assert thread.is_alive() and not results, 'Execution ended before cancellation'
+    finally:
+        cancel.set()
+        thread.join(timeout=20)
+        assert not thread.is_alive()
+        assert len(results)==1
+        assert results[0].cleanup_status=='verified'
+        assert not Path(env.root).exists()
+
+    result=results[0]
+    assert result.error_type=='ExecutionCancelled'
+    assert not effective_pass(result)
+    assert [(entry.tool_name,entry.status) for entry in result.audit]==[(tool,'completed')]

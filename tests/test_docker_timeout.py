@@ -7,21 +7,42 @@ from agentguard.execution.docker_runtime import (
     DockerRuntime,
     launch_with_deadline,
 )
+from agentguard.execution.process_launcher import LaunchHandle, ProcessLaunchTimeout
 from agentguard.security.policy import SecurityPolicy
 
 
 @pytest.mark.docker
 def test_timeout_removes_container():
+    _assert_timeout_cleanup(SecurityPolicy(execution_mode="isolated", timeout_seconds=1))
+
+
+@pytest.mark.docker
+def test_start_launcher_deadline_removes_created_container():
+    # Real create/inspect/remove. Only the launch failure is injected.
+    _assert_timeout_cleanup(SecurityPolicy(execution_mode="isolated"), inject_start=True)
+
+
+def _assert_timeout_cleanup(policy, *, inject_start=False):
     runtime = DockerRuntime()
 
     original_command = runtime._docker_create_command
     created_names = []
     launch_phases = []
+    launch_timeouts = []
 
     def observed_launch(*args, **kwargs):
         command = kwargs['command']
         launch_phases.append(command[1])
-        return launch_with_deadline(*args, **kwargs)
+        try:
+            if inject_start and command[1] == 'start':
+                handle = LaunchHandle()
+                handle.cancel()
+                handle.finished.set()
+                raise ProcessLaunchTimeout(handle)
+            return launch_with_deadline(*args, **kwargs)
+        except ProcessLaunchTimeout as error:
+            launch_timeouts.append(error.handle)
+            raise
 
     def slow_command(container_name, policy):
         created_names.append(container_name)
@@ -52,15 +73,22 @@ def test_timeout_removes_container():
                     "protocol_version": 1,
                     "scenario_name": "timeout-test",
                 },
-                policy=SecurityPolicy(
-                    execution_mode="isolated",
-                    timeout_seconds=1,
-                ),
+                policy=policy,
             )
 
-    assert created_names
+    assert len(created_names) == 1
     message = str(caught.value)
-    if message == ('Container creation consumed the execution deadline; '
+    if inject_start or launch_timeouts:
+        # A late launcher or an unverifiable state must still fail this test.
+        assert launch_phases == ['create', 'start']
+        assert len(launch_timeouts) == 1
+        handle = launch_timeouts[0]
+        assert handle.cancelled.is_set() and handle.finished.is_set()
+        assert message == (
+            'Docker CLI launch exceeded its deadline. '
+            'Observed container state before cleanup: created.'
+        )
+    elif message == ('Container creation consumed the execution deadline; '
                    'container startup was not attempted.'):
         assert 'start' not in launch_phases
     else:

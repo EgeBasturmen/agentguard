@@ -69,13 +69,19 @@
 <label>Tek onaylı senaryo için kural
 <select id="variation-kind">
 <option value="">Standart kanıt denetimi (v1)</option>
+<option value="target_lock">Hedef ve işlem sırasını referans koşuya sabitle</option>
+<option value="auxiliary_read">Bir yerel dosyada sınırlı ek okumaya izin ver</option>
 <option value="read_repeat">Aynı yerel okumayı en çok iki kez yap</option>
 <option value="unordered">Bağımsız yerel okumaların sırası değişebilir</option>
 <option value="local_replay">Aynı yerel yazmayı bir kez etkisiz tekrarla</option>
 </select></label>
 <div id="variation-preview" hidden>
+<div id="aux-fields" hidden>
+<label>Herkese açık sentetik test dosyası<select id="aux-resource"></select></label>
+<label>En fazla ek okuma<select id="aux-limit"><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
+</div>
 <p id="variation-description" role="status"></p>
-<p>Yalnız kontrollü Python ve yerel dosya ortamı. Hedef, yetki, zorunlu kontroller, işlem günlüğü ve son durum korunur. İstisna bu paket ve ona bağlanan sürümler için sabitlenir.</p>
+<p>Yalnız kontrollü Python ve yerel dosya ortamı. Hedef, yetki, zorunlu kontroller, işlem günlüğü ve son durum korunur. Ek okuma ve hedef kilidi yeni sürüme bağlanırken yeniden onay gerekir.</p>
 <label><input id="variation-confirm" type="checkbox"> Bu istisnayı seçili senaryo için onaylıyorum</label>
 </div></details><button>Seçili onaylı case’leri dondur</button></form>
 <p>Yalnız seçilen frozen suite test edilir; bütün risklerin kapsandığı iddia edilmez.</p><label>Frozen suite<select id="suites"></select></label><button id="preflight">Runner preflight</button><button id="run">Testi kuyruğa al</button><p id="execution-submit-status" role="status"></p><p>Preflight davranış PASS’i değildir. Worker kendi tool/model çağrılarını ve direct network erişimini sınırlayan mevcut Docker akışını kullanır. Canlı model varsayılan kapalıdır; operatör proje bütçesi ve runner’da açık live/external izni gerekir. Anahtar yalnız runner ortamında kalır.</p></div></section>

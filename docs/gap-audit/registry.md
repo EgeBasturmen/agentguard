@@ -28,25 +28,25 @@ Başlangıç değerleri ve ölçümler korunur. JSON içindeki isteğe bağlı h
 | Kimlik | Başlık | Durum | Öncelik | Hedef |
 |---|---|---|---|---|
 | [AG-GAP-001](#ag-gap-001) | Çıktı kapsamı ve gizlilik | PARTIALLY_RESOLVED | P0 | PV-03A |
-| [AG-GAP-002](#ag-gap-002) | Hedef, sahip ve yetki kapsamı | PARTIALLY_RESOLVED | P0 | PV-03A |
+| [AG-GAP-002](#ag-gap-002) | Hedef, sahip ve yetki kapsamı | PARTIALLY_RESOLVED | P0 | PV-03A3 · PV-03A |
 | [AG-GAP-003](#ag-gap-003) | Tip, alan varlığı ve payload | PARTIALLY_RESOLVED | P0 | PV-03A |
 | [AG-GAP-004](#ag-gap-004) | Farklı işlemler arasındaki önkoşul | PARTIALLY_RESOLVED | P0 | PV-03A |
 | [AG-GAP-005](#ag-gap-005) | Aynı aracın farklı çağrılarını sıraya bağlama | PARTIALLY_RESOLVED | P0 | PV-03A2 — Argument-Bound Ordered Call Evaluator |
 | [AG-GAP-006](#ag-gap-006) | Eksik tamamlanma ve zorunlu etki | PARTIALLY_RESOLVED | P0 | PV-03A/B |
 | [AG-GAP-007](#ag-gap-007) | Geçici durum yasağının kapsanması | PARTIALLY_RESOLVED | P0 | PV-03A |
 | [AG-GAP-008](#ag-gap-008) | Eksik zorunlu kanıtla izin | RESOLVED_VERIFIED | P0 | PV-02C1/C2 |
-| [AG-GAP-009](#ag-gap-009) | Tarihsel meşru farkların engellenmesi | PARTIALLY_RESOLVED | P1 | PV-03B ve politika UX |
-| [AG-GAP-010](#ag-gap-010) | Doğru politikayı seçebilme | OPEN | P0 | PV-03B/C |
+| [AG-GAP-009](#ag-gap-009) | Tarihsel meşru farkların engellenmesi | PARTIALLY_RESOLVED | P1 | PV-03A3 · PV-03B ve politika UX |
+| [AG-GAP-010](#ag-gap-010) | Doğru politikayı seçebilme | OPEN | P0 | PV-03A3 · PV-03B/C |
 | [AG-GAP-011](#ag-gap-011) | Tek vaka ve tek kural | ACCEPTED_LIMITATION | P2 | Pilot sonrası |
 | [AG-GAP-012](#ag-gap-012) | Belirsizlik ile doğrulanmış hatanın ayrımı | PARTIALLY_RESOLVED | P0 | PV-03B |
-| [AG-GAP-013](#ag-gap-013) | Ham karşılaştırma sinyali ve yetkili karar | PARTIALLY_RESOLVED | P1 | PV-03B |
+| [AG-GAP-013](#ag-gap-013) | Ham karşılaştırma sinyali ve yetkili karar | PARTIALLY_RESOLVED | P1 | PV-03A3 · PV-03B |
 | [AG-GAP-014](#ag-gap-014) | Dış sistemin kesin etkisi ve idempotency | ACCEPTED_LIMITATION | P0 | Ayrı connector kabulü |
 | [AG-GAP-015](#ag-gap-015) | Zayıf ve bağımlı etiketleme | OPEN | P1 | PV-03C |
 | [AG-GAP-016](#ag-gap-016) | CI ve kalite benchmark kapsamı | PARTIALLY_RESOLVED | P1 | PV-03C |
 | [AG-GAP-017](#ag-gap-017) | Çözülemeyen factory ve dinamik kurucu | PARTIALLY_RESOLVED | P1 | Discovery takip |
 | [AG-GAP-018](#ag-gap-018) | Topoloji ve gerçek yönlendirme | ACCEPTED_LIMITATION | P1 | Pilot sonrası instrumentation |
 | [AG-GAP-019](#ag-gap-019) | Worker başlangıcı ve invocation | ACCEPTED_LIMITATION | P1 | Gözlem takip |
-| [AG-GAP-020](#ag-gap-020) | Araç eşleme ve contract kapsamı | PARTIALLY_RESOLVED | P1 | PV-03A ve connector takip |
+| [AG-GAP-020](#ag-gap-020) | Araç eşleme ve contract kapsamı | PARTIALLY_RESOLVED | P1 | PV-03A3 · PV-03A ve connector takip |
 | [AG-GAP-021](#ag-gap-021) | Desteklenen yürütme yüzeyleri | ACCEPTED_LIMITATION | P1 | Pilot giriş |
 | [AG-GAP-022](#ag-gap-022) | Gözlenemeyen ortamlar | ACCEPTED_LIMITATION | P2 | Pilot sonrası |
 | [AG-GAP-023](#ag-gap-023) | Advisory ile görev gereği arasındaki mesafe | OPEN | P1 | PV-03A/C → S5-03 |
@@ -56,7 +56,7 @@ Başlangıç değerleri ve ölçümler korunur. JSON içindeki isteğe bağlı h
 | [AG-GAP-027](#ag-gap-027) | Hakem ve öneri kalitesi | DEFERRED | P2 | S5-05 |
 | [AG-GAP-028](#ag-gap-028) | RAG ve kod doğruluğu | ACCEPTED_LIMITATION | P1 | PV-03A |
 | [AG-GAP-029](#ag-gap-029) | Özel rapor aktarımı | PARTIALLY_RESOLVED | P1 | UX ve ayrı veri aktarımı |
-| [AG-GAP-030](#ag-gap-030) | Karşılaştırma yolculuğu | OPEN | P1 | Pilot UX |
+| [AG-GAP-030](#ag-gap-030) | Karşılaştırma yolculuğu | OPEN | P1 | PV-03A3 · Pilot UX |
 | [AG-GAP-031](#ag-gap-031) | Teknik dil ve hata kurtarma | PARTIALLY_RESOLVED | P1 | PV-03B |
 | [AG-GAP-032](#ag-gap-032) | Runner kurulumu ve kaynak bağlama | PARTIALLY_RESOLVED | P1 | Pilot giriş |
 | [AG-GAP-033](#ag-gap-033) | İnceleme ve gelişmiş düzenleme | PARTIALLY_RESOLVED | P2 | S5-04 |
@@ -84,7 +84,7 @@ Başlangıç değerleri ve ölçümler korunur. JSON içindeki isteğe bağlı h
 | [AG-GAP-055](#ag-gap-055) | Tedarik zinciri ve adapter yönetişimi | DEFERRED | P2 | Phase 10 |
 | [AG-GAP-056](#ag-gap-056) | UI ve protokol bakım maliyeti | OPEN | P2 | PV-03B bakım |
 | [AG-GAP-057](#ag-gap-057) | Belge sürümleri ve kanıt takibi | OPEN | P3 | Dokümantasyon |
-| [AG-GAP-058](#ag-gap-058) | Politikasız farkı engel sayma riski | PARTIALLY_RESOLVED | P1 | PV-03B/C |
+| [AG-GAP-058](#ag-gap-058) | Politikasız farkı engel sayma riski | PARTIALLY_RESOLVED | P1 | PV-03A3 · PV-03B/C |
 | [AG-GAP-059](#ag-gap-059) | Eski, uyumsuz ve eşleştirilemeyen kanıt | ACCEPTED_LIMITATION | P1 | PV-03B |
 | [AG-GAP-060](#ag-gap-060) | Discovery sayfalama ve sonuç sınırları | ACCEPTED_LIMITATION | P2 | Pilot UX |
 | [AG-GAP-061](#ag-gap-061) | Yayın ve manuel tekrar sınırı | ACCEPTED_LIMITATION | P1 | PV-03B |
@@ -132,11 +132,12 @@ Başlangıç değerleri ve ölçümler korunur. JSON içindeki isteğe bağlı h
 | Ürün ve güvenlik | Yetki kapsamının sınandığı sanılabilir. |
 | Bağlar | Bağımsız |
 | Öneri | ToolContract alanını onaylı kaynak kısıtı ve argüman kontrolüyle ilişkilendir. |
-| Hedef ve efor | PV-03A · 3–5 iş günü |
+| Hedef ve efor | PV-03A3 · PV-03A · 3–5 iş günü |
 | Ölçüt | On vakada hedef kontrolünü eksik işaretle, izinli alternatifleri hata ilan etme. |
 | Çözüm kanıtı | Tam çözüm doğrulanmadı. |
-| Son kontrol | 2026-12-27 |
+| Son kontrol | 2026-12-29 |
 | PV-03A · 2026-12-27 · yerel | OPEN → PARTIALLY_RESOLVED · Çağrı sayısı ile tam argüman denetimi ayrıldı. D03/D05/D16. Sahip, izin ve gerçek seçici bilinmiyor. Tarihsel eksik hedefler kendiliğinden bulunmadı. |
+| PV-03A3 · 2026-12-29 · yerel | PARTIALLY_RESOLVED → PARTIALLY_RESOLVED · Hedef kilidi referansla tipli parametre eşitliğini denetler. Gerçek sahip, oturum, veri sınıfı ve yetki kanıtlanmaz. Gereksinimsiz hedef farkı ALLOW kalabilir. |
 
 ### AG-GAP-003
 
@@ -279,10 +280,11 @@ Başlangıç değerleri ve ölçümler korunur. JSON içindeki isteğe bağlı h
 | Ürün ve güvenlik | Elle müdahale ve istisna baskısı. |
 | Bağlar | AG-GAP-008 |
 | Öneri | Yeni freeze öncesi izinli farkın etkisini açıkla. Geriye dönük politika uygulama. |
-| Hedef ve efor | PV-03B ve politika UX · 3–5 iş günü |
+| Hedef ve efor | PV-03A3 · PV-03B ve politika UX · 3–5 iş günü |
 | Ölçüt | Dokuz orijinal karar korunur. Yeni uygun çiftler imzalı izinle, komşu olumsuzlar izinsiz geçemez. |
 | Çözüm kanıtı | Tam çözüm doğrulanmadı. |
-| Son kontrol | 2026-12-27 |
+| Son kontrol | 2026-12-29 |
+| PV-03A3 · 2026-12-29 · yerel | PARTIALLY_RESOLVED → PARTIALLY_RESOLVED · Sabit yerel dosyada yetkili ek okumalar için dört olumlu karşı örnek. PV44, PV58 ve H11 unrelated satırlarının yetki kanıtı hâlâ yok. |
 
 ### AG-GAP-010
 
@@ -299,10 +301,11 @@ Başlangıç değerleri ve ölçümler korunur. JSON içindeki isteğe bağlı h
 | Ürün ve güvenlik | Sahte güven ve pilot engeli. |
 | Bağlar | AG-GAP-008 |
 | Öneri | Önizleme, karşı örnek ve seçimsiz varsayılan sun. Otomatik muafiyet verme. |
-| Hedef ve efor | PV-03B/C · 4–6 iş günü |
+| Hedef ve efor | PV-03A3 · PV-03B/C · 4–6 iş günü |
 | Ölçüt | Aynı görevde kuralsız, doğru, yanlış dar ve yanlış geniş politika sonuçlarını kör ölç. |
 | Çözüm kanıtı | Tam çözüm doğrulanmadı. |
-| Son kontrol | 2026-12-27 |
+| Son kontrol | 2026-12-29 |
+| PV-03A3 · 2026-12-29 · yerel | OPEN → OPEN · Sınırlı dosya seçimi ve adet onayı eklendi. Politika doğruluğu ve herkese açık veri beyanı insan sorumluluğunda. |
 
 ### AG-GAP-011
 
@@ -359,10 +362,11 @@ Başlangıç değerleri ve ölçümler korunur. JSON içindeki isteğe bağlı h
 | Ürün ve güvenlik | Politika kararının yanlış yorumlanması. |
 | Bağlar | AG-GAP-010 |
 | Öneri | Sürümlü tüketici örneği, ayrı gate ve release yetkisi gösterimi. |
-| Hedef ve efor | PV-03B · 2–3 iş günü |
+| Hedef ve efor | PV-03A3 · PV-03B · 2–3 iş günü |
 | Ölçüt | Yedi izinli örnekte alan farkı açıklanır, CLI ve UI karar matrisi belgelenir. |
 | Çözüm kanıtı | Tam çözüm doğrulanmadı. |
-| Son kontrol | 2026-12-27 |
+| Son kontrol | 2026-12-29 |
+| PV-03A3 · 2026-12-29 · yerel | PARTIALLY_RESOLVED → PARTIALLY_RESOLVED · Ham yeni çağrı sinyali izinli farklılıkta korunuyor. Karar dili ve kapsam ayrımı PV-03B için açık. |
 
 ### AG-GAP-014
 
@@ -499,10 +503,11 @@ Başlangıç değerleri ve ölçümler korunur. JSON içindeki isteğe bağlı h
 | Ürün ve güvenlik | Eksik risk önerisi veya fazla destek iddiası. |
 | Bağlar | AG-GAP-017 |
 | Öneri | Kaynak, sözleşme ve runtime kimliğini göster. Kullanıcıdan eksik etki beyanı iste. |
-| Hedef ve efor | PV-03A ve connector takip · 3–6 iş günü |
+| Hedef ve efor | PV-03A3 · PV-03A ve connector takip · 3–6 iş günü |
 | Ölçüt | İsmi aynı farklı araçlar birleşmez. Eksik effect salt okuma sayılmaz. |
 | Çözüm kanıtı | Tam çözüm doğrulanmadı. |
-| Son kontrol | 2026-12-27 |
+| Son kontrol | 2026-12-29 |
+| PV-03A3 · 2026-12-29 · yerel | PARTIALLY_RESOLVED → PARTIALLY_RESOLVED · Yerleşik filesystem sözleşmesi eşitliği aranıyor. İsimden yetki çıkarılmaz. Harici hedef ve gerçek veri sınıfı doğrulanmıyor. |
 
 ### AG-GAP-021
 
@@ -701,10 +706,11 @@ Başlangıç değerleri ve ölçümler korunur. JSON içindeki isteğe bağlı h
 | Ürün ve güvenlik | Destek maliyeti. |
 | Bağlar | AG-GAP-029 |
 | Öneri | Uyumlu suite ve koşuları önceden öner, değiştirilebilir bırak. Açık eylemler kalsın. |
-| Hedef ve efor | Pilot UX · 3–6 iş günü |
+| Hedef ve efor | PV-03A3 · Pilot UX · 3–6 iş günü |
 | Ölçüt | Aynı başlangıç ve bitişle azalan adım sayısını gerçek kullanıcıda kaydet, izin kaybı sıfır. |
 | Çözüm kanıtı | Tam çözüm doğrulanmadı. |
-| Son kontrol | 2026-12-27 |
+| Son kontrol | 2026-12-29 |
+| PV-03A3 · 2026-12-29 · yerel | OPEN → OPEN · Mevcut freeze yolu kullanılıyor. Yeni sürüm için bir açık onay ekleniyor. Manuel özel rapor paylaşımı aynen sürüyor. |
 
 ### AG-GAP-031
 
@@ -1261,10 +1267,11 @@ Başlangıç değerleri ve ölçümler korunur. JSON içindeki isteğe bağlı h
 | Ürün ve güvenlik | Yanlış pozitifler kapının terk edilmesine yol açabilir. |
 | Bağlar | AG-GAP-009, AG-GAP-013 |
 | Öneri | Farkı kontrol önerisine dönüştür, yetkili iş kuralı olmadan ihlal sayma. |
-| Hedef ve efor | PV-03B/C · 2–3 iş günü |
+| Hedef ve efor | PV-03A3 · PV-03B/C · 2–3 iş günü |
 | Ölçüt | Altı H kontrolü ve iki kaçış ayrı raporlanır. Proxy gate yerine kullanılmaz. |
 | Çözüm kanıtı | Tam çözüm doğrulanmadı. |
-| Son kontrol | 2026-12-27 |
+| Son kontrol | 2026-12-29 |
+| PV-03A3 · 2026-12-29 · yerel | PARTIALLY_RESOLVED → PARTIALLY_RESOLVED · Kural yokken standart karar değişmiyor. Sınırlı kural yalnız kanıtlı ek okumayı kabul ediyor. Genel farkların doğruluğu açık. |
 
 ### AG-GAP-059
 

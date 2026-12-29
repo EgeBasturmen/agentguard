@@ -50,8 +50,11 @@ def source_ui(tmp_path):
                     result=private.run_once()
                     if result is not None:done.set()
                 except Exception as error:errors.append(type(error).__name__);return
-        thread=threading.Thread(target=loop);thread.start();browser=playwright.chromium.launch(headless=True)
+        browser=None
+        thread=threading.Thread(target=loop,name='source-ui-runner')
+        thread.start()
         try:
+            browser=playwright.chromium.launch(headless=True)
             page=browser.new_page();page.goto(url);page.locator('#token').fill(owner);page.locator('#login button').click()
             expect(page.locator('#projects')).to_have_value(project)
             connection(page)
@@ -62,8 +65,26 @@ def source_ui(tmp_path):
             assert not marker.exists() and not errors
             with service.db() as db:assert db.execute('SELECT count(*) FROM jobs').fetchone()[0]==0
         finally:
-            stop.set();thread.join(timeout=40);browser.close()
+            stop.set();thread.join(timeout=40)
+            if browser is not None:browser.close()
             assert not thread.is_alive()
+
+
+def test_source_fixture_stops_runner_if_browser_launch_fails(tmp_path,monkeypatch):
+    from playwright.sync_api import BrowserType
+
+    class LaunchFailure(Exception):
+        pass
+
+    observed=[]
+    def fail_launch(*args,**kwargs):
+        observed.extend(t for t in threading.enumerate() if t.name=='source-ui-runner')
+        raise LaunchFailure()
+
+    monkeypatch.setattr(BrowserType,'launch',fail_launch)
+    with pytest.raises(LaunchFailure):
+        next(source_ui.__wrapped__(tmp_path))
+    assert len(observed)==1 and not observed[0].is_alive()
 
 @pytest.mark.parametrize('mobile',[False,True])
 def test_real_guided_python_registration_without_hash_copy(source_ui,mobile):

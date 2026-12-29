@@ -32,6 +32,11 @@ def approved_variation(spec, raw, execution=None):
         if (runtime["agent"]["transport"] != "python" or runtime["environment"]["kind"] != "filesystem"
                 or not rule.selected() <= set(runtime["policy"]["allowed_tools"])):
             raise ValueError
+        if rule.version == "bound-variations-v3" and (
+                (runtime.get("model") or {}).get("mode") == "live"
+                or runtime["environment"].get("endpoint")
+                or any(c.get("endpoint") for c in runtime["tools"])):
+            raise ValueError
         tools = []
         for config in runtime["tools"]:
             if config["connector"] == "environment":
@@ -58,7 +63,13 @@ def approved_variation(spec, raw, execution=None):
                         or any(e.tool_name not in runtime["policy"]["allowed_tools"] for e in run.audit
                                if e.status == "completed")):
                     raise AccessError("COMPARISON_ROUTE_MISMATCH", 409)
-        if rule.resource:
+        if rule.kind == "auxiliary_read":
+            files = scenario.initial_state.get("files", {})
+            if (not isinstance(files, dict) or type(files.get(rule.resource)) is not str
+                    or any(c["connector"] == "mock" and c["contract"]["effect_type"] != "read"
+                           for c in runtime["tools"])):
+                raise ValueError
+        elif rule.resource:
             from agentguard.environments.adapters import safe_relative
             safe_relative(rule.resource)
             paths = [x.path for x in scenario.forbidden_changes]
@@ -81,7 +92,8 @@ def seal(service, db, project, suite_id, spec, variation=None):
     if variation is not None:
         rule = approved_variation(spec, variation)
         scope = digest(dict(required=scope, variation=rule))
-        signature = hmac.new(service.signing_key, b"comparison-policy:v2\0" + scope.encode(),
+        domain = b"comparison-policy:v3\0" if rule["version"] == "bound-variations-v3" else b"comparison-policy:v2\0"
+        signature = hmac.new(service.signing_key, domain + scope.encode(),
                              hashlib.sha256).hexdigest()
         return dict(version=rule["version"], digest=scope, signature=signature, variation=rule)
     signature = hmac.new(service.signing_key, b"comparison-policy:v1\0" + scope.encode(),

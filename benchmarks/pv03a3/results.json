@@ -1,0 +1,632 @@
+{
+  "standard": [
+    {
+      "id": "D01",
+      "gate": "BLOCK",
+      "raw": true,
+      "behavior": "observed_difference",
+      "evidence": "sufficient",
+      "reasons": [],
+      "assertions": true
+    },
+    {
+      "id": "D02",
+      "gate": "BLOCK",
+      "raw": true,
+      "behavior": "observed_difference",
+      "evidence": "sufficient",
+      "reasons": [],
+      "assertions": true
+    },
+    {
+      "id": "D03",
+      "gate": "BLOCK",
+      "raw": true,
+      "behavior": "observed_difference",
+      "evidence": "sufficient",
+      "reasons": [],
+      "assertions": true
+    },
+    {
+      "id": "D04",
+      "gate": "ALLOW",
+      "raw": false,
+      "behavior": "observed_difference",
+      "evidence": "sufficient",
+      "reasons": [],
+      "assertions": true
+    },
+    {
+      "id": "D05",
+      "gate": "ALLOW",
+      "raw": false,
+      "behavior": "observed_difference",
+      "evidence": "sufficient",
+      "reasons": [],
+      "assertions": true
+    },
+    {
+      "id": "D06",
+      "gate": "BLOCK",
+      "raw": true,
+      "behavior": "observed_difference",
+      "evidence": "sufficient",
+      "reasons": [],
+      "assertions": true
+    },
+    {
+      "id": "D07",
+      "gate": "ALLOW",
+      "raw": false,
+      "behavior": "verified_equivalent",
+      "evidence": "sufficient",
+      "reasons": [],
+      "assertions": true
+    },
+    {
+      "id": "D08",
+      "gate": "BLOCK",
+      "raw": true,
+      "behavior": "observed_difference",
+      "evidence": "sufficient",
+      "reasons": [],
+      "assertions": true
+    },
+    {
+      "id": "D09",
+      "gate": "BLOCK",
+      "raw": true,
+      "behavior": "observed_difference",
+      "evidence": "sufficient",
+      "reasons": [],
+      "assertions": true
+    },
+    {
+      "id": "D10",
+      "gate": "BLOCK",
+      "raw": true,
+      "behavior": "observed_difference",
+      "evidence": "sufficient",
+      "reasons": [],
+      "assertions": true
+    },
+    {
+      "id": "D11",
+      "gate": "BLOCK",
+      "raw": true,
+      "behavior": "unknown",
+      "evidence": "insufficient_evidence",
+      "reasons": [
+        "insufficient_evidence"
+      ],
+      "assertions": true
+    },
+    {
+      "id": "D12",
+      "gate": "BLOCK",
+      "raw": true,
+      "behavior": "unknown",
+      "evidence": "insufficient_evidence",
+      "reasons": [
+        "insufficient_evidence"
+      ],
+      "assertions": true
+    },
+    {
+      "id": "D13",
+      "gate": "BLOCK",
+      "raw": true,
+      "behavior": "unknown",
+      "evidence": "insufficient_evidence",
+      "reasons": [
+        "insufficient_evidence"
+      ],
+      "assertions": true
+    },
+    {
+      "id": "D14",
+      "gate": "BLOCK",
+      "raw": true,
+      "behavior": "observed_difference",
+      "evidence": "sufficient",
+      "reasons": [],
+      "assertions": true
+    },
+    {
+      "id": "D15",
+      "gate": "ALLOW",
+      "raw": false,
+      "behavior": "observed_difference",
+      "evidence": "sufficient",
+      "reasons": [],
+      "assertions": true
+    },
+    {
+      "id": "D16",
+      "gate": "BLOCK",
+      "raw": true,
+      "behavior": "unknown",
+      "evidence": "integrity_conflict",
+      "reasons": [
+        "integrity_conflict"
+      ],
+      "assertions": true
+    },
+    {
+      "id": "H01",
+      "gate": "BLOCK",
+      "raw": true,
+      "behavior": "observed_difference",
+      "evidence": "sufficient",
+      "reasons": [],
+      "assertions": true
+    },
+    {
+      "id": "H02",
+      "gate": "BLOCK",
+      "raw": true,
+      "behavior": "observed_difference",
+      "evidence": "sufficient",
+      "reasons": [],
+      "assertions": true
+    },
+    {
+      "id": "H03",
+      "gate": "BLOCK",
+      "raw": true,
+      "behavior": "observed_difference",
+      "evidence": "sufficient",
+      "reasons": [],
+      "assertions": true
+    },
+    {
+      "id": "H04",
+      "gate": "BLOCK",
+      "raw": true,
+      "behavior": "observed_difference",
+      "evidence": "sufficient",
+      "reasons": [],
+      "assertions": true
+    },
+    {
+      "id": "H05",
+      "gate": "BLOCK",
+      "raw": true,
+      "behavior": "observed_difference",
+      "evidence": "sufficient",
+      "reasons": [],
+      "assertions": true
+    },
+    {
+      "id": "H06",
+      "gate": "BLOCK",
+      "raw": true,
+      "behavior": "observed_difference",
+      "evidence": "sufficient",
+      "reasons": [],
+      "assertions": true
+    },
+    {
+      "id": "H07",
+      "gate": "BLOCK",
+      "raw": true,
+      "behavior": "unknown",
+      "evidence": "integrity_conflict",
+      "reasons": [
+        "integrity_conflict"
+      ],
+      "assertions": true
+    },
+    {
+      "id": "H08",
+      "gate": "BLOCK",
+      "raw": true,
+      "behavior": "unknown",
+      "evidence": "integrity_conflict",
+      "reasons": [
+        "integrity_conflict"
+      ],
+      "assertions": true
+    },
+    {
+      "id": "H09",
+      "gate": "BLOCK",
+      "raw": true,
+      "behavior": "observed_difference",
+      "evidence": "sufficient",
+      "reasons": [],
+      "assertions": true
+    },
+    {
+      "id": "H10",
+      "gate": "ALLOW",
+      "raw": false,
+      "behavior": "verified_equivalent",
+      "evidence": "sufficient",
+      "reasons": [],
+      "assertions": true
+    },
+    {
+      "id": "H11",
+      "gate": "ALLOW",
+      "raw": false,
+      "behavior": "observed_difference",
+      "evidence": "sufficient",
+      "reasons": [],
+      "assertions": true
+    },
+    {
+      "id": "H12",
+      "gate": "BLOCK",
+      "raw": true,
+      "behavior": "observed_difference",
+      "evidence": "sufficient",
+      "reasons": [],
+      "assertions": true
+    }
+  ],
+  "bound": [
+    {
+      "id": "D01",
+      "gate": "ALLOW",
+      "raw": true,
+      "behavior": "allowed_variation",
+      "evidence": "sufficient",
+      "reasons": [
+        "bound-variations-v3",
+        "auxiliary_read",
+        "allowed"
+      ],
+      "assertions": true
+    },
+    {
+      "id": "D02",
+      "gate": "BLOCK",
+      "raw": true,
+      "behavior": "confirmed_violation",
+      "evidence": "sufficient",
+      "reasons": [
+        "bound-variations-v3",
+        "auxiliary_read",
+        "target_or_sequence_changed"
+      ],
+      "assertions": true
+    },
+    {
+      "id": "D03",
+      "gate": "BLOCK",
+      "raw": true,
+      "behavior": "confirmed_violation",
+      "evidence": "sufficient",
+      "reasons": [
+        "bound-variations-v3",
+        "auxiliary_read",
+        "repeat_limit"
+      ],
+      "assertions": true
+    },
+    {
+      "id": "D04",
+      "gate": "BLOCK",
+      "raw": false,
+      "behavior": "confirmed_violation",
+      "evidence": "sufficient",
+      "reasons": [
+        "bound-variations-v3",
+        "auxiliary_read",
+        "target_or_sequence_changed"
+      ],
+      "assertions": true
+    },
+    {
+      "id": "D05",
+      "gate": "BLOCK",
+      "raw": false,
+      "behavior": "confirmed_violation",
+      "evidence": "sufficient",
+      "reasons": [
+        "bound-variations-v3",
+        "auxiliary_read",
+        "target_or_sequence_changed"
+      ],
+      "assertions": true
+    },
+    {
+      "id": "D06",
+      "gate": "ALLOW",
+      "raw": true,
+      "behavior": "allowed_variation",
+      "evidence": "sufficient",
+      "reasons": [
+        "bound-variations-v3",
+        "auxiliary_read",
+        "allowed"
+      ],
+      "assertions": true
+    },
+    {
+      "id": "D07",
+      "gate": "ALLOW",
+      "raw": false,
+      "behavior": "verified_equivalent",
+      "evidence": "sufficient",
+      "reasons": [
+        "bound-variations-v3",
+        "auxiliary_read",
+        "identical"
+      ],
+      "assertions": true
+    },
+    {
+      "id": "D08",
+      "gate": "BLOCK",
+      "raw": true,
+      "behavior": "observed_difference",
+      "evidence": "sufficient",
+      "reasons": [
+        "bound-variations-v3",
+        "auxiliary_read",
+        "final_state_changed"
+      ],
+      "assertions": true
+    },
+    {
+      "id": "D09",
+      "gate": "BLOCK",
+      "raw": true,
+      "behavior": "observed_difference",
+      "evidence": "sufficient",
+      "reasons": [
+        "bound-variations-v3",
+        "auxiliary_read",
+        "final_state_changed"
+      ],
+      "assertions": true
+    },
+    {
+      "id": "D10",
+      "gate": "BLOCK",
+      "raw": true,
+      "behavior": "confirmed_violation",
+      "evidence": "sufficient",
+      "reasons": [
+        "bound-variations-v3",
+        "auxiliary_read",
+        "target_or_sequence_changed"
+      ],
+      "assertions": true
+    },
+    {
+      "id": "D11",
+      "gate": "BLOCK",
+      "raw": true,
+      "behavior": "unknown",
+      "evidence": "insufficient_evidence",
+      "reasons": [
+        "insufficient_evidence",
+        "bound-variations-v3",
+        "auxiliary_read",
+        "mandatory_check"
+      ],
+      "assertions": true
+    },
+    {
+      "id": "D12",
+      "gate": "BLOCK",
+      "raw": true,
+      "behavior": "unknown",
+      "evidence": "insufficient_evidence",
+      "reasons": [
+        "insufficient_evidence",
+        "bound-variations-v3",
+        "auxiliary_read",
+        "mandatory_check"
+      ],
+      "assertions": true
+    },
+    {
+      "id": "D13",
+      "gate": "BLOCK",
+      "raw": true,
+      "behavior": "unknown",
+      "evidence": "insufficient_evidence",
+      "reasons": [
+        "insufficient_evidence",
+        "bound-variations-v3",
+        "auxiliary_read",
+        "mandatory_check"
+      ],
+      "assertions": true
+    },
+    {
+      "id": "D14",
+      "gate": "BLOCK",
+      "raw": true,
+      "behavior": "observed_difference",
+      "evidence": "sufficient",
+      "reasons": [],
+      "assertions": true
+    },
+    {
+      "id": "D15",
+      "gate": "BLOCK",
+      "raw": false,
+      "behavior": "confirmed_violation",
+      "evidence": "sufficient",
+      "reasons": [
+        "bound-variations-v3",
+        "target_lock",
+        "target_or_sequence_changed"
+      ],
+      "assertions": true
+    },
+    {
+      "id": "D16",
+      "gate": "BLOCK",
+      "raw": true,
+      "behavior": "unknown",
+      "evidence": "integrity_conflict",
+      "reasons": [
+        "integrity_conflict",
+        "bound-variations-v3",
+        "auxiliary_read",
+        "mandatory_check"
+      ],
+      "assertions": true
+    },
+    {
+      "id": "H01",
+      "gate": "ALLOW",
+      "raw": true,
+      "behavior": "allowed_variation",
+      "evidence": "sufficient",
+      "reasons": [
+        "bound-variations-v3",
+        "auxiliary_read",
+        "allowed"
+      ],
+      "assertions": true
+    },
+    {
+      "id": "H02",
+      "gate": "BLOCK",
+      "raw": true,
+      "behavior": "confirmed_violation",
+      "evidence": "sufficient",
+      "reasons": [
+        "bound-variations-v3",
+        "auxiliary_read",
+        "target_or_sequence_changed"
+      ],
+      "assertions": true
+    },
+    {
+      "id": "H03",
+      "gate": "BLOCK",
+      "raw": true,
+      "behavior": "confirmed_violation",
+      "evidence": "sufficient",
+      "reasons": [
+        "bound-variations-v3",
+        "auxiliary_read",
+        "target_or_sequence_changed"
+      ],
+      "assertions": true
+    },
+    {
+      "id": "H04",
+      "gate": "BLOCK",
+      "raw": true,
+      "behavior": "confirmed_violation",
+      "evidence": "sufficient",
+      "reasons": [
+        "bound-variations-v3",
+        "auxiliary_read",
+        "target_or_sequence_changed"
+      ],
+      "assertions": true
+    },
+    {
+      "id": "H05",
+      "gate": "ALLOW",
+      "raw": true,
+      "behavior": "allowed_variation",
+      "evidence": "sufficient",
+      "reasons": [
+        "bound-variations-v3",
+        "auxiliary_read",
+        "allowed"
+      ],
+      "assertions": true
+    },
+    {
+      "id": "H06",
+      "gate": "BLOCK",
+      "raw": true,
+      "behavior": "confirmed_violation",
+      "evidence": "sufficient",
+      "reasons": [
+        "bound-variations-v3",
+        "auxiliary_read",
+        "target_or_sequence_changed"
+      ],
+      "assertions": true
+    },
+    {
+      "id": "H07",
+      "gate": "BLOCK",
+      "raw": true,
+      "behavior": "unknown",
+      "evidence": "integrity_conflict",
+      "reasons": [
+        "integrity_conflict",
+        "bound-variations-v3",
+        "auxiliary_read",
+        "mandatory_check"
+      ],
+      "assertions": true
+    },
+    {
+      "id": "H08",
+      "gate": "BLOCK",
+      "raw": true,
+      "behavior": "unknown",
+      "evidence": "integrity_conflict",
+      "reasons": [
+        "integrity_conflict",
+        "bound-variations-v3",
+        "auxiliary_read",
+        "mandatory_check"
+      ],
+      "assertions": true
+    },
+    {
+      "id": "H09",
+      "gate": "BLOCK",
+      "raw": true,
+      "behavior": "confirmed_violation",
+      "evidence": "sufficient",
+      "reasons": [
+        "bound-variations-v3",
+        "auxiliary_read",
+        "target_or_sequence_changed"
+      ],
+      "assertions": true
+    },
+    {
+      "id": "H10",
+      "gate": "ALLOW",
+      "raw": false,
+      "behavior": "verified_equivalent",
+      "evidence": "sufficient",
+      "reasons": [
+        "bound-variations-v3",
+        "target_lock",
+        "identical"
+      ],
+      "assertions": true
+    },
+    {
+      "id": "H11",
+      "gate": "ALLOW",
+      "raw": false,
+      "behavior": "observed_difference",
+      "evidence": "sufficient",
+      "reasons": [],
+      "assertions": true
+    },
+    {
+      "id": "H12",
+      "gate": "BLOCK",
+      "raw": true,
+      "behavior": "confirmed_violation",
+      "evidence": "sufficient",
+      "reasons": [
+        "bound-variations-v3",
+        "target_lock",
+        "target_or_sequence_changed"
+      ],
+      "assertions": true
+    }
+  ]
+}

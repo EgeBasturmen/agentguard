@@ -113,3 +113,7 @@ PV-03B'nin beş örneğinde kullanıcıya adımı, eksik kanıtı ve yapılacak 
 ## PV-03A2 · Yeni gereksinimle yerel karşılaştırma
 
 Açık gereksinimle üç ters sıra BLOCK, üç doğru ikiz ALLOW. Tekrar, boş, kesik ve belirsiz kayıtlar ayrı sınandı. Tarihsel 36 yanlış ALLOW değişmedi. Gereksinim keşfi ve harici sonuç kanıtı kapsam dışı. Commit ve CI bekliyor. [Kural](../pv-03a2-ordered-calls.md) · [Karşılaştırma ve üç yanlış BLOCK](../../benchmarks/pv03a2/README.md). PV44 ve PV58 için uzman kontrolleri de sırayı kaçırmıştı. H11 için özgün oracle yalnız son değeri kontrol ediyordu. Bu üç kayıtta yeni kontrol ancak kullanıcı gereksinimi verir ve onaylarsa geçerlidir. Diğer 33 tarihsel kayıt yeniden sınıflandırılmadı.
+
+## PV-03A3 · Karşılaştırma politikası
+
+[28 yerel karşılaştırma](../../benchmarks/pv03a3/README.md). Politika yetkisinin doğruluğunu agent davranışından ayrı değerlendirin. Önceki üç unrelated vakasında sıra doğru olsa bile izin kanıtı eksik. 36 tarihsel yanlış ALLOW kapatılmadı. Yeni koşullarla alınan sonuçlar geçmişe taşınmaz.

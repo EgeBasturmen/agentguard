@@ -1,6 +1,7 @@
 """Project-scoped configuration/review service reusing the local scenario repository."""
 import json
 import re
+from agentguard.regression.variations import V3
 from agentguard.management.comparison_policy import seal as policy_seal, verify as verify_policy
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -111,7 +112,10 @@ class Objects:
             result=[]
             for row in rows:
                 value=json.loads(row['payload'])
-                if kind=='suite':value.pop('comparison_policy',None)
+                if kind=='suite':
+                    pin=value.pop('comparison_policy',None)
+                    if isinstance(pin,dict) and pin.get('version')==V3:
+                        value['requires_reapproval']=True
                 if kind=='case':value=self._case_view(project,row['id'],value)
                 else:value=dict(id=row['id'],**value)
                 result.append(value)
@@ -229,13 +233,31 @@ class Objects:
         with self.db() as db:
             self._auth(db,token,project);return self._suite_spec(db,project,suite)
 
-    def bind_agent_version(self,token,project,suite,connection):
+    def binding_preview(self,token,project,suite,connection):
+        with self.db() as db:
+            self._auth(db,token,project,'suite:review')
+            spec=self._suite_spec(db,project,suite)
+            pin,_,rule=verify_policy(self,db,project,dict(spec,suite_id=suite))
+            target=json.loads(self._object(db,project,connection,'connection')['payload'])
+            if not rule or rule['version'] != V3 or spec['connection']['runtime'] != target['runtime']:
+                raise AccessError('INVALID_BINDING_SCOPE',409)
+            from agentguard.core.manifest import digest
+            return dict(kind=rule['kind'],resource=rule['resource'],limit=rule['limit'],
+                        approval=digest([pin,connection,target['artifact_digest']]))
+
+    def bind_agent_version(self,token,project,suite,connection,*,approval=None):
         with self.lock,self.db() as db:
             actor=self._auth(db,token,project,'suite:review');original=json.loads(self._object(db,project,suite,'suite')['payload'])
             previous=self._suite_spec(db,project,suite)
-            _, _, variation = verify_policy(self, db, project, dict(previous, suite_id=suite))
+            pin, _, variation = verify_policy(self, db, project, dict(previous, suite_id=suite))
             old=previous['connection'];new=json.loads(self._object(db,project,connection,'connection')['payload'])
             if old['runtime']!=new['runtime']:raise AccessError('RUNTIME_CONTRACT_CHANGED_REVIEW_NEW_CASES',409)
+            if variation and variation['version']==V3:
+                from agentguard.core.manifest import digest
+                if approval != digest([pin,connection,new['artifact_digest']]):
+                    raise AccessError('COMPARISON_REAPPROVAL_REQUIRED',409)
+            elif approval is not None:
+                raise AccessError('INVALID_BINDING_SCOPE',409)
             original.pop('comparison_policy',None)
             original['connection']=connection
             original['_requested_variation']=variation

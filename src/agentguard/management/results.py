@@ -52,7 +52,7 @@ class Results:
                 # Private comparison values, paths and tool names stay out of the public object.
                 for row in findings:
                     row["findings"] = [dict(finding_type=f["finding_type"], severity=f["severity"],
-                                           key="variation:v2", message="See the bound evidence assessment.")
+                                           key="variation:v3" if version=="bound-variations-v3" else "variation:v2", message="See the bound evidence assessment.")
                                        for f in row["findings"]]
             changes=[f for row in findings for f in row['findings']]
             unchanged=0

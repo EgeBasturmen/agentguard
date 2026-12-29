@@ -483,7 +483,7 @@
         "revision_bound_readout": "IMPLEMENTED_VERIFIED"
       },
       "value": "Eksik kontrolü koşmadan fark etmek",
-      "implementation": "PV-03A sürüme bağlı salt okunur kontrol ve destek açıklaması",
+      "implementation": "PV-03A sürüme bağlı salt okunur kontrol ve destek açıklaması PV-03A3 · Hedef kontrolü tanımsızsa farkın sınırı raporda gösterilir.",
       "limits": "Gizli gereksinim ve gerçek iz yeterliliği ispatlanmaz",
       "roadmap": "PV-03A",
       "ag": [
@@ -506,10 +506,12 @@
       ],
       "source": [
         "src/agentguard/evaluation/coverage.py",
-        "src/agentguard/management/authoring.py"
+        "src/agentguard/management/authoring.py",
+        "src/agentguard/regression/variations.py"
       ],
       "tests": [
-        "tests/test_pv03_coverage.py"
+        "tests/test_pv03_coverage.py",
+        "tests/test_pv03a3.py"
       ],
       "benchmark": "benchmarks/pv03a/results.json",
       "missing": "Gerçek görev bazında yeterlilik ve takip",
@@ -521,6 +523,7 @@
       "priority": "P0",
       "target": "B",
       "packages": [
+        "PV-03A3",
         "PV-03B",
         "PV-03C"
       ],
@@ -606,7 +609,7 @@
         "ordered_arguments": "PARTIALLY_IMPLEMENTED"
       },
       "value": "Doğru eylem ve hedefi kontrol etmek",
-      "implementation": "Çıktı, durum, araç ve zaman kontrolleri. Açık sıralı seçiciler için yerel ordered_calls_v1 doğrulaması.",
+      "implementation": "Çıktı, durum, araç ve zaman kontrolleri. Açık sıralı seçiciler için yerel ordered_calls_v1 doğrulaması. PV-03A3 · Sürümler arası tipli hedef ve işlem kilidi.",
       "limits": "Yanlış veya eksik kuralı motor bilemez",
       "roadmap": "PV-01",
       "ag": [
@@ -629,13 +632,15 @@
       "source": [
         "src/agentguard/evaluation/registry.py",
         "src/agentguard/evaluation/specs.py",
-        "src/agentguard/evaluation/ordered.py"
+        "src/agentguard/evaluation/ordered.py",
+        "src/agentguard/regression/variations.py"
       ],
       "tests": [
         "tests/test_phase5_evaluation.py",
         "tests/test_pv02_sufficiency.py",
         "tests/test_pv03a2.py",
-        "tests/test_pv03a2_docker.py"
+        "tests/test_pv03a2_docker.py",
+        "tests/test_pv03a3.py"
       ],
       "benchmark": "benchmarks/pv01/results.json",
       "missing": "Kısmi sonuç ve müdahale kanıtı, oturumlar arası sıra",
@@ -648,6 +653,7 @@
       "target": "B",
       "packages": [
         "PV-03A2",
+        "PV-03A3",
         "PV-03B"
       ],
       "acceptance": "Boş iz, yanlış hedef, eksik son adım ve doğru kontrol ayrılır",
@@ -665,7 +671,7 @@
       "status": "PARTIALLY_IMPLEMENTED",
       "subscope": {},
       "value": "Geçici değişiklik ve çift etkiyi ayırmak",
-      "implementation": "Yerel journal, snapshot, işlem bütünlüğü ve geçici farklar",
+      "implementation": "Yerel journal, snapshot, işlem bütünlüğü ve geçici farklar PV-03A3 · Yerel ek okuma için journal ve son durum doğrulaması.",
       "limits": "Uzak commit, bildirim teslimi veya telafi kanıtlanmaz",
       "roadmap": "PV-02B",
       "ag": [
@@ -684,11 +690,13 @@
       "source": [
         "src/agentguard/core/mutation.py",
         "src/agentguard/regression/operations.py",
-        "src/agentguard/execution/transaction.py"
+        "src/agentguard/execution/transaction.py",
+        "src/agentguard/regression/variations.py"
       ],
       "tests": [
         "tests/test_pv02_operations.py",
-        "tests/test_phase8_environments.py"
+        "tests/test_phase8_environments.py",
+        "tests/test_pv03a3.py"
       ],
       "benchmark": "benchmarks/pv02b/results.json",
       "missing": "Bağımsız dış makbuz sözleşmesi",
@@ -700,6 +708,7 @@
       "priority": "P2",
       "target": "F",
       "packages": [
+        "PV-03A3",
         "INT-01"
       ],
       "acceptance": "Kayıp yanıt, çift çağrı ve çift commit ayrı, kanıtsız etki bilinmeyen",
@@ -719,7 +728,7 @@
         "explicit_v2_variations": "IMPLEMENTED_VERIFIED"
       },
       "value": "Yeni sürümde istenmeyen farkı ayırmak",
-      "implementation": "Sabit test paketi, yetkili varyasyon, kanıt yeterliliği ve ayrı release kapısı",
+      "implementation": "Sabit test paketi, yetkili varyasyon, kanıt yeterliliği ve ayrı release kapısı PV-03A3 · V3 hedef kilidi ve sınırlandırılmış ek okuma.",
       "limits": "Yanlış politika, yetersiz oracle ve tek vaka kuralı",
       "roadmap": "PV-02A/B/C1/C2",
       "ag": [
@@ -751,7 +760,8 @@
       ],
       "tests": [
         "tests/test_pv02_variations.py",
-        "tests/test_phase6_gate.py"
+        "tests/test_phase6_gate.py",
+        "tests/test_pv03a3.py"
       ],
       "benchmark": "benchmarks/pv02c2/results.json",
       "missing": "Uygun politika yardımı, sürüm farkının açıklaması",
@@ -763,6 +773,7 @@
       "priority": "P0",
       "target": "B",
       "packages": [
+        "PV-03A3",
         "PV-03B",
         "UX-01",
         "UX-02"
@@ -1331,7 +1342,7 @@
         "runner_owned_observation": "DESIGN_ONLY"
       },
       "value": "İlk kıyası uzman olmadan anlayabilmek",
-      "implementation": "Sihirbaz, runner komutu, yapılandırılmış inceleme, grafik, rapor ve seçim",
+      "implementation": "Sihirbaz, runner komutu, yapılandırılmış inceleme, grafik, rapor ve seçim PV-03A3 · Onaylı fixture seçimi ve açık sürüm onayı.",
       "limits": "Özel dosya ve ilk kurulum manuel, iki dil eşliği kanıtlanmadı",
       "roadmap": "S3-01–06, S4-06",
       "ag": [
@@ -1362,7 +1373,8 @@
       "tests": [
         "tests/test_s3_workspace.py",
         "tests/test_s4_dashboard.py",
-        "tests/test_s3_review.py"
+        "tests/test_s3_review.py",
+        "scripts/test_s3_review_ui.py"
       ],
       "benchmark": "benchmarks/pv02c2/README.md",
       "missing": "Bağlam taşıma, güvenli aktarım, eylem dili, erişilebilirlik ve yerelleştirme",
@@ -1374,6 +1386,7 @@
       "priority": "P0",
       "target": "B",
       "packages": [
+        "PV-03A3",
         "PV-03B",
         "UX-01",
         "S5-06",

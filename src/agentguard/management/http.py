@@ -146,6 +146,8 @@ def dispatch(service,method,path,token,data,query):
         if len(tail)==3 and tail[0]=='cases':
             actions={'review':service.review_case,'approve':service.approve_case,'revise':service.revise_case,'retire':service.retire_case}
             if tail[2] in actions:return actions[tail[2]](token,project,tail[1],**data)
+        if len(tail)==3 and tail[0]=='suites' and tail[2]=='binding-preview':
+            return service.binding_preview(token,project,tail[1],**data)
         if len(tail)==3 and tail[0]=='suites' and tail[2]=='agent-version':return service.bind_agent_version(token,project,tail[1],**data)
         if len(tail)==3 and tail[0]=='runs' and tail[2]=='cancel':
             if data:raise AccessError('UNKNOWN_FIELDS',400)

@@ -42,7 +42,7 @@ Sıra ürün değerini, [paket kartları](delivery.md) gerçek teknik bağımlı
 
 | Aşama | Önerilen sıra | Paralel hazırlık ve karar |
 |---|---|---|
-| 1 · Davranış doğruluğu | PV-03A2 → PV-03B → UX-01 → PV-03C | Bağımsız görevleri sonuçlardan önce ayır. Müşteri görüşmelerine ve izinli iç pilot hazırlığına erken başlanabilir. PV-03B temel teşhisi içerir. |
+| 1 · Davranış doğruluğu | PV-03A2 → PV-03A3 → PV-03B → UX-01 → PV-03C | Bağımsız görevleri sonuçlardan önce ayır. Müşteri görüşmelerine ve izinli iç pilot hazırlığına erken başlanabilir. PV-03B temel teşhisi içerir. |
 | 2 · Akıllı test otomasyonu | S5-03A → S5-03 → S5-04 → S5-06 | S5-03A iş gereksinimlerini bağlar. LLM-01 yalnız ölçülmüş açık ve ayrı izin varsa. S5-05 yalnız ek fayda gösterilirse S5-04 sonrasında. Deterministik senaryo, veri ve kontrol önerileri ödeme, müşteri edinimi veya sağlayıcı onayı beklemez. |
 | 3 · Ticari hazırlık | UX-02 ve profesyonel deneyim kabulü, PILOT-01, OPS-01, S6-01 ve S6-02 | Destekli saha B'den itibaren, OPS-01 ücret öncesi. UX-01 ile başlayan ürün tasarımı S5-06 ve UX-02 içinde doğrulanır. S6-01 sabit test ve açık tekrar yetkisiyle, S6-02 değişim geçmişi ve insan incelemesiyle ilerler. |
 | 4 · İleri platform | INT-01, MEAS-01, DIAG-01, MON-01, AG-100–103 | Kanıtlanmış ihtiyaca göre yalnız ilgili dilimi seç. Native çalışma, geniş veri erişimi veya ortak hosting ayrı güven kararı gerektirir. |
@@ -63,11 +63,11 @@ Sıra ürün değerini, [paket kartları](delivery.md) gerçek teknik bağımlı
 | AG-CAP-006 | Automated Scenario Generation | Kısmi | P1 · E · S5-03, S5-05, S5-06 |
 | AG-CAP-007 | Automated Fixture Generation | Kısmi | P1 · E · S5-04 |
 | AG-CAP-008 | Oracle Intelligence | Kısmi | P0 · B · PV-03A2, S5-04 |
-| AG-CAP-009 | Test Sufficiency | Kısmi | P0 · B · PV-03B, PV-03C |
+| AG-CAP-009 | Test Sufficiency | Kısmi | P0 · B · PV-03A3, PV-03B, PV-03C |
 | AG-CAP-010 | Isolated Execution | Kısmi | P0 · C · UX-01, PILOT-01, OPS-01 |
-| AG-CAP-011 | Behavioral Verification | Kısmi | P0 · B · PV-03A2, PV-03B |
-| AG-CAP-012 | Side Effect Verification | Kısmi | P2 · F · INT-01 |
-| AG-CAP-013 | Regression Intelligence | Kısmi | P0 · B · PV-03B, UX-01, UX-02 |
+| AG-CAP-011 | Behavioral Verification | Kısmi | P0 · B · PV-03A2, PV-03A3, PV-03B |
+| AG-CAP-012 | Side Effect Verification | Kısmi | P2 · F · PV-03A3, INT-01 |
+| AG-CAP-013 | Regression Intelligence | Kısmi | P0 · B · PV-03A3, PV-03B, UX-01, UX-02 |
 | AG-CAP-014 | Statistical Reliability | Kısmi | P2 · F · MEAS-01 |
 | AG-CAP-015 | AI Root Cause Analysis | İleri AI yok | P0 · B · PV-03B, DIAG-01 |
 | AG-CAP-016 | AI Fix Recommendations | İleri AI yok | P0 · B · PV-03B, DIAG-01 |
@@ -78,7 +78,7 @@ Sıra ürün değerini, [paket kartları](delivery.md) gerçek teknik bağımlı
 | AG-CAP-021 | Production Monitoring | Yok | P3 · G · MON-01 |
 | AG-CAP-022 | Self-Improving Test Suite | Kısmi | P2 · E · S6-02 |
 | AG-CAP-023 | Integration Ecosystem | Kısmi | P2 · F · INT-01 |
-| AG-CAP-024 | Automation First UX | Kısmi | P0 · B · PV-03B, UX-01, S5-06, UX-02 |
+| AG-CAP-024 | Automation First UX | Kısmi | P0 · B · PV-03A3, PV-03B, UX-01, S5-06, UX-02 |
 | AG-CAP-025 | SaaS Infrastructure | Kısmi | P1 · D · OPS-01, PILOT-01, UX-02, AG-075 |
 | AG-CAP-026 | Enterprise Readiness | Kısmi | P3 · G · AG-100, AG-101, AG-102, AG-103 |
 
@@ -89,7 +89,7 @@ Harfler satış sözü veya takvim değildir. Her satır öncekinin güvenlik ko
 | Aşama ve bağımlılık | Satılabilir veya gösterilebilir en küçük iş, otomasyon ve destek | Güvenlik, kabul deneyi ve kullanıcı çıkışı | Dış kanıt, erteleme ve efor |
 |---|---|---|---|
 | A · DEMO READY · mevcut kabul | Operatör kurulu özel runner, sentetik Python aracı, tekrar kurulabilen küçük sabit örnek. Bugün destekli gösterim mümkün. | Temiz proje, doğru ve bozuk görev, engelli ön kontrol ve eksik kanıt. İzleyici hangisinde ajanın çalıştığını ayırır. Özel dosya paylaşılmaz. | Dış kanıt gerekmez. Baştan kurulum otomasyonu beklemez. Gösterimi prova etmek 1–2. |
-| B · FIRST USABLE MVP · A, PV-03A2, PV-03B karar görünümü, UX-01 | Bir ekip, iki sürüm, dosya veya denetimli SQLite, tek görev ve aksi örnek. Sihirbazla bağlama, mevcut veriden doldurma, insan kuralı ve açık yetkili kıyas. Operatör yalnız kurulum desteği verir. | Ters sıra, yanlış hedef, beklenen doğru sonuç, eksik kanıt ve izinli fark. Yetkisiz erişim yok. Kullanıcı sonucu açıklayıp yeniden kıyaslayabilir. Manuel API işlemi kaldıysa kaydedilir. | İç gözlem yeter. Bağımsız doğruluk iddiası, harici makbuz, AI ve tam dosyasız akış bekler. 12–21. |
+| B · FIRST USABLE MVP · A, PV-03A2, PV-03A3, PV-03B karar görünümü, UX-01 | Bir ekip, iki sürüm, dosya veya denetimli SQLite, tek görev ve aksi örnek. Sihirbazla bağlama, mevcut veriden doldurma, insan kuralı ve açık yetkili kıyas. Operatör yalnız kurulum desteği verir. | Ters sıra, yanlış hedef, beklenen doğru sonuç, eksik kanıt ve izinli fark. Yetkisiz erişim yok. Kullanıcı sonucu açıklayıp yeniden kıyaslayabilir. Manuel API işlemi kaldıysa kaydedilir. | İç gözlem yeter. Bağımsız doğruluk iddiası, harici makbuz, AI ve tam dosyasız akış bekler. 12–21. |
 | C · FIRST EXTERNAL PILOT · B ve izinli ekip | Ekip kendi iki sürümünü ve beklenen/istenmeyen davranışı getirir. Aynı profil. Önceden etiketli veri varsa sınırlı belge seçimi ayrı kol. Destekli ve tek başına adımlar kaydedilir. | İzole staging, runner iptali, silme, dar kapsam, aynı testle tekrar. Ekip bulguyu doğrular veya reddeder, raporu açıklar ve ikinci oturumu kayda girer. Bulgu çıkmayabilir. | En az bir bağımsız ekip. PV-03C sonuçları ticari doğruluk iddiasından önce gerekli. Native entegrasyon bekler. 5–10 saha + ayrı 5–9 ölçüm. |
 | D · FIRST PAID PILOT · C ve OPS-01 | Tek ekip ve sınırlı süre, kullanım ve destek kotası. Tekrar kullanılabilen değerli kontrol veya doğrulanmış hata. Operatör planı ve manuel faturalama yeterli. | Yetki iptal, yedek, geri yükleme, silme, kota ve olay tatbikatı. Kapsam, sınırlama, fiyat ve çıkış yazılı. Teslimi kullanıcı doğrular. | Sipariş ile tahsilat ayrı kanıt. Ücret alınmadan gelir iddiası yok. Otomatik ödeme ve SSO bekler. 5–12. |
 | E · COMMERCIAL V1 · S5-06, UX-02, işletim ve saha kabulü | Seçili profilde kullanıcı bağlantıdan öneriye, veri ve kural incelemesinden kıyasa kendi ilerler. Operatör teknik kimlik veya dosya taşımaz. | İki dilde kullanılabilir temel yol, mobil ve klavye, hata adımı ve güvenli aktarım. İkinci sürümde dosya ve kimlik kopyalama sıfır. İzin yoksa kıyas durur. Ücretli pilot tek başına bu eşiği sağlamaz. | Teknik deneme için ödeme şartı yok. Ticari çıkış için D, AG-075 kriterleri, destek maliyeti ve tekrar gelir kanıtı ayrıca aranır. Kalan otomasyon için aşağıdaki tahmine bakın. |
@@ -118,3 +118,5 @@ Harfler satış sözü veya takvim değildir. Her satır öncekinin güvenlik ko
 3. Kaynak, test, benchmark paydası ve kabul commit'ini güncelleyin. Yetki, sürüm bağı, saklama, redaksiyon, insan onayı, özel veri aktarımı ve yayın sınırları korunmadan kabul vermeyin.
 4. [AG-GAP kuralları](../gap-audit/README.md) uyarınca yeni eksikleri kaydedin. [Birincil kayıt](../gap-audit/registry.json) ve [insan görünümü](../gap-audit/registry.md) tutarlı kalır. Kabul kanıtı olmadan kayıt kapanmaz. Çözülen kayıt silinmez, kapsam değişirse kabul edilmiş sınır yeniden değerlendirilir.
 5. Yalnız değişen satırları güncelleyin. README ileri sıra ve vizyonu, capabilities.json yetenek durumunu, delivery.md bağımlılıkları, support.md kullanım sınırlarını, quality.md ölçüm ve AI değerlendirmesini taşır. AG-CAP kimlikleri kalıcıdır, yeni kayıt sıradaki kullanılmamış numarayı alır. Çift yönlü paket ve kaynak bağlarını doğrulayın. Yeni takip sistemi gerekmiyor.
+
+**29 Aralık ek kararı.** [PV-03A3](../pv-03a3-bound-operations.md) P0 olarak A2 ile B karar sunumu arasına alındı. Yukarıdaki tarihsel süreler A3 eklenmeden önceki tahminlerdir. A3 için ayrı 7–11 odaklı gün planlandı. Dış doğrulama ve diğer paketler için onay anlamına gelmez.

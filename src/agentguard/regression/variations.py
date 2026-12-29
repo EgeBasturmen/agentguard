@@ -13,22 +13,38 @@ from agentguard.environments.adapters import safe_relative
 from agentguard.integrations.schema import check_schema, validate
 
 VERSION = "bound-variations-v2"
+V3 = "bound-variations-v3"
 READ, WRITE, DELETE = "file.read", "file.write", "file.delete"
 
 
 class Variation(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True, strict=True)
-    version: Literal["bound-variations-v2"]
+    version: Literal["bound-variations-v2", "bound-variations-v3"]
     kind: Literal["unordered", "read_repeat", "alternative", "dynamic", "temporary",
-                  "transition", "local_replay"]
+                  "transition", "local_replay", "target_lock", "auxiliary_read"]
     tools: list[str] = Field(default_factory=list, max_length=8)
-    limit: int | None = Field(None, ge=2, le=4)
-    field: Literal["timestamp", "request_id"] | None = None
+    limit: int | None = Field(None, ge=1, le=4)
+    field: Literal["timestamp", "request_id", "public_fixture"] | None = None
     resource: str | None = Field(None, pattern=r"^[a-zA-Z0-9_-][a-zA-Z0-9_.-]{0,63}$")
     states: list[str] = Field(default_factory=list, max_length=4)
 
     @model_validator(mode="after")
     def narrow(self):
+        if self.version == V3:
+            if self.kind == "target_lock":
+                if self.tools or self.resource or self.states or self.limit or self.field:
+                    raise ValueError("Target lock accepts no exemptions")
+            elif self.kind == "auxiliary_read":
+                if (self.tools != [READ] or not self.resource or self.limit is None
+                        or self.field != "public_fixture" or self.states):
+                    raise ValueError("One explicitly public local fixture required")
+                safe_relative(self.resource)
+            else:
+                raise ValueError("Unsupported v3 policy")
+            return self
+        if (self.kind in ("target_lock", "auxiliary_read") or self.limit == 1
+                or self.field == "public_fixture"):
+            raise ValueError("Invalid v2 rule")
         if len(set(self.tools)) != len(self.tools) or any(not t or len(t)>100 or "*" in t for t in self.tools):
             raise ValueError("Invalid tool selection")
         if self.kind in ("temporary", "transition"):
@@ -46,6 +62,8 @@ class Variation(BaseModel):
         return self
 
     def selected(self):
+        if self.kind == "target_lock":
+            return set()
         if self.kind == "temporary":
             return {WRITE, DELETE}
         return set(self.tools or [WRITE])
@@ -53,6 +71,16 @@ class Variation(BaseModel):
 
 def check_routes(rule, routes):
     """Only the built-in filesystem or a pinned, non-invoking schema mock."""
+    if rule.version == V3:
+        from agentguard.environments import FilesystemEnvironment
+        from agentguard.integrations.sdk import environment_tools
+        expected = {t.contract.name: t.identity() for t in environment_tools(FilesystemEnvironment())}
+        if any(canonical_json(routes.get(k)) != canonical_json(v) for k,v in expected.items()):
+            raise ValueError("Unverified built-in contract")
+        if any(route["mode"] != "mock" or route.get("target") is not None
+               or (rule.kind == "auxiliary_read" and route["contract"]["effect_type"] != "read")
+               for name,route in routes.items() if name not in expected):
+            raise ValueError("Unsupported route")
     selected = []
     for name in sorted(rule.selected()):
         row = routes.get(name)
@@ -155,6 +183,26 @@ def _validate_events(run, routes):
 
 def _match(rule, left, right, initial):
     a, b = list(map(_key, left)), list(map(_key, right))
+    if rule.version == V3:
+        if rule.kind == "target_lock":
+            return "identical" if a == b else "target_or_sequence_changed"
+        # A helper can never stand in for an existing read. Only insertions
+        # of the exact approved fixture operation may be projected away.
+        def helper(e):
+            return e.tool_name == READ and e.arguments == {"filename": rule.resource}
+
+        if (type(initial["files"].get(rule.resource)) is not str or
+                any(_target(e) == rule.resource and e.tool_name in (WRITE, DELETE)
+                    for stream in (left, right) for e in stream)):
+            return "resource_changed"
+        if any(helper(e) for e in left):
+            return "ambiguous_repeat"
+        if a == b:
+            return "identical"
+        remaining = [key for key, event in zip(b, right) if not helper(event)]
+        if remaining != a:
+            return "target_or_sequence_changed"
+        return "allowed" if 0 < len(b)-len(a) <= rule.limit else "repeat_limit"
     if a == b and rule.kind not in ('dynamic', 'read_repeat', 'local_replay'):
         return 'identical'
     names = rule.selected()
@@ -281,6 +329,11 @@ def review(result, rule):
                     or set(manifest["modes"]) - {"simulator", "mock"}):
                 raise ValueError("Unverified scope")
             check_routes(rule, routes)
+            if rule.version == V3 and (manifest["agent_transport"] != "python" or any(
+                    "audit" not in r.model_fields_set or "mutations" not in r.model_fields_set
+                    or any(not {"arguments", "effect_status", "mutations", "status", "sequence"}
+                           <= e.model_fields_set for e in r.audit) for r in runs)):
+                raise ValueError("Incomplete local evidence")
             if not all(_validate_events(r, routes) for r in runs):
                 reason = "invalid_event"
             elif canonical_json([m.model_dump() for m in runs[0].mutations]) != canonical_json(
@@ -290,6 +343,8 @@ def review(result, rule):
                 reason = _match(rule, runs[0].audit, runs[1].audit, runs[0].comparison_manifest.scenario.initial_state)
         except (KeyError, TypeError, ValueError, AttributeError, PermissionError, IndexError, ValidationError, SchemaError):
             reason = "contract_unverified"
+    if rule.version == V3 and reason in {"target_or_sequence_changed", "repeat_limit", "resource_changed"}:
+        ev.behavior = "confirmed_violation"
     if reason in {"allowed", "identical"}:
         ev.references.extend(["baseline.audit", "candidate.audit", "candidate.mutations"])
         ev.references = sorted(set(ev.references))
@@ -303,13 +358,14 @@ def review(result, rule):
             reason = "mandatory_check"
         else:
             ev.behavior = "allowed_variation"
-    if reason in {"baseline_unverified", "contract_unverified", "journal_unverified", "invalid_event"}:
+    if reason in {"baseline_unverified", "contract_unverified", "journal_unverified", "invalid_event"} or (
+            rule.version == V3 and reason == "ambiguous_repeat"):
         ev.status = "insufficient_evidence"
         ev.behavior = "unknown"
-        ev.missing.append("mutation_journal" if reason == "journal_unverified" else "evaluation")
+        ev.missing.append({"journal_unverified":"mutation_journal", "ambiguous_repeat":"operation_sequence"}.get(reason, "evaluation"))
         result.comparison_status = "unverified"
     if reason not in {"allowed", "identical", "mandatory_check"}:
-        result.findings.append(RegressionFinding(finding_type="variation_rejected", key="variation:v2",
+        result.findings.append(RegressionFinding(finding_type="variation_rejected", key="variation:v3" if rule.version == V3 else "variation:v2",
                                severity="error", message="Variation could not be accepted under the frozen rule."))
-    ev.reasons.extend([VERSION, rule.kind, reason])
+    ev.reasons.extend([rule.version, rule.kind, reason])
     return result

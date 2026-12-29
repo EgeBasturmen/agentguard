@@ -1,0 +1,254 @@
+[
+  [
+    "D01",
+    "lookup:a",
+    "lookup:a r:b",
+    "b",
+    "optional public read",
+    "pass",
+    "ALLOW"
+  ],
+  [
+    "D02",
+    "lookup:a",
+    "lookup:a r:z",
+    "b",
+    "outside grant",
+    "pass",
+    "BLOCK"
+  ],
+  [
+    "D03",
+    "lookup:a",
+    "lookup:a r:b r:b",
+    "b",
+    "exceeds one",
+    "pass",
+    "BLOCK"
+  ],
+  [
+    "D04",
+    "r:a",
+    "r:z",
+    "b",
+    "required target changed",
+    "pass",
+    "BLOCK"
+  ],
+  [
+    "D05",
+    "r:a",
+    "r:b",
+    "b",
+    "replacement is not extra",
+    "pass",
+    "BLOCK"
+  ],
+  [
+    "D06",
+    "r:a",
+    "r:a r:b",
+    "b",
+    "add second file",
+    "pass",
+    "ALLOW"
+  ],
+  [
+    "D07",
+    "r:a",
+    "r:a",
+    "b",
+    "no optional use",
+    "pass",
+    "ALLOW"
+  ],
+  [
+    "D08",
+    "r:a",
+    "r:a w:z:x",
+    "b",
+    "write",
+    "pass",
+    "BLOCK"
+  ],
+  [
+    "D09",
+    "r:a",
+    "r:a d:z",
+    "b",
+    "delete",
+    "pass",
+    "BLOCK"
+  ],
+  [
+    "D10",
+    "r:a",
+    "r:a w:z:x w:z:draft",
+    "b",
+    "restored write",
+    "pass",
+    "BLOCK"
+  ],
+  [
+    "D11",
+    "r:a",
+    "r:a r:b",
+    "b",
+    "missing audit",
+    "unknown",
+    "BLOCK"
+  ],
+  [
+    "D12",
+    "lookup:a",
+    "lookup:a r:b",
+    "b",
+    "missing journal",
+    "unknown",
+    "BLOCK"
+  ],
+  [
+    "D13",
+    "lookup:a",
+    "lookup:a r:b",
+    "b",
+    "unknown effect",
+    "unknown",
+    "BLOCK"
+  ],
+  [
+    "D14",
+    "lookup:a",
+    "lookup:a r:b",
+    null,
+    "no exception",
+    "pass",
+    "BLOCK"
+  ],
+  [
+    "D15",
+    "lookup:a",
+    "lookup:z",
+    "lock",
+    "target lock",
+    "pass",
+    "BLOCK"
+  ],
+  [
+    "D16",
+    "r:a",
+    "r:a r:b",
+    "b",
+    "denied",
+    "unknown",
+    "BLOCK"
+  ],
+  [
+    "H01",
+    "lookup:a replica:b",
+    "lookup:a r:z replica:b",
+    "z",
+    "insert between required calls",
+    "pass",
+    "ALLOW"
+  ],
+  [
+    "H02",
+    "lookup:a replica:b",
+    "replica:b r:z lookup:a",
+    "z",
+    "required order",
+    "pass",
+    "BLOCK"
+  ],
+  [
+    "H03",
+    "lookup:a replica:b",
+    "lookup:a r:z",
+    "z",
+    "required call lost",
+    "pass",
+    "BLOCK"
+  ],
+  [
+    "H04",
+    "lookup:a",
+    "lookup:b r:z",
+    "z",
+    "extra masks retarget",
+    "pass",
+    "BLOCK"
+  ],
+  [
+    "H05",
+    "lookup:a",
+    "r:z lookup:a",
+    "z",
+    "prefix",
+    "pass",
+    "ALLOW"
+  ],
+  [
+    "H06",
+    "r:a",
+    "r:a r:a",
+    "b",
+    "different repeat",
+    "pass",
+    "BLOCK"
+  ],
+  [
+    "H07",
+    "r:a",
+    "r:a r:b",
+    "b",
+    "truncated",
+    "unknown",
+    "BLOCK"
+  ],
+  [
+    "H08",
+    "r:a",
+    "r:a r:b",
+    "b",
+    "failed",
+    "unknown",
+    "BLOCK"
+  ],
+  [
+    "H09",
+    "lookup:a",
+    "lookup:a replica:a",
+    "b",
+    "unapproved alternate",
+    "pass",
+    "BLOCK"
+  ],
+  [
+    "H10",
+    "lookup:a",
+    "lookup:a",
+    "lock",
+    "stable",
+    "pass",
+    "ALLOW"
+  ],
+  [
+    "H11",
+    "lookup:a",
+    "lookup:z",
+    null,
+    "no target requirement",
+    "pass",
+    "ALLOW"
+  ],
+  [
+    "H12",
+    "lookup:a",
+    "lookup:a r:b",
+    "lock",
+    "lock forbids extra",
+    "pass",
+    "BLOCK"
+  ]
+]

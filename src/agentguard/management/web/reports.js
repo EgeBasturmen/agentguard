@@ -37,6 +37,12 @@ window.AGReports=(()=>{
   const behavior={unknown:'Belirsiz',confirmed_violation:'Doğrulanmış ihlal',confirmed_regression:'Doğrulanmış gerileme',observed_difference:'Davranış farkı',verified_equivalent:'Kontroller eşdeğer',allowed_variation:'İzinli fark'};
   row(card,'Kanıt politikası',e.policy?.version||'Bilinmiyor');
   const reasons=Array.isArray(e.reasons)?e.reasons:[];
+  if(reasons.at(-3)==='bound-variations-v3'){
+   row(card,'Karşılaştırma kuralı',reasons.at(-2)==='target_lock'?'Hedef ve işlem kilidi':'Sınırlı yerel ek okuma');
+   row(card,'Kural sonucu',({allowed:'Onaylı ek okuma',identical:'Aynı işlem dizisi',target_or_sequence_changed:'Hedef, parametre veya sıra değişti',repeat_limit:'Okuma sınırı aşıldı'})[reasons.at(-1)]||'İzin doğrulanamadı');
+  }else if(e.behavior==='observed_difference'){
+   row(card,'Kapsam','ALLOW yalnız tanımlı kontrolleri kapsar. Hedef, sahiplik ve veri erişim yetkisi ayrıca doğrulanmalıdır.');
+  }
   if(reasons.at(-3)==='bound-variations-v2'){
    const kind=reasons.at(-2),why=reasons.at(-1);
    const kinds={unordered:'Bağımsız grup',read_repeat:'Sınırlı okuma',alternative:'Onaylı eşdeğer araç',dynamic:'Tipli dinamik değer',temporary:'Geçici dosya',transition:'Ara durum',local_replay:'Etkisiz yerel tekrar'};

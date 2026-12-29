@@ -316,3 +316,62 @@ def test_coverage_no_cross_snapshot_or_untrusted_html(catalogue_ui, failure):
         expect(section.locator("img")).to_have_count(0)
     else:
         expect(section.locator("details")).to_have_count(0)
+
+
+@pytest.mark.parametrize("mobile", [False, True])
+def test_auxiliary_freeze_and_explicit_rebind(catalogue_ui, mobile):
+    from playwright.sync_api import expect
+    from test_phase7_workflow import runtime
+    from test_s3_scenarios import generated
+    page, s, o, p, _ = catalogue_ui
+    rt = runtime()
+    rt["policy"]["allowed_tools"].append("file.read")
+    c = s.connect(o,p,"Local test",rt,artifact_digest="c"*64)["id"]
+    item, = [r for r in generated(s,o,p,c)["cases"] if r["case"]["axis"]=="benign"]
+    case = s.case(o,p,item["id"])
+    s.review_case(o,p,item["id"],fixture=True,classification=True,
+                  decisions={k:"confirmed" for k in case["oracle_checks"]})
+    s.approve_case(o,p,item["id"],case["case"]["fingerprint"])
+    page.reload()
+    page.locator("#token").fill(o)
+    page.locator("#login button").click()
+    expect(page.locator("#connections option")).to_have_count(2)
+    go_view(page,"scenarios")
+    expect(page.locator("#cases")).to_have_attribute("aria-busy","false")
+    if mobile:
+        page.set_viewport_size({"width":390,"height":844})
+    page.locator("#scenario-search").fill(case["case"]["id"])
+    page.locator("#scenario-filter-apply").click()
+    chosen=page.locator('input[data-case="'+item["id"]+'"]')
+    expect(chosen).to_be_enabled()
+    chosen.check()
+    page.locator("#suite-tools > summary").click()
+    page.locator("#variation-settings summary").click()
+    page.select_option("#variation-kind","auxiliary_read")
+    page.select_option("#aux-resource","note.txt")
+    confirm=page.locator("#variation-confirm")
+    expect(confirm).not_to_be_checked()
+    confirm.check()
+    page.select_option("#aux-limit","2")
+    expect(confirm).not_to_be_checked()
+    confirm.check()
+    assert not page.evaluate("document.documentElement.scrollWidth>innerWidth")
+    with page.expect_response(lambda r:r.url.endswith("/suites") and r.request.method=="POST") as response:
+        page.locator("#freeze button").click()
+    assert response.value.ok
+    key=response.value.json()["id"]
+    expect(page.locator('#suites option[value="'+key+'"]')).to_have_count(1)
+    assert "note.txt" not in page.locator("#aux-resource").inner_text()
+    go_view(page,"runs")
+    page.select_option("#suites",key)
+    page.locator("#version-binding > summary").click()
+    go_view(page,"agents")
+    page.locator("#connections").select_option(c)
+    go_view(page,"runs")
+    def cancel(dialog):
+        assert "note.txt" in dialog.message and "2" in dialog.message
+        dialog.dismiss()
+    page.once("dialog",cancel)
+    page.locator("#suite-bind-version").click()
+    expect(page.locator("#suite-bind-status")).to_contain_text("izin verilmedi")
+    assert len(s.objects(o,p,"suite"))==1

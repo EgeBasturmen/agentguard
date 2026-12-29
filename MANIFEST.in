@@ -74,3 +74,4 @@ include docs/s5-01-bound-analysis.md
 include tests/test_s5_advisory.py
 include tests/fixtures/s5_advisory.json
 include docs/s5-02-grounded-advisory.md
+include benchmarks/pv03a3/score.py benchmarks/pv03a3/cases.json benchmarks/pv03a3/frozen.sha256
