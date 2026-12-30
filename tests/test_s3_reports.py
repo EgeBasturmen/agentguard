@@ -275,3 +275,52 @@ def test_hidden_case_gate_cannot_make_unknown_visible_cases_look_passing(tmp_pat
     v=s.execution_report(o,p,j['id'])
     assert v['cases'][0]['outcome']=='unverified' and v['counts']['passed']==0
     assert v['gate_decision']=='BLOCK' and v['historical_receipt']['gate_decision']=='ALLOW'
+
+@pytest.mark.parametrize("failure", [False, True])
+def test_diagnosis_uses_existing_evidence_and_current_read_grant(tmp_path, failure):
+    from agentguard.management.client import Client
+    from agentguard.management.http import running_server
+    s,o,p,j,raw = observed_job(tmp_path, expected="PRIVATE_EXPECTED" if failure else "done")
+    s.add_member(o,p,"viewer","viewer")
+    key = s.issue_key(o,p,"viewer",["project:read","artifact:read"])
+    path = "/api/projects/"+p+"/runs/"+j["id"]+"/report"
+    with running_server(s) as url:
+        view = Client(url, key["token"]).request(path)
+        d = view["cases"][0]["diagnosis"]
+        assert not d["authorizes_release"]
+        assert d["coverage"]["checks"][0]["state"] == ("failed" if failure else "passed")
+        assert bool(d["issues"]) == failure
+        assert "PRIVATE_EXPECTED" not in json.dumps(d)
+        assert view["gate_decision"] == ("BLOCK" if failure else "ALLOW")
+        s.revoke_key(o,p,key["key_id"])
+        with pytest.raises(AccessError):
+            Client(url, key["token"]).request(path)
+    with s.db() as db:
+        assert db.execute("SELECT count(*) FROM jobs").fetchone()[0] == 1
+
+
+@pytest.mark.parametrize("cancel", [False, True])
+def test_real_http_first_error_survives_cleanup(cancel):
+    from agentguard.sdk import HTTPAgent, HTTPEnvironment, IntegrationRunner
+    from agentguard.core.outcome import effective_pass
+    from test_phase3_integration import endpoint, scenario
+    import threading
+    cancelled = threading.Event()
+    if cancel:
+        cancelled.set()
+    with Service() as remote:
+        remote.cleanup_failure = True
+        environment = HTTPEnvironment(endpoint(remote), True)
+        result = IntegrationRunner().run(scenario(), HTTPAgent(endpoint(remote, "/missing")),
+                                         environment, cancel_event=cancelled)
+        assert not effective_pass(result)
+        assert result.error_type and result.error_type != "EnvironmentCleanupError"
+        if cancel:
+            assert result.error_type == "ExecutionCancelled"
+        else:
+            assert result.cleanup_status == "unverified"
+        from agentguard.reporting.diagnosis import execution
+        errors = execution(result.model_dump(mode="json"))["errors"]
+        assert errors[0]["category"] == "execution"
+        if not cancel:
+            assert errors[1]["category"] == "cleanup"

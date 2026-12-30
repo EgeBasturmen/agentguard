@@ -56,6 +56,11 @@ def test_canonical_comparison_upload_preserves_decimal_and_identity(reports_ui):
     payload=dict(name='canonical.json',mimeType='application/json',buffer=json.dumps(s._synthetic_private_report).encode())
     page.locator('#baseline-file').set_input_files(payload);page.locator('#candidate-file').set_input_files(payload)
     page.locator('#compare button').click();expect(page.locator('#comparison')).to_contain_text('ALLOW')
+    region = page.get_by_role("region",name="Karşılaştırma gerekçesi")
+    expect(region).to_contain_text("Araç çağrıları tam karşılaştırılamadı")
+    expect(region).to_contain_text("ALLOW, araç kullanımının aynı olduğunu göstermez.")
+    expect(region.locator(".decision-stat").nth(2)).to_contain_text("Yeterli")
+    expect(region.locator("h3")).not_to_contain_text("Sonuç doğrulanamadı")
 
 @pytest.mark.parametrize('transition',['logout','project'])
 def test_report_response_cannot_cross_authenticated_context(reports_ui,transition):
@@ -197,3 +202,100 @@ def test_late_report_error_cannot_pollute_new_context(reports_ui,transition):
     page.evaluate('()=>new Promise(resolve=>requestAnimationFrame(resolve))');expect(page.locator('#status')).to_have_text('')
 
 from scripts.workspace_ui_support import view
+
+@pytest.mark.parametrize("width", [360, 390, 768, 1440])
+def test_decision_summary_keyboard_scope_and_safe_evidence(reports_ui, width):
+    from playwright.sync_api import expect
+    page, service, token, project, job, _, _ = reports_ui
+    page.set_viewport_size({"width":width, "height":900})
+    page.locator('#runs article[data-run="'+job["id"]+'"]').get_by_role(
+        "button", name="Raporu görüntüle / indir", exact=True).click()
+    region = page.get_by_role("region", name="Test gerekçesi")
+    expect(region).to_contain_text("Tanımlanan kontroller geçti")
+    expect(region).to_contain_text("Yayın yetkisi vermez")
+    focus = region.locator("summary").first
+    focus.focus()
+    page.keyboard.press("Enter")
+    assert focus.evaluate("s=>s.parentElement.open && getComputedStyle(s).outlineStyle !== 'none'")
+    assert not page.evaluate("document.documentElement.scrollWidth>innerWidth")
+    data = service.execution_report(token, project, job["id"])
+    data["cases"][0]["diagnosis"]["issues"] = [dict(
+        category="unknown", title="<img src=x onerror=alert(1)>"+"x"*300,
+        action="Review", expected="—", observed="—", reference="assertions.1", code="unknown")]
+    page.evaluate("r=>AGReports.report(document.querySelector('#evidence'),r)", data)
+    expect(region).to_contain_text("<img")
+    expect(region.locator("img")).to_have_count(0)
+    assert not page.evaluate("document.documentElement.scrollWidth>innerWidth")
+
+
+@pytest.mark.parametrize("transition", ["project", "logout"])
+def test_late_diagnosis_cannot_reappear_after_switch(reports_ui, transition):
+    from playwright.sync_api import expect
+    page, service, token, project, job, _, _ = reports_ui
+    held = []
+    page.route("**/runs/"+job["id"]+"/report", lambda route:held.append(route))
+    page.locator('#runs article[data-run="'+job["id"]+'"]').get_by_role(
+        "button", name="Raporu görüntüle / indir", exact=True).click()
+    page.wait_for_function('()=>document.querySelector("#report-status").textContent.includes("yükleniyor")')
+    assert len(held) == 1
+    response = held[0].fetch()
+    assert response.json()["cases"][0]["diagnosis"]["version"] == "diagnosis-v1"
+    if transition == "logout":
+        page.locator("#logout").click()
+    else:
+        other = service.create_project(token, "Other")["id"]
+        page.locator("#projects").evaluate("""(s,id)=>{
+            s.add(new Option('Other',id));s.value=id;s.dispatchEvent(new Event('change',{bubbles:true}));
+        }""",other)
+        expect(page.locator("#connections option")).to_have_count(0)
+    held[0].fulfill(response=response)
+    expect(page.locator("#evidence")).to_have_text("")
+    expect(page.locator(".diagnosis")).to_have_count(0)
+
+
+@pytest.mark.parametrize("width", [360, 390, 768, 1440])
+def test_decision_clarity_separates_checks_and_no_side_effects(reports_ui, width):
+    from playwright.sync_api import expect
+    from agentguard.reporting.diagnosis import comparison as explain, execution
+    from agentguard.regression.comparator import RegressionComparator
+    from test_pv03b import run_case, ToolDeadlineError
+    import runpy
+
+    page, service, token, project, job, _, _ = reports_ui
+    page.set_viewport_size({"width":width, "height":900})
+    private = "PRIVATE_CANARY"
+    data = service.execution_report(token, project, job["id"])
+    member = data["cases"][0]
+    member["tools"] = [{"name":private,"sequence":1}]
+    member["expected_state"] = [{"path":private}]
+    member["diagnosis"] = execution(run_case(ToolDeadlineError, True).model_dump(mode="json"))
+    member["outcome"] = data["outcome"] = "ERROR"
+    data["gate_decision"] = "BLOCK"
+    page.evaluate("r=>AGReports.report(document.querySelector('#evidence'),r)", data)
+    text = page.locator("#evidence").text_content()
+    assert private not in text and "Teslim edildi" in text and "Hata bildirildi" in text
+    assert text.index("İlk hata") < text.index("Sonraki hata") and "Son durumu okuma" in text
+    comparison(page)
+    bench = runpy.run_path(str(Path(__file__).resolve().parents[1]/"benchmarks/pv03a3/score.py"))
+    rows = []
+    for key in ("D02", "D03"):
+        example = next(row for row in bench["data"]() if row[0] == key)
+        before, after = bench["inputs"](example)
+        pair = RegressionComparator().compare("a", before, "b", after, _variation=bench["rule"](example[3])).model_dump(mode="json")
+        rows.append(dict(evidence=pair["evidence"], diagnosis=explain(pair),
+                         findings=[dict(finding_type="difference",message=private)]))
+    posts = []
+    page.on("request",lambda req: posts.append(req.method) if req.method=="POST" else None)
+    page.evaluate("r=>AGReports.comparison(document.querySelector('#comparison'),r)",
+                  dict(findings=rows,decision=dict(gate_decision="BLOCK"),summary=dict(new_assertion_failures=0)))
+    region = page.get_by_role("region",name="Karşılaştırma gerekçesi")
+    stats = region.locator(".decision-stat")
+    for i, label in enumerate(("Geçti","İhlal edildi","Yeterli","BLOCK")):
+        expect(stats.nth(i)).to_contain_text(label)
+    expect(region).to_contain_text("Senaryo 2")
+    expect(region).to_contain_text("2. çağrı")
+    assert private not in page.locator("#comparison").text_content()
+    region.get_by_role("button",name="Politika ve kapsamı gör").press("Enter")
+    assert region.locator("summary:focus").evaluate("s=>s.parentElement.open")
+    assert not page.evaluate("document.documentElement.scrollWidth>innerWidth")
+    assert not posts

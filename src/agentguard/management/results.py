@@ -54,6 +54,9 @@ class Results:
                     row["findings"] = [dict(finding_type=f["finding_type"], severity=f["severity"],
                                            key="variation:v3" if version=="bound-variations-v3" else "variation:v2", message="See the bound evidence assessment.")
                                        for f in row["findings"]]
+            from agentguard.reporting.diagnosis import comparison as explain
+            for row, original in zip(findings, comparison.comparisons, strict=True):
+                row["diagnosis"] = explain(original["comparison"])
             changes=[f for row in findings for f in row['findings']]
             unchanged=0
             for row in comparison.comparisons:

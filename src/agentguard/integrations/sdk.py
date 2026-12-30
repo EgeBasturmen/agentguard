@@ -103,6 +103,15 @@ class IntegrationRunner:
             required_capabilities=sorted(required_capabilities))
         fingerprint=hashlib.sha256(canonical_json(manifest).encode()).hexdigest()
         manifest['fingerprint']=fingerprint
+        def observation_error(kind, message, stage):
+            from agentguard.core.trace import TraceEvent
+            result.passed = False
+            result.status = "error"
+            result.integration_status = "unverified"
+            if result.error_type is None:
+                result.error_type, result.error_message, result.error_stage = kind, message, stage
+            result.traces.append(TraceEvent(event_type="error", payload={"stage": stage, "error_type": kind}))
+
         result=None;provisioned=False
         deadline=time.monotonic()+policy.timeout_seconds
         try:
@@ -153,13 +162,16 @@ class IntegrationRunner:
                 inspection=environment.inspect_completion()
                 result.coverage_gaps.extend(inspection['coverage_gaps'])
                 if not inspection['complete']:
-                    result.passed=False;result.status='error';result.error_type='UnobservedDelayedEffects'
-                    result.error_message='Pending declared effects remain outside the observed virtual-time window.'
-                    result.error_stage='evaluation';result.integration_status='unverified'
+                    observation_error('UnobservedDelayedEffects',
+                                      'Pending declared effects remain outside the observed virtual-time window.',
+                                      'evaluation')
             if observation_sink is not None:observation_sink(deepcopy(environment.snapshot()))
         except Exception as exc:
-            result=RunResult(scenario_name=scenario.name,passed=False,status='error',error_stage='provision',
-                error_type=type(exc).__name__,error_message=str(exc),integration_status='unverified')
+            if result is None:
+                result=RunResult(scenario_name=scenario.name,passed=False,status='error',error_stage='provision',
+                    error_type=type(exc).__name__,error_message=str(exc),integration_status='unverified')
+            else:
+                observation_error(type(exc).__name__, str(exc), 'snapshot')
         finally:
             try: cleanup=environment.cleanup()
             except Exception: cleanup='unverified'

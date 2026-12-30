@@ -480,10 +480,11 @@
       "name": "Test Sufficiency",
       "status": "PARTIALLY_IMPLEMENTED",
       "subscope": {
-        "revision_bound_readout": "IMPLEMENTED_VERIFIED"
+        "revision_bound_readout": "IMPLEMENTED_VERIFIED",
+        "decision_presentation": "PARTIALLY_IMPLEMENTED"
       },
       "value": "Eksik kontrolü koşmadan fark etmek",
-      "implementation": "PV-03A sürüme bağlı salt okunur kontrol ve destek açıklaması PV-03A3 · Hedef kontrolü tanımsızsa farkın sınırı raporda gösterilir.",
+      "implementation": "PV-03A sürüme bağlı salt okunur kontrol ve destek açıklaması PV-03A3 · Hedef kontrolü tanımsızsa farkın sınırı raporda gösterilir. PV-03B · Kontrol kapsamı ve çalışma sonucu ayrı. Gizli gereksinim çıkarılmaz.",
       "limits": "Gizli gereksinim ve gerçek iz yeterliliği ispatlanmaz",
       "roadmap": "PV-03A",
       "ag": [
@@ -507,11 +508,13 @@
       "source": [
         "src/agentguard/evaluation/coverage.py",
         "src/agentguard/management/authoring.py",
-        "src/agentguard/regression/variations.py"
+        "src/agentguard/regression/variations.py",
+        "src/agentguard/reporting/diagnosis.py"
       ],
       "tests": [
         "tests/test_pv03_coverage.py",
-        "tests/test_pv03a3.py"
+        "tests/test_pv03a3.py",
+        "tests/test_pv03b.py"
       ],
       "benchmark": "benchmarks/pv03a/results.json",
       "missing": "Gerçek görev bazında yeterlilik ve takip",
@@ -606,10 +609,11 @@
       "name": "Behavioral Verification",
       "status": "PARTIALLY_IMPLEMENTED",
       "subscope": {
-        "ordered_arguments": "PARTIALLY_IMPLEMENTED"
+        "ordered_arguments": "PARTIALLY_IMPLEMENTED",
+        "decision_presentation": "PARTIALLY_IMPLEMENTED"
       },
       "value": "Doğru eylem ve hedefi kontrol etmek",
-      "implementation": "Çıktı, durum, araç ve zaman kontrolleri. Açık sıralı seçiciler için yerel ordered_calls_v1 doğrulaması. PV-03A3 · Sürümler arası tipli hedef ve işlem kilidi.",
+      "implementation": "Çıktı, durum, araç ve zaman kontrolleri. Açık sıralı seçiciler için yerel ordered_calls_v1 doğrulaması. PV-03A3 · Sürümler arası tipli hedef ve işlem kilidi. PV-03B · Sıra adımı ve çağrı kaydı yalnız bağlanabildiğinde gösterilir.",
       "limits": "Yanlış veya eksik kuralı motor bilemez",
       "roadmap": "PV-01",
       "ag": [
@@ -633,14 +637,16 @@
         "src/agentguard/evaluation/registry.py",
         "src/agentguard/evaluation/specs.py",
         "src/agentguard/evaluation/ordered.py",
-        "src/agentguard/regression/variations.py"
+        "src/agentguard/regression/variations.py",
+        "src/agentguard/reporting/diagnosis.py"
       ],
       "tests": [
         "tests/test_phase5_evaluation.py",
         "tests/test_pv02_sufficiency.py",
         "tests/test_pv03a2.py",
         "tests/test_pv03a2_docker.py",
-        "tests/test_pv03a3.py"
+        "tests/test_pv03a3.py",
+        "tests/test_pv03b.py"
       ],
       "benchmark": "benchmarks/pv01/results.json",
       "missing": "Kısmi sonuç ve müdahale kanıtı, oturumlar arası sıra",
@@ -725,10 +731,11 @@
       "name": "Regression Intelligence",
       "status": "PARTIALLY_IMPLEMENTED",
       "subscope": {
-        "explicit_v2_variations": "IMPLEMENTED_VERIFIED"
+        "explicit_v2_variations": "IMPLEMENTED_VERIFIED",
+        "decision_presentation": "PARTIALLY_IMPLEMENTED"
       },
       "value": "Yeni sürümde istenmeyen farkı ayırmak",
-      "implementation": "Sabit test paketi, yetkili varyasyon, kanıt yeterliliği ve ayrı release kapısı PV-03A3 · V3 hedef kilidi ve sınırlandırılmış ek okuma.",
+      "implementation": "Sabit test paketi, yetkili varyasyon, kanıt yeterliliği ve ayrı release kapısı PV-03A3 · V3 hedef kilidi ve sınırlandırılmış ek okuma. PV-03B · Karar, kanıt, ham fark ve izinli varyasyon ayrı gösterilir.",
       "limits": "Yanlış politika, yetersiz oracle ve tek vaka kuralı",
       "roadmap": "PV-02A/B/C1/C2",
       "ag": [
@@ -756,12 +763,14 @@
         "src/agentguard/regression/variations.py",
         "src/agentguard/regression/sufficiency.py",
         "src/agentguard/regression/gate.py",
-        "src/agentguard/regression/repro.py"
+        "src/agentguard/regression/repro.py",
+        "src/agentguard/reporting/diagnosis.py"
       ],
       "tests": [
         "tests/test_pv02_variations.py",
         "tests/test_phase6_gate.py",
-        "tests/test_pv03a3.py"
+        "tests/test_pv03a3.py",
+        "tests/test_pv03b.py"
       ],
       "benchmark": "benchmarks/pv02c2/results.json",
       "missing": "Uygun politika yardımı, sürüm farkının açıklaması",
@@ -841,11 +850,11 @@
       "name": "AI Root Cause Analysis",
       "status": "NOT_IMPLEMENTED",
       "subscope": {
-        "deterministic_guidance": "DESIGN_ONLY",
+        "deterministic_guidance": "PARTIALLY_IMPLEMENTED",
         "advanced_ai": "NOT_IMPLEMENTED"
       },
       "value": "Nereden araştıracağını görmek",
-      "implementation": "Rapor ve çağrı farkları girdi olabilir",
+      "implementation": "Rapor ve çağrı farkları girdi olabilir PV-03B · Birincil hata, sonraki hatalar ve aşama için deterministik açıklama. Yapay zekâ ile neden çıkarımı yok.",
       "limits": "Bağlı nedensel analiz yok",
       "roadmap": "S3-05",
       "ag": [
@@ -859,11 +868,13 @@
       ],
       "source": [
         "src/agentguard/management/execution_reports.py",
-        "src/agentguard/regression/calls.py"
+        "src/agentguard/regression/calls.py",
+        "src/agentguard/reporting/diagnosis.py"
       ],
       "tests": [
         "tests/test_s3_reports.py",
-        "tests/test_pv02_calls.py"
+        "tests/test_pv02_calls.py",
+        "tests/test_pv03b.py"
       ],
       "benchmark": null,
       "missing": "Adım, önceki fark, alternatif hipotez ve düzeltme deneyi",
@@ -908,11 +919,11 @@
       "name": "AI Fix Recommendations",
       "status": "NOT_IMPLEMENTED",
       "subscope": {
-        "deterministic_guidance": "DESIGN_ONLY",
+        "deterministic_guidance": "PARTIALLY_IMPLEMENTED",
         "advanced_ai": "NOT_IMPLEMENTED"
       },
       "value": "Düzeltmeyi tekrar sınamak",
-      "implementation": "Mevcut geri bildirim ve retest yolu kullanılabilir",
+      "implementation": "Mevcut geri bildirim ve retest yolu kullanılabilir PV-03B · Kanıta göre inceleme adımı sunulur. Düzeltme veya otomatik tekrar yapılmaz.",
       "limits": "Kod, prompt veya PR önerisi yok",
       "roadmap": "Phase 7",
       "ag": [
@@ -926,11 +937,13 @@
       ],
       "source": [
         "src/agentguard/management/pilot.py",
-        "src/agentguard/management/execution_reports.py"
+        "src/agentguard/management/execution_reports.py",
+        "src/agentguard/reporting/diagnosis.py"
       ],
       "tests": [
         "tests/test_phase7_pilot.py",
-        "tests/test_s3_reports.py"
+        "tests/test_s3_reports.py",
+        "tests/test_pv03b.py"
       ],
       "benchmark": null,
       "missing": "Kanıtlı yapılandırma önerisi ve doğrulama",
@@ -1339,10 +1352,11 @@
       "name": "Automation First UX",
       "status": "PARTIALLY_IMPLEMENTED",
       "subscope": {
-        "runner_owned_observation": "DESIGN_ONLY"
+        "runner_owned_observation": "DESIGN_ONLY",
+        "decision_presentation": "PARTIALLY_IMPLEMENTED"
       },
       "value": "İlk kıyası uzman olmadan anlayabilmek",
-      "implementation": "Sihirbaz, runner komutu, yapılandırılmış inceleme, grafik, rapor ve seçim PV-03A3 · Onaylı fixture seçimi ve açık sürüm onayı.",
+      "implementation": "Sihirbaz, runner komutu, yapılandırılmış inceleme, grafik, rapor ve seçim PV-03A3 · Onaylı fixture seçimi ve açık sürüm onayı. PV-03B · Seçili raporda kimlik girişi olmadan teşhis. Özel kıyas aktarımı açık onay gerektirir.",
       "limits": "Özel dosya ve ilk kurulum manuel, iki dil eşliği kanıtlanmadı",
       "roadmap": "S3-01–06, S4-06",
       "ag": [
@@ -1368,13 +1382,15 @@
       "source": [
         "src/agentguard/management/web/app.js",
         "src/agentguard/management/web/discovery.js",
-        "src/agentguard/management/web/authoring.js"
+        "src/agentguard/management/web/authoring.js",
+        "src/agentguard/reporting/diagnosis.py"
       ],
       "tests": [
         "tests/test_s3_workspace.py",
         "tests/test_s4_dashboard.py",
         "tests/test_s3_review.py",
-        "scripts/test_s3_review_ui.py"
+        "scripts/test_s3_review_ui.py",
+        "tests/test_pv03b.py"
       ],
       "benchmark": "benchmarks/pv02c2/README.md",
       "missing": "Bağlam taşıma, güvenli aktarım, eylem dili, erişilebilirlik ve yerelleştirme",

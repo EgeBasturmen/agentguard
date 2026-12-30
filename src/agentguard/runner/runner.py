@@ -51,9 +51,12 @@ class ScenarioRunner:
         def record_error(exc: Exception, stage: str) -> None:
             result.status = "error"
             result.passed = False
-            result.error_type = type(exc).__name__
-            result.error_message = str(exc)
-            result.error_stage = stage
+            # Preserve the first failure. Subsequent failures stay ordered in
+            # the existing trace, without changing the serialized result schema.
+            if result.error_type is None:
+                result.error_type = type(exc).__name__
+                result.error_message = str(exc)
+                result.error_stage = stage
             tracer.emit("error", payload={
                 "stage": stage,
                 "error_type": type(exc).__name__,

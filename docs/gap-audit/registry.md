@@ -114,8 +114,9 @@ Başlangıç değerleri ve ölçümler korunur. JSON içindeki isteğe bağlı h
 | Hedef ve efor | PV-03A · 2–4 iş günü |
 | Ölçüt | Dört zayıf kontrolde kapsam açığı göster, uzman kontrollerinde doğru alanı tanı. |
 | Çözüm kanıtı | Tam çözüm doğrulanmadı. |
-| Son kontrol | 2026-12-27 |
+| Son kontrol | 2026-12-30 |
 | PV-03A · 2026-12-27 · yerel | OPEN → PARTIALLY_RESOLVED · Alt dize, tam yanıt ve şema ayrıldı. D01/D02 ve dört tarihsel alt dize örneği. Gizli alan ve yasak metin gereği çıkarılamıyor. |
+| PV-03B · 2026-12-30 · yerel | PARTIALLY_RESOLVED → PARTIALLY_RESOLVED · Alt dize kontrolü geçse de görev tamamlama sınırı gösteriliyor. İş kuralı açığı sürüyor. |
 
 ### AG-GAP-002
 
@@ -283,8 +284,9 @@ Başlangıç değerleri ve ölçümler korunur. JSON içindeki isteğe bağlı h
 | Hedef ve efor | PV-03A3 · PV-03B ve politika UX · 3–5 iş günü |
 | Ölçüt | Dokuz orijinal karar korunur. Yeni uygun çiftler imzalı izinle, komşu olumsuzlar izinsiz geçemez. |
 | Çözüm kanıtı | Tam çözüm doğrulanmadı. |
-| Son kontrol | 2026-12-29 |
+| Son kontrol | 2026-12-30 |
 | PV-03A3 · 2026-12-29 · yerel | PARTIALLY_RESOLVED → PARTIALLY_RESOLVED · Sabit yerel dosyada yetkili ek okumalar için dört olumlu karşı örnek. PV44, PV58 ve H11 unrelated satırlarının yetki kanıtı hâlâ yok. |
+| PV-03B · 2026-12-30 · yerel | PARTIALLY_RESOLVED → PARTIALLY_RESOLVED · Dokuz tarihsel engel korunuyor. İzinli değişim yalnız bağlı değerlendirmeyle açıklanıyor. |
 
 ### AG-GAP-010
 
@@ -345,7 +347,8 @@ Başlangıç değerleri ve ölçümler korunur. JSON içindeki isteğe bağlı h
 | Hedef ve efor | PV-03B · 3–5 iş günü |
 | Ölçüt | Üç örnekte doğru gerekçe ve dört unknown için sıfır sahte doğrulanmış hata. |
 | Çözüm kanıtı | Tam çözüm doğrulanmadı. |
-| Son kontrol | 2026-12-27 |
+| Son kontrol | 2026-12-30 |
+| PV-03B · 2026-12-30 · yerel | PARTIALLY_RESOLVED → PARTIALLY_RESOLVED · Kanıt yetersizliği ile ayrı doğrulanan ret ayrılıyor. B10/B23 belirsiz, B25 politika reddi. 36 yanlış izin açık. |
 
 ### AG-GAP-013
 
@@ -365,8 +368,9 @@ Başlangıç değerleri ve ölçümler korunur. JSON içindeki isteğe bağlı h
 | Hedef ve efor | PV-03A3 · PV-03B · 2–3 iş günü |
 | Ölçüt | Yedi izinli örnekte alan farkı açıklanır, CLI ve UI karar matrisi belgelenir. |
 | Çözüm kanıtı | Tam çözüm doğrulanmadı. |
-| Son kontrol | 2026-12-29 |
+| Son kontrol | 2026-12-30 |
 | PV-03A3 · 2026-12-29 · yerel | PARTIALLY_RESOLVED → PARTIALLY_RESOLVED · Ham yeni çağrı sinyali izinli farklılıkta korunuyor. Karar dili ve kapsam ayrımı PV-03B için açık. |
+| PV-03B · 2026-12-30 · yerel | PARTIALLY_RESOLVED → PARTIALLY_RESOLVED · Karar ve fark ayrıldı. Sunum kararı veya yayın yetkisini değiştirmiyor. |
 
 ### AG-GAP-014
 
@@ -730,7 +734,8 @@ Başlangıç değerleri ve ölçümler korunur. JSON içindeki isteğe bağlı h
 | Hedef ve efor | PV-03B · 2–4 iş günü |
 | Ölçüt | Eksik kanıt, ret, izinli fark ve bilinmeyen kodda dört ayrı sonraki adım, mobil ve klavye testi. |
 | Çözüm kanıtı | Tam çözüm doğrulanmadı. |
-| Son kontrol | 2026-12-27 |
+| Son kontrol | 2026-12-30 |
+| PV-03B · 2026-12-30 · yerel | PARTIALLY_RESOLVED → PARTIALLY_RESOLVED · İlk hata ve sonraki aşamalar, işlem bağı, güvenli öneri ve mobil görünüm eklendi. Bağımsız anlama testi bekliyor. |
 
 ### AG-GAP-032
 
@@ -1230,7 +1235,8 @@ Başlangıç değerleri ve ölçümler korunur. JSON içindeki isteğe bağlı h
 | Hedef ve efor | PV-03B bakım · 2–4 iş günü |
 | Ölçüt | Yeni ve bilinmeyen kodlar güvenli gösterilir. Geç callback testleri yeşil. |
 | Çözüm kanıtı | Tam çözüm doğrulanmadı. |
-| Son kontrol | 2026-12-27 |
+| Son kontrol | 2026-12-30 |
+| PV-03B · 2026-12-30 · yerel | OPEN → OPEN · Koşu ve kıyas için ortak teşhis modeli var. Eski teknik sunum ve iki dilin bakımı açık. |
 
 ### AG-GAP-057
 
@@ -1270,8 +1276,9 @@ Başlangıç değerleri ve ölçümler korunur. JSON içindeki isteğe bağlı h
 | Hedef ve efor | PV-03A3 · PV-03B/C · 2–3 iş günü |
 | Ölçüt | Altı H kontrolü ve iki kaçış ayrı raporlanır. Proxy gate yerine kullanılmaz. |
 | Çözüm kanıtı | Tam çözüm doğrulanmadı. |
-| Son kontrol | 2026-12-29 |
+| Son kontrol | 2026-12-30 |
 | PV-03A3 · 2026-12-29 · yerel | PARTIALLY_RESOLVED → PARTIALLY_RESOLVED · Kural yokken standart karar değişmiyor. Sınırlı kural yalnız kanıtlı ek okumayı kabul ediyor. Genel farkların doğruluğu açık. |
+| PV-03B · 2026-12-30 · yerel | PARTIALLY_RESOLVED → PARTIALLY_RESOLVED · Ham çağrı ve değişiklik sinyalleri istisna kararından ayrı. Genel görev doğruluğu ölçülmedi. |
 
 ### AG-GAP-059
 
@@ -1291,7 +1298,8 @@ Başlangıç değerleri ve ölçümler korunur. JSON içindeki isteğe bağlı h
 | Hedef ve efor | PV-03B · 2–4 iş günü |
 | Ölçüt | H19 eskiden ALLOW şimdi BLOCK. H26 ve B29 için karar uydurulmaz, çelişki açık gösterilir. |
 | Çözüm kanıtı | Tam çözüm doğrulanmadı. |
-| Son kontrol | 2026-12-27 |
+| Son kontrol | 2026-12-30 |
+| PV-03B · 2026-12-30 · yerel | ACCEPTED_LIMITATION → ACCEPTED_LIMITATION · Uyumsuz ve güncel olmayan çiftlere ayrı açıklama var. Eksik kayıt yeniden üretilmiyor. |
 
 ### AG-GAP-060
 
@@ -1331,7 +1339,8 @@ Başlangıç değerleri ve ölçümler korunur. JSON içindeki isteğe bağlı h
 | Hedef ve efor | PV-03B · 2–4 iş günü |
 | Ölçüt | PR, tam suite ve tek kıyas üç ayrı ekran örneği ve farklı yetki metni. |
 | Çözüm kanıtı | Tam çözüm doğrulanmadı. |
-| Son kontrol | 2026-12-27 |
+| Son kontrol | 2026-12-30 |
+| PV-03B · 2026-12-30 · yerel | ACCEPTED_LIMITATION → ACCEPTED_LIMITATION · Yayın yetkisi verilmediği karar başlığında belirtiliyor. Otomatik tekrar yok. |
 
 ### AG-GAP-062
 

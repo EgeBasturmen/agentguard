@@ -71,6 +71,9 @@ def test_approved_extra_read_and_target_lock(tmp_path, prior_read):
             evidence = result["findings"][0]["evidence"]
             assert result["decision"]["gate_decision"] == ("ALLOW" if version=="extra" else "BLOCK"), evidence
             assert evidence["behavior"] == ("allowed_variation" if version=="extra" else "confirmed_violation"), evidence["reasons"]
+            diagnosis = result["findings"][0]["diagnosis"]
+            assert not diagnosis["authorizes_release"]
+            assert diagnosis["issues"][0]["code"] == ("allowed_variation" if version=="extra" else "auxiliary_scope")
             if version=="extra" and not prior_read:
                 assert any(f["finding_type"]=="new_tool_call" and f["severity"]=="info"
                            for f in result["findings"][0]["findings"])

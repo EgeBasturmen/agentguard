@@ -120,3 +120,7 @@ Harfler satış sözü veya takvim değildir. Her satır öncekinin güvenlik ko
 5. Yalnız değişen satırları güncelleyin. README ileri sıra ve vizyonu, capabilities.json yetenek durumunu, delivery.md bağımlılıkları, support.md kullanım sınırlarını, quality.md ölçüm ve AI değerlendirmesini taşır. AG-CAP kimlikleri kalıcıdır, yeni kayıt sıradaki kullanılmamış numarayı alır. Çift yönlü paket ve kaynak bağlarını doğrulayın. Yeni takip sistemi gerekmiyor.
 
 **29 Aralık ek kararı.** [PV-03A3](../pv-03a3-bound-operations.md) P0 olarak A2 ile B karar sunumu arasına alındı. Yukarıdaki tarihsel süreler A3 eklenmeden önceki tahminlerdir. A3 için ayrı 7–11 odaklı gün planlandı. Dış doğrulama ve diğer paketler için onay anlamına gelmez.
+
+### PV-03B · Karar açıklaması
+
+[Kanıtla bağlı deterministik teşhis](../../benchmarks/pv03b/README.md) AG-CAP-009, 011, 013, 015, 016 ve 024 için sınırlı yerel işlevdir. Rapor, çalıştırma ve kontrol kapsamını, kanıt eksikliğini, ilk hatayı ve sonraki inceleme adımını ayırır. Karar kuralları ve tarihsel kaçışlar korunur. İleri yapay zekâ teşhisi ve otomatik düzeltme yoktur.

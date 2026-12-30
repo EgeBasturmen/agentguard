@@ -51,6 +51,8 @@ def export_html(
     result: RunResult,
     destination: Path,
     agent_name: str,
+    *,
+    private_local: bool = False,
 ) -> Path:
     destination = Path(destination)
     destination.parent.mkdir(parents=True, exist_ok=True)
@@ -62,13 +64,23 @@ def export_html(
     passed = effective_pass(result)
     verdict = "PASS" if passed else "FAIL"
     badge = "pass" if passed else "fail"
+    from agentguard.reporting.diagnosis import execution
+    view = execution(result.model_dump(mode="json"))
+    local_details = ""
+    if private_local and result.evaluation_error_message:
+        local_details = ("<details><summary>Private local evaluation details</summary><pre>"
+                         + esc(result.evaluation_error_message) + "</pre></details>")
+    explanations = "".join(
+        f"<p>{esc(issue['reference'])} · {esc(issue['title'])} · {esc(issue['action'])}</p>"
+        for issue in view["errors"] + view["issues"]
+    )
 
     assertions = "".join(
         f"<tr>"
         f"<td><span class='{'pass' if a.passed else 'fail'}'>"
         f"{'PASS' if a.passed else 'FAIL'}</span></td>"
         f"<td>{esc(a.name)}</td>"
-        f"<td>{esc(a.message or '—')}</td>"
+        f"<td>{esc((a.message or '—') if not result.error_type else 'Withheld')}</td>"
         f"</tr>"
         for a in result.assertions
     ) or "<tr><td colspan='3'>No assertions recorded</td></tr>"
@@ -89,7 +101,7 @@ def export_html(
         f"<td>{esc(t.event_type)}</td>"
         f"<td>{esc(t.tool_name or '—')}</td>"
         f"<td><code>"
-        f"{esc(json.dumps(t.payload, ensure_ascii=False, default=str))}"
+        f"{esc(json.dumps(t.payload, ensure_ascii=False, default=str) if t.event_type != 'error' else 'Withheld')}"
         f"</code></td>"
         f"</tr>"
         for t in result.traces
@@ -277,15 +289,9 @@ AI agent behavioral testing · Local execution report
 
 <div class="card">
     <h2>Run errors ({esc(result.error_stage or 'none')})</h2>
-    <p>
-        {esc(result.error_type or 'None')}:
-        {esc(result.error_message or '—')}
-    </p>
-    <h2>Evaluation errors</h2>
-    <p>
-        {esc(result.evaluation_error_type or 'None')}:
-        {esc(result.evaluation_error_message or '—')}
-    </p>
+    {explanations}
+    {local_details}
+    <p>Configured checks only. No release authorization.</p>
 </div>
 
 <p class="note">

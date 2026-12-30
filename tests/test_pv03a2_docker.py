@@ -54,10 +54,17 @@ def test_ordered_frozen_read_cannot_be_waived(tmp_path):
             receipt = private.run_once()
             assert receipt["cleanup_status"] == "verified"
             assert receipt["gate_decision"] == ("ALLOW" if version == "base" else "BLOCK")
+            public = api.request(path+"/runs/"+job["id"]+"/report")
+            diagnosis = public["cases"][0]["diagnosis"]
+            assert "canary.txt" not in json.dumps(diagnosis)
             report = json.loads((tmp_path/"cache"/project/(job["id"]+".json")).read_text())
             if version == "base":
                 baseline, first = report, job
                 continue
+            issue = next(x for x in diagnosis["issues"] if x["code"] in ("wrong_order", "extra_call"))
+            assert issue["code"] == ("wrong_order" if version == "reverse" else "extra_call")
+            if version == "reverse":
+                assert issue["step"] == issue["sequence"] == 1
             result = api.request(path+"/compare", dict(baseline_job=first["id"], baseline_report=baseline,
                                  candidate_job=job["id"], candidate_report=report))
             evidence = result["findings"][0]["evidence"]

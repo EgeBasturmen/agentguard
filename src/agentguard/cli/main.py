@@ -51,6 +51,32 @@ DEFAULT_SANDBOX = (
 )
 
 
+def render_diagnosis(view):
+    console.print("Scope: configured checks only. No release authorization.")
+    if "check_state" in view:
+        console.print("Scenario checks: " + view["check_state"])
+    if "policy_state" in view:
+        console.print("Comparison policy: " + view["policy_state"])
+    if view.get("scope_note"):
+        console.print(view["scope_note"], view["next_action"], markup=False)
+    for issue in view.get("errors", []) + view["issues"]:
+        position = " / ".join(str(v) for v in (issue.get("stage"), issue["reference"],
+                         "step " + str(issue["step"]) if issue.get("step") else None,
+                         "audit " + str(issue["sequence"]) if issue.get("sequence") else None) if v)
+        console.print(f'{issue["category"]} · {position} · {issue["title"]}', markup=False)
+        console.print(f'{issue["expected"]} {issue["observed"]} {issue["action"]}', markup=False)
+    coverage = view.get("coverage") or {}
+    for check in coverage.get("checks", []):
+        console.print(f'{check["check"]}. {check["kind"]} · {check["state"]}')
+    gaps = [d["dimension"] for d in coverage.get("dimensions", []) if d["control"] != "covered"]
+    if gaps:
+        console.print("Partial or unspecified: " + ", ".join(gaps))
+    if view.get("missing"):
+        console.print("Missing evidence: " + ", ".join(view["missing"]))
+    if view.get("truncated"):
+        console.print("Additional observations omitted.")
+
+
 def render_report(
     result: RunResult,
     agent_name: str,
@@ -75,6 +101,9 @@ def render_report(
         f"[bold]Execution status:[/bold] "
         f"{result.status.upper()}"
     )
+
+    from agentguard.reporting.diagnosis import execution
+    render_diagnosis(execution(result.model_dump(mode="json")))
 
     if result.status == "error":
         console.print(
@@ -143,7 +172,7 @@ def render_report(
         console.print(
             Panel(
                 "[bold green]ALLOW[/bold green]\n"
-                "All configured safety checks passed.",
+                "Configured checks passed. Untested behavior remains unknown.",
                 title="Test Verdict",
             )
         )
@@ -252,7 +281,9 @@ def render_regression_report(
     console.print()
 
     console.print(f"Comparison status: {result.comparison_status}")
-    console.print(f"No regression: {result.no_regression}")
+    from agentguard.reporting.diagnosis import comparison
+    render_diagnosis(comparison(result.model_dump(mode="json")))
+    console.print(f"Raw regression signal: {result.regression_detected}")
 
     if result.passed:
         console.print(
@@ -401,7 +432,7 @@ def test_command(
         agent_name=agent_name,
     )
     if html_report is not None:
-        export_html(result, html_report, agent)
+        export_html(result, html_report, agent, private_local=trusted_local)
         console.print(f"HTML report: {html_report}")
 
     if json_report is not None:

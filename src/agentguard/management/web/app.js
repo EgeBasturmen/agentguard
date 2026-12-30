@@ -1,4 +1,11 @@
 'use strict';
+function focusDecision(host){
+ const panel=host.querySelector('.diagnosis');
+ if(panel&&panel.getClientRects().length){
+  panel.focus({preventScroll:true});
+  panel.scrollIntoView({block:'start'});
+ }
+}
 if(!window.AGWorkspace)throw Error('WORKSPACE_ASSET_UNVERIFIED');
 AGWorkspace.prepareShell();
 let workspaceData=null,overviewVersion=0,settingsVersion=0;
@@ -423,13 +430,13 @@ async function downloadRun(run,capture){
  const url=URL.createObjectURL(new Blob([JSON.stringify(view,null,2)],{type:'application/json'}));runState.download=url;downloadUrls.add(url);const a=node('a','Redacted JSON raporunu indir');a.href=url;a.download=run.id+'.json';el('evidence').append(a);a.click();
 }
 async function openRun(run){
- clearSelectedReport();runState.selected=run.id;runState.selectedDigest=reportIdentity(run);const capture={id:run.id,project,epoch:viewEpoch,detail:runState.detail};text(el('selected-run'),'Seçili koşu: '+run.id);text(el('report-status'),'Rapor yükleniyor…');
+ clearSelectedReport();runState.selected=run.id;runState.selectedDigest=reportIdentity(run);const capture={id:run.id,project,epoch:viewEpoch,detail:runState.detail};const selected=node('details');selected.append(node('summary','Seçili koşu · teknik kimlik'),node('span',run.id));el('selected-run').replaceChildren(selected);text(el('report-status'),'Rapor yükleniyor…');
  for(const article of el('runs').querySelectorAll('article[data-run]'))article.setAttribute('aria-current',String(article.dataset.run===run.id));
  try{
   if(runState.legacy){
    const grant=await api(path('artifacts/'+run.artifact.id+'/grant'),{});if(!reportCurrent(capture))return;const view=await api(path('artifacts/'+run.artifact.id)+'?grant='+encodeURIComponent(grant.grant));if(!reportCurrent(capture))return;if(view.job!==run.id)throw Error('REPORT_IDENTITY_UNVERIFIED');evidence(view);text(el('report-status'),'Legacy redacted rapor. Kanonik private evidence veya güncel release yetkisi değildir.');
   }else{
-   const value=await api(path('runs/'+run.id+'/report'));if(!reportCurrent(capture))return;if(value.schema_version!==1||value.id!==run.id||value.project!==capture.project||value.authorizes_release!==false||value.recomputable!==false||!window.AGReports)throw Error('REPORT_CONTRACT_UNVERIFIED');AGReports.report(el('evidence'),value);text(el('report-status'),'Seçili rapor yüklendi · tarihsel, sınırlı redacted kanıt.');
+   const value=await api(path('runs/'+run.id+'/report'));if(!reportCurrent(capture))return;if(value.schema_version!==1||value.id!==run.id||value.project!==capture.project||value.authorizes_release!==false||value.recomputable!==false||!window.AGReports)throw Error('REPORT_CONTRACT_UNVERIFIED');AGReports.report(el('evidence'),value);focusDecision(el('evidence'));text(el('report-status'),'Seçili rapor yüklendi. Proje gizleme kuralları uygulanır.');
   }
   if(!reportCurrent(capture))return;const download=node('button','Redacted sunum JSON’unu indir');download.type='button';download.addEventListener('click',action(()=>downloadRun(run,capture)));download.disabled=!(run.evidence?.artifact_id||run.artifact?.id);el('evidence').append(download);
  }catch(error){if(!reportCurrent(capture))return;if(reportCurrent(capture)){el('evidence').replaceChildren();text(el('report-status'),'Rapor doğrulanamadı veya erişilemiyor: '+String(error.message)+'. Başarı varsayılmadı.');}if(error.stale)return;throw error;}
@@ -597,7 +604,7 @@ el('compare').addEventListener('submit',action(async()=>{
   // Preserve numeric lexemes in the canonical files; do not stringify parsed evidence.
   const wire='{"baseline_job":'+JSON.stringify(capture.baseline)+',"candidate_job":'+JSON.stringify(capture.candidate)+',"baseline_report":'+before+',"candidate_report":'+after+'}';
   const result=await api(path('compare'),{},wire);if(!current())throw staleView();if(result.baseline!==capture.baseline||result.candidate!==capture.candidate||result.decision?.authorizes_release!==false||result.recomputable!==false)throw Error('COMPARISON_IDENTITY_UNVERIFIED');
-  if(!window.AGReports)throw Error('REPORT_ASSET_UNVERIFIED');AGReports.comparison(el('comparison'),result);
+  if(!window.AGReports)throw Error('REPORT_ASSET_UNVERIFIED');AGReports.comparison(el('comparison'),result);focusDecision(el('comparison'));
  }catch(error){if(!current())throw staleView();if(current())text(el('comparison'),'Karşılaştırma doğrulanamadı: '+error.message+'. Otomatik tekrar veya yeni execution yapılmadı.');throw error;}
  finally{if(capture.epoch===viewEpoch)button.disabled=false;}
 }));

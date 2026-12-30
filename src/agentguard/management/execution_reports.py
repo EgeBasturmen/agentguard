@@ -86,6 +86,7 @@ def _evaluator_summary(event):
 
 
 def project_case(member,declared,gate_case):
+    from agentguard.reporting.diagnosis import execution, public_error_type
     run=member.get('result');identity=dict(id=text(member.get('id')),revision=member.get('revision'),admission=text(member.get('admission')))
     if not isinstance(run,dict):return dict(**identity,observations_complete=False,outcome='not_executed' if run is None else 'unverified',assertions=[],evaluators=[],tools=[],net_mutations=[],mutation_journal=[],invocation=None,completion=None,policy='unknown',cleanup='unverified',failure_categories=['evidence_unverified'])
     manifest=run.get('run_manifest') if isinstance(run.get('run_manifest'),dict) else {};comparison=run.get('comparison_manifest') if isinstance(run.get('comparison_manifest'),dict) else {};sc=comparison.get('scenario') if isinstance(comparison.get('scenario'),dict) else {}
@@ -105,7 +106,7 @@ def project_case(member,declared,gate_case):
     if run.get('error_stage') is None and run.get('status')!='error' and run.get('policy_status')!='violation' and (any(a.get('passed') is False and str(a.get('name')) not in uncertain for a in (assertions or [])) or any(e.get('status')=='fail' for e in (evaluators or []))):categories.append('assertion_mismatch')
     if any(a.get('status')=='error' for a in audit or []):categories.append('tool_failure')
     if run.get('error_type') in {'ConnectionError','ConnectionRefusedError','ConnectionResetError','SSLError','URLError','RemoteDisconnected','IncompleteRead','RPCTransportError','RPCDeadlineError'}:categories.append('transport_error')
-    if run.get('error_type') in {'ExecutionTimeout','TimeoutError','BuildTimeout','ProcessLaunchTimeout','ProcessIPCTimeout'}:categories.append('timeout')
+    if run.get('error_type') in {'ExecutionTimeout','TimeoutError','BuildTimeout','ProcessLaunchTimeout','ProcessIPCTimeout','ToolDeadlineError'}:categories.append('timeout')
     outcome='unverified' if not complete or run.get('cleanup_status')=='unverified' and run.get('status')!='error' else 'passed' if gate_case.get('candidate_pass_rate')==1 and member.get('admission')=='approved' else 'error' if 'infrastructure_error' in categories else 'failed' if categories else 'unverified'
     checks=[]
     for a in (assertions or [])[:200]:checks.append(dict(id=a.get('assertion_id'),name=text(a.get('name')),passed=None if str(a.get('name')) in uncertain else a.get('passed')))
@@ -121,8 +122,8 @@ def project_case(member,declared,gate_case):
     journal=[dict(sequence=a.get('sequence'),**mutation(m)) for a in audit or [] for m in (a.get('mutations') if isinstance(a.get('mutations'),list) and all(isinstance(x,dict) for x in a['mutations']) else [])][:200]
     counts=Counter(m['path'] for m in journal)
     behavior='checks_failed' if run.get('evaluation_status')=='complete' and 'assertion_mismatch' in categories else 'checks_passed' if complete and run.get('evaluation_status')=='complete' and bool(assertions or evaluators) and all(a.get('passed') is True for a in assertions or []) and all(e.get('status')=='pass' for e in evaluators or []) else 'not_verified'
-    return dict(**identity,behavioral_outcome=behavior,observations_complete=complete,reported_trace_seconds=trace_seconds(run.get('traces')),execution_id=manifest.get('run_id'),outcome=outcome,invocation=manifest.get('started') if type(manifest.get('started')) is bool else None,completion=manifest.get('completed') if type(manifest.get('completed')) is bool else None,
-        policy=run.get('policy_status','unknown'),cleanup=run.get('cleanup_status','unverified'),error_stage=run.get('error_stage'),error_type=run.get('error_type') if isinstance(run.get('error_type'),str) and re.fullmatch('[A-Za-z_][A-Za-z0-9_.]{0,99}',run['error_type']) else None,failure_categories=categories,
+    return dict(**identity,diagnosis=execution(run),behavioral_outcome=behavior,observations_complete=complete,reported_trace_seconds=trace_seconds(run.get('traces')),execution_id=manifest.get('run_id'),outcome=outcome,invocation=manifest.get('started') if type(manifest.get('started')) is bool else None,completion=manifest.get('completed') if type(manifest.get('completed')) is bool else None,
+        policy=run.get('policy_status','unknown'),cleanup=run.get('cleanup_status','unverified'),error_stage=run.get('error_stage'),error_type=public_error_type(run.get('error_type')),failure_categories=categories,
         assertions=checks,evaluators=[_evaluator_summary(e) for e in (evaluators or [])[:200]],expected_state=expected,
         tools=[dict(sequence=a.get('sequence'),name=text(a.get('tool_name')),status=a.get('status'),effect_status=a.get('effect_status','unknown'),argument_keys=[text(k,80) for k in (a.get('arguments') if isinstance(a.get('arguments'),dict) else {}) if normalized(k) not in SENSITIVE][:30],arguments_withheld=True) for a in audit or []][:200],
         tool_count=len(audit) if isinstance(audit,list) else None,net_mutations=[mutation(m) for m in mutations or []][:200],mutation_journal=journal,repeated_mutation_paths=[dict(path=k,observations=v) for k,v in counts.items() if v>1],
@@ -241,5 +242,7 @@ class ExecutionReports:
                 for pattern,category in [('APPROVAL','admission_changed'),('REVISION','admission_changed'),('SUITE','admission_changed'),('SOURCE','source_drift'),('RUNNER','runner_problem'),('TIMEOUT','timeout'),('CLEANUP','cleanup_unknown'),('DELIVERY','transport_error')]:
                     if pattern in reason and category not in summary['failure_categories']:summary['failure_categories'].append(category)
             if summary['lifecycle']['status']=='expired' and 'cleanup_unknown' not in summary['failure_categories']:summary['failure_categories'].append('cleanup_unknown')
+            from agentguard.reporting.diagnosis import suite
+            summary['diagnosis'] = suite(summary)
             summary['next_actions']=[dict(category=c,message=ACTIONS[c]) for c in summary['failure_categories'] if c in ACTIONS]
             fields=json.loads(db.execute('SELECT redact FROM projects WHERE id=?',(project,)).fetchone()[0]);summary=redact(summary,fields);summary['projection_digest']=digest(summary);return summary

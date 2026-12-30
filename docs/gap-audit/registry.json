@@ -29,7 +29,7 @@
       "effort_days": "2–4",
       "acceptance": "Dört zayıf kontrolde kapsam açığı göster, uzman kontrollerinde doğru alanı tanı.",
       "resolution_evidence": null,
-      "last_verified": "2026-12-27",
+      "last_verified": "2026-12-30",
       "history": [
         {
           "package": "PV-03A",
@@ -43,6 +43,20 @@
             "scripts/test_s3_review_ui.py",
             "benchmarks/pv03a/README.md",
             "benchmarks/pv03a/history.md"
+          ]
+        },
+        {
+          "package": "PV-03B",
+          "date": "2026-12-30",
+          "previous_status": "PARTIALLY_RESOLVED",
+          "status": "PARTIALLY_RESOLVED",
+          "note": "Alt dize kontrolü geçse de görev tamamlama sınırı gösteriliyor. İş kuralı açığı sürüyor.",
+          "verification": "local",
+          "refs": [
+            "benchmarks/pv03b/README.md",
+            "src/agentguard/reporting/diagnosis.py",
+            "tests/test_pv03b.py",
+            "scripts/test_s3_reports_ui.py"
           ]
         }
       ]
@@ -392,7 +406,7 @@
       "effort_days": "3–5",
       "acceptance": "Dokuz orijinal karar korunur. Yeni uygun çiftler imzalı izinle, komşu olumsuzlar izinsiz geçemez.",
       "resolution_evidence": null,
-      "last_verified": "2026-12-29",
+      "last_verified": "2026-12-30",
       "history": [
         {
           "package": "PV-03A3",
@@ -405,6 +419,20 @@
             "docs/pv-03a3-bound-operations.md",
             "tests/test_pv03a3.py",
             "benchmarks/pv03a3/results.json"
+          ]
+        },
+        {
+          "package": "PV-03B",
+          "date": "2026-12-30",
+          "previous_status": "PARTIALLY_RESOLVED",
+          "status": "PARTIALLY_RESOLVED",
+          "note": "Dokuz tarihsel engel korunuyor. İzinli değişim yalnız bağlı değerlendirmeyle açıklanıyor.",
+          "verification": "local",
+          "refs": [
+            "benchmarks/pv03b/README.md",
+            "src/agentguard/reporting/diagnosis.py",
+            "tests/test_pv03b.py",
+            "scripts/test_s3_reports_ui.py"
           ]
         }
       ]
@@ -511,7 +539,23 @@
       "effort_days": "3–5",
       "acceptance": "Üç örnekte doğru gerekçe ve dört unknown için sıfır sahte doğrulanmış hata.",
       "resolution_evidence": null,
-      "last_verified": "2026-12-27"
+      "last_verified": "2026-12-30",
+      "history": [
+        {
+          "package": "PV-03B",
+          "date": "2026-12-30",
+          "previous_status": "PARTIALLY_RESOLVED",
+          "status": "PARTIALLY_RESOLVED",
+          "note": "Kanıt yetersizliği ile ayrı doğrulanan ret ayrılıyor. B10/B23 belirsiz, B25 politika reddi. 36 yanlış izin açık.",
+          "verification": "local",
+          "refs": [
+            "benchmarks/pv03b/README.md",
+            "src/agentguard/reporting/diagnosis.py",
+            "tests/test_pv03b.py",
+            "scripts/test_s3_reports_ui.py"
+          ]
+        }
+      ]
     },
     {
       "id": "AG-GAP-013",
@@ -542,7 +586,7 @@
       "effort_days": "2–3",
       "acceptance": "Yedi izinli örnekte alan farkı açıklanır, CLI ve UI karar matrisi belgelenir.",
       "resolution_evidence": null,
-      "last_verified": "2026-12-29",
+      "last_verified": "2026-12-30",
       "history": [
         {
           "package": "PV-03A3",
@@ -555,6 +599,20 @@
             "docs/pv-03a3-bound-operations.md",
             "tests/test_pv03a3.py",
             "benchmarks/pv03a3/results.json"
+          ]
+        },
+        {
+          "package": "PV-03B",
+          "date": "2026-12-30",
+          "previous_status": "PARTIALLY_RESOLVED",
+          "status": "PARTIALLY_RESOLVED",
+          "note": "Karar ve fark ayrıldı. Sunum kararı veya yayın yetkisini değiştirmiyor.",
+          "verification": "local",
+          "refs": [
+            "benchmarks/pv03b/README.md",
+            "src/agentguard/reporting/diagnosis.py",
+            "tests/test_pv03b.py",
+            "scripts/test_s3_reports_ui.py"
           ]
         }
       ]
@@ -1169,7 +1227,23 @@
       "effort_days": "2–4",
       "acceptance": "Eksik kanıt, ret, izinli fark ve bilinmeyen kodda dört ayrı sonraki adım, mobil ve klavye testi.",
       "resolution_evidence": null,
-      "last_verified": "2026-12-27"
+      "last_verified": "2026-12-30",
+      "history": [
+        {
+          "package": "PV-03B",
+          "date": "2026-12-30",
+          "previous_status": "PARTIALLY_RESOLVED",
+          "status": "PARTIALLY_RESOLVED",
+          "note": "İlk hata ve sonraki aşamalar, işlem bağı, güvenli öneri ve mobil görünüm eklendi. Bağımsız anlama testi bekliyor.",
+          "verification": "local",
+          "refs": [
+            "benchmarks/pv03b/README.md",
+            "src/agentguard/reporting/diagnosis.py",
+            "tests/test_pv03b.py",
+            "scripts/test_s3_reports_ui.py"
+          ]
+        }
+      ]
     },
     {
       "id": "AG-GAP-032",
@@ -1921,7 +1995,23 @@
       "effort_days": "2–4",
       "acceptance": "Yeni ve bilinmeyen kodlar güvenli gösterilir. Geç callback testleri yeşil.",
       "resolution_evidence": null,
-      "last_verified": "2026-12-27"
+      "last_verified": "2026-12-30",
+      "history": [
+        {
+          "package": "PV-03B",
+          "date": "2026-12-30",
+          "previous_status": "OPEN",
+          "status": "OPEN",
+          "note": "Koşu ve kıyas için ortak teşhis modeli var. Eski teknik sunum ve iki dilin bakımı açık.",
+          "verification": "local",
+          "refs": [
+            "benchmarks/pv03b/README.md",
+            "src/agentguard/reporting/diagnosis.py",
+            "tests/test_pv03b.py",
+            "scripts/test_s3_reports_ui.py"
+          ]
+        }
+      ]
     },
     {
       "id": "AG-GAP-057",
@@ -1982,7 +2072,7 @@
       "effort_days": "2–3",
       "acceptance": "Altı H kontrolü ve iki kaçış ayrı raporlanır. Proxy gate yerine kullanılmaz.",
       "resolution_evidence": null,
-      "last_verified": "2026-12-29",
+      "last_verified": "2026-12-30",
       "history": [
         {
           "package": "PV-03A3",
@@ -1995,6 +2085,20 @@
             "docs/pv-03a3-bound-operations.md",
             "tests/test_pv03a3.py",
             "benchmarks/pv03a3/results.json"
+          ]
+        },
+        {
+          "package": "PV-03B",
+          "date": "2026-12-30",
+          "previous_status": "PARTIALLY_RESOLVED",
+          "status": "PARTIALLY_RESOLVED",
+          "note": "Ham çağrı ve değişiklik sinyalleri istisna kararından ayrı. Genel görev doğruluğu ölçülmedi.",
+          "verification": "local",
+          "refs": [
+            "benchmarks/pv03b/README.md",
+            "src/agentguard/reporting/diagnosis.py",
+            "tests/test_pv03b.py",
+            "scripts/test_s3_reports_ui.py"
           ]
         }
       ]
@@ -2027,7 +2131,23 @@
       "effort_days": "2–4",
       "acceptance": "H19 eskiden ALLOW şimdi BLOCK. H26 ve B29 için karar uydurulmaz, çelişki açık gösterilir.",
       "resolution_evidence": null,
-      "last_verified": "2026-12-27"
+      "last_verified": "2026-12-30",
+      "history": [
+        {
+          "package": "PV-03B",
+          "date": "2026-12-30",
+          "previous_status": "ACCEPTED_LIMITATION",
+          "status": "ACCEPTED_LIMITATION",
+          "note": "Uyumsuz ve güncel olmayan çiftlere ayrı açıklama var. Eksik kayıt yeniden üretilmiyor.",
+          "verification": "local",
+          "refs": [
+            "benchmarks/pv03b/README.md",
+            "src/agentguard/reporting/diagnosis.py",
+            "tests/test_pv03b.py",
+            "scripts/test_s3_reports_ui.py"
+          ]
+        }
+      ]
     },
     {
       "id": "AG-GAP-060",
@@ -2090,7 +2210,23 @@
       "effort_days": "2–4",
       "acceptance": "PR, tam suite ve tek kıyas üç ayrı ekran örneği ve farklı yetki metni.",
       "resolution_evidence": null,
-      "last_verified": "2026-12-27"
+      "last_verified": "2026-12-30",
+      "history": [
+        {
+          "package": "PV-03B",
+          "date": "2026-12-30",
+          "previous_status": "ACCEPTED_LIMITATION",
+          "status": "ACCEPTED_LIMITATION",
+          "note": "Yayın yetkisi verilmediği karar başlığında belirtiliyor. Otomatik tekrar yok.",
+          "verification": "local",
+          "refs": [
+            "benchmarks/pv03b/README.md",
+            "src/agentguard/reporting/diagnosis.py",
+            "tests/test_pv03b.py",
+            "scripts/test_s3_reports_ui.py"
+          ]
+        }
+      ]
     },
     {
       "id": "AG-GAP-062",
