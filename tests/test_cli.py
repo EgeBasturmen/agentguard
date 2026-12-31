@@ -1,4 +1,10 @@
 
+import os
+from pathlib import Path
+import subprocess
+import sys
+
+import pytest
 from typer.testing import CliRunner
 
 from agentguard.cli.main import app
@@ -265,3 +271,47 @@ def test_verified_cleanup_cli_allows(monkeypatch):
 
     assert result.exit_code == 0, result.output
     assert "ALLOW" in result.output
+
+
+@pytest.mark.parametrize("encoding,columns", [("cp1252", 80), ("utf-8", 32)])
+@pytest.mark.parametrize("agent,status,code,decision", [
+    ("Good", "passed", 0, "ALLOW"),
+    ("Bad", "failed", 1, "BLOCK"),
+    ("Crashing", "error", 1, "BLOCK"),
+])
+def test_redirected_cli_diagnosis(tmp_path, encoding, columns, agent, status, code, decision):
+    """An uncaught rendering exception also exits 1. Require the actual verdict and reports."""
+    from agentguard.reporting.diagnosis import execution
+    from agentguard.reporting.models import RunReport
+
+    src = Path(__file__).resolve().parents[1] / "src"
+    scenario = src / "agentguard/demo/fixtures/refund_order.yaml"
+    result = subprocess.run(
+        [sys.executable, "-m", "agentguard.cli.main", "test", "--trusted-local",
+         "--agent", f"agentguard.demo.fixtures.refund_agent:{agent}RefundAgent",
+         "--scenario", str(scenario), "--json-report", "run.json", "--html-report", "run.html"],
+        cwd=tmp_path, capture_output=True, timeout=180,
+        env=dict(os.environ, PYTHONPATH=str(src), PYTHONIOENCODING=encoding,
+                 COLUMNS=str(columns), NO_COLOR="1"),
+    )
+    assert result.returncode == code
+    assert b"Traceback" not in result.stderr and b"UnicodeEncodeError" not in result.stderr
+    output = result.stdout.decode(encoding)
+    assert decision in output
+    assert ("BLOCK" if decision == "ALLOW" else "ALLOW") not in output
+    report = RunReport.model_validate_json((tmp_path / "run.json").read_bytes())
+    assert report.verdict == ("PASS" if status == "passed" else "FAIL")
+    assert report.result.status == status
+    html = (tmp_path / "run.html").read_text(encoding="utf-8")
+    view = execution(report.result.model_dump(mode="json"))
+    if status == "error":
+        assert report.result.error_type == "RuntimeError" and view["errors"]
+    elif status == "failed":
+        assert view["issues"] and not view["errors"]
+        if encoding == "cp1252":
+            assert "Korunan alan degisti" in output
+    for issue in view["errors"] + view["issues"]:
+        assert issue["title"] in html
+        assert issue["reference"] in output
+        if encoding == "utf-8":
+            assert issue["title"] in " ".join(output.split())

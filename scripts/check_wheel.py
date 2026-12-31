@@ -134,9 +134,12 @@ print(json.dumps({"pv03a3_variations": True, "pv03a2_ordered_calls": True, "vers
                 cli, "test", "--trusted-local", "--agent", reference, "--scenario", scenario,
                 "--json-report", work / f"{name}.json", "--html-report", work / f"{name}.html",
             ], expected=expected)
-            assert ("ALLOW" if expected == 0 else "BLOCK") in output
+            assert ("ALLOW" if expected == 0 else "BLOCK") in output, f"{name}: missing CLI verdict"
             report = json.loads((work / f"{name}.json").read_text(encoding="utf-8"))
             assert report["verdict"] == ("PASS" if expected == 0 else "FAIL")
+            # A crashing agent can also exit 1 and produce a FAIL report.
+            assert report["result"]["status"] == ("passed" if expected == 0 else "failed")
+            assert (work / f"{name}.html").stat().st_size > 0
         comparison = work / "comparison.json"
         run([cli, "compare", work / "good.json", work / "bad.json",
              "--json-report", comparison, "--html-report", work / "comparison.html"], expected=1)

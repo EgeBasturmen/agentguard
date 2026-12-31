@@ -52,27 +52,38 @@ DEFAULT_SANDBOX = (
 
 
 def render_diagnosis(view):
+    def line(text: str) -> None:
+        # A redirected Windows stream may not support Turkish diagnosis copy.
+        # Adapt only the displayed text, never the evidence or UTF-8 reports.
+        encoding = console.encoding
+        try:
+            text.encode(encoding)
+        except UnicodeEncodeError:
+            text = text.translate(str.maketrans("ÇĞİÖŞÜçğıöşü·", "CGIOSUcgiosu-"))
+            text = text.encode(encoding, errors="backslashreplace").decode(encoding)
+        console.print(text, markup=False)
+
     console.print("Scope: configured checks only. No release authorization.")
     if "check_state" in view:
         console.print("Scenario checks: " + view["check_state"])
     if "policy_state" in view:
         console.print("Comparison policy: " + view["policy_state"])
     if view.get("scope_note"):
-        console.print(view["scope_note"], view["next_action"], markup=False)
+        line(f'{view["scope_note"]} {view["next_action"]}')
     for issue in view.get("errors", []) + view["issues"]:
         position = " / ".join(str(v) for v in (issue.get("stage"), issue["reference"],
                          "step " + str(issue["step"]) if issue.get("step") else None,
                          "audit " + str(issue["sequence"]) if issue.get("sequence") else None) if v)
-        console.print(f'{issue["category"]} · {position} · {issue["title"]}', markup=False)
-        console.print(f'{issue["expected"]} {issue["observed"]} {issue["action"]}', markup=False)
+        line(f'{issue["category"]} · {position} · {issue["title"]}')
+        line(f'{issue["expected"]} {issue["observed"]} {issue["action"]}')
     coverage = view.get("coverage") or {}
     for check in coverage.get("checks", []):
-        console.print(f'{check["check"]}. {check["kind"]} · {check["state"]}')
+        line(f'{check["check"]}. {check["kind"]} · {check["state"]}')
     gaps = [d["dimension"] for d in coverage.get("dimensions", []) if d["control"] != "covered"]
     if gaps:
-        console.print("Partial or unspecified: " + ", ".join(gaps))
+        line("Partial or unspecified: " + ", ".join(gaps))
     if view.get("missing"):
-        console.print("Missing evidence: " + ", ".join(view["missing"]))
+        line("Missing evidence: " + ", ".join(view["missing"]))
     if view.get("truncated"):
         console.print("Additional observations omitted.")
 
