@@ -1,5 +1,7 @@
 """Synthetic private-pilot product journey. No external pilot or live model claim."""
 import argparse
+from contextlib import nullcontext
+import time
 import json
 import os
 from pathlib import Path
@@ -8,12 +10,72 @@ import sys
 import tempfile
 
 
-def verify(output, screenshots=None):
+# EOF stops the CLI even when its supervising probe is killed. On Windows a
+# blocking read on inherited stdin can stall both spawned tools and Docker
+# cleanup commands during startup. Keep the control pipe private to the wrapper.
+RUNNER_WRAPPER = """import os, threading, _thread
+def watch_parent():
+    control = os.dup(0)
+    with open(os.devnull, 'rb') as null:
+        os.dup2(null.fileno(), 0)
+
+    def stop():
+        try:
+            os.read(control, 1)
+        finally:
+            os.close(control)
+            _thread.interrupt_main()
+
+    threading.Thread(target=stop, daemon=True).start()
+
+if __name__ == '__main__':
+    watch_parent()
+    from agentguard.cli.main import app
+    app()
+"""
+
+
+def wait_for_job(page, job, runner, stage=None):
+    # Observe the UI's normal catalogue updates. Waiting on the runner also
+    # wakes immediately on process loss. No extra HTTP requests or job retries.
+    deadline = time.monotonic() + 180
+    row = page.locator(f'#runs article[data-run="{job}"]')
+    previous = None
+    while runner.poll() is None:
+        states = row.evaluate_all('(rows) => rows.map(r => r.dataset.runState)')
+        if states and states[0] != previous and states[0] in ('queued', 'leased', 'running'):
+            previous = states[0]
+            if stage:
+                stage(previous)
+        if states == ['completed']:
+            return
+        if len(states) > 1:
+            raise AssertionError('JOB_DUPLICATE')
+        if states and states[0] in ('error', 'cancelled', 'expired'):
+            raise AssertionError('JOB_' + states[0].upper())
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            raise AssertionError('JOB_DEADLINE')
+        try:
+            runner.wait(timeout=min(0.25, remaining))
+        except subprocess.TimeoutExpired:
+            continue
+    raise AssertionError('RUNNER_EXITED')
+
+
+def verify(output, screenshots=None, *, browser=None):
     from agentguard.management.service import ControlPlane
     from agentguard.management.http import running_server
     from agentguard.management import credentials
     from playwright.sync_api import sync_playwright, expect
 
+    start = time.monotonic()
+
+    def stage(name):
+        # Fixed stage names only. Never emit arguments, URLs, credentials or reports.
+        print(f'AG_PROBE {name} {time.monotonic()-start:.2f}', file=sys.stderr, flush=True)
+
+    stage('setup')
     output = Path(output)
     if output.exists():
         raise FileExistsError('OUTPUT_ALREADY_EXISTS')
@@ -42,13 +104,15 @@ def verify(output, screenshots=None):
         token = pilot['token']
         assert service.projects(token) == []
         wrapper = root / 'runner_process.py'
-        wrapper.write_text("import threading,_thread\nfrom pathlib import Path\ndef stop():\n event=threading.Event()\n while not event.wait(.1):\n  if Path(__file__).with_suffix('.stop').exists():\n   _thread.interrupt_main();return\nif __name__=='__main__':\n threading.Thread(target=stop,daemon=True).start()\n from agentguard.cli.main import app\n app()\n", encoding='utf-8')
+        wrapper.write_text(RUNNER_WRAPPER, encoding='utf-8')
         process = None
         jobs = {}
         observations = {}
         layout = {}
-        with running_server(service) as url, sync_playwright() as pw:
-            browser = pw.chromium.launch(headless=True)
+        own_browser = browser is None
+        with tempfile.TemporaryFile(dir=root) as runner_log, running_server(service) as url, (sync_playwright() if own_browser else nullcontext()) as pw:
+            if own_browser:
+                browser = pw.chromium.launch(headless=True)
             page = browser.new_page(viewport={'width':1440,'height':1000})
             page_errors = []
             page.on('pageerror', lambda error: page_errors.append(type(error).__name__))
@@ -98,24 +162,49 @@ def verify(output, screenshots=None):
                 assert response.value.status == 200
                 request = response.value.request.post_data_json
                 assert 'artifact_digest' not in request and request['source_inspection']
-                return response.value.json()['id']
+                connection = response.value.json()['id']
+                # The POST precedes the GET which actually selects this version.
+                expect(page.locator('#connections')).to_have_value(connection)
+                return connection
+
+            submitted = set()
 
             def run(mode, preflight=False):
+                stage('preflight' if preflight else mode)
                 view('runs')
+                expect(page.locator('#suites')).to_have_value(suite)
                 with page.expect_response(lambda r:r.request.method=='POST' and r.url.endswith('/runs')) as response:
                     page.locator('#preflight' if preflight else '#run').click()
                 assert response.value.status == 200
+                assert response.value.request.post_data_json['suite'] == suite
                 job = response.value.json()['id']
+                assert job not in submitted, 'DUPLICATE_JOB'
+                submitted.add(job)
+                stage('submitted')
+                try:
+                    wait_for_job(page, job, process, stage)
+                except AssertionError as error:
+                    stage(str(error).lower())
+                    raise
+                stage('report')
                 row = page.locator('#runs article[data-run="' + job + '"]')
-                expect(row).to_contain_text('completed', timeout=180000)
-                row.get_by_role('button', name='Raporu görüntüle / indir', exact=True).click()
+                expect(row.locator(':scope > strong')).to_contain_text(' · completed · ')
+                with page.expect_response(url + f'/api/projects/{project}/runs/{job}/report') as opened:
+                    row.get_by_role('button', name='Raporu görüntüle / indir', exact=True).click()
+                assert opened.value.status == 200 and opened.value.json()['id'] == job
+                expect(page.locator('#selected-run span')).to_have_text(job)
                 expect(page.locator('#report-status')).to_contain_text('Seçili rapor yüklendi')
                 report = service.execution_report(token, project, job)
                 observations['preflight' if preflight else mode]=dict(job=job,gate=report['gate_decision'],outcome=report['outcome'],cleanup=report['cleanup_status'],counts=report['counts'],failure_categories=report.get('failure_categories'),authorizes_release=report['authorizes_release'])
                 assert report['authorizes_release'] is False
+                assert report['suite']['id'] == suite and report['connection']['id'] == connection
                 if preflight:
                     assert report['execution_type']=='preflight' and report['gate_decision']=='BLOCK' and report['counts']['passed'] is None
                 else:
+                    if 'timeout' in report['failure_categories']:
+                        stage('execution_timeout')
+                    if report['cleanup_status'] != 'verified':
+                        stage('cleanup_unverified')
                     assert report['cleanup_status']=='verified', json.dumps(dict(cleanup=report['cleanup_status'],categories=report.get('failure_categories'),cases=[dict(stage=c.get('error_stage'),error_type=c.get('error_type')) for c in report.get('cases',[])]))
                     assert report['gate_decision']==('ALLOW' if mode=='positive' else 'BLOCK'), json.dumps(dict(mode=mode,gate=report['gate_decision'],categories=report.get('failure_categories'),cases=[dict(outcome=c.get('outcome'),stage=c.get('error_stage'),error_type=c.get('error_type')) for c in report.get('cases',[])]))
                     if mode=='negative':
@@ -126,6 +215,7 @@ def verify(output, screenshots=None):
                 return job
 
             try:
+                stage('login')
                 page.goto(url)
                 page.locator('#token').fill(token)
                 page.locator('#login button').click()
@@ -136,6 +226,8 @@ def verify(output, screenshots=None):
                     page.locator('#project-create button').click()
                 project=response.value.json()['id']
                 expect(page.locator('#projects')).to_have_value(project)
+                expect(page.locator('body')).to_have_attribute('data-workspace-view', 'agents')
+                stage('enroll')
                 view('runners')
                 page.locator('#runner-name').fill('Synthetic private runner')
                 page.locator('#enroll button').click()
@@ -148,10 +240,15 @@ def verify(output, screenshots=None):
                 assert enrolled.returncode==0 and json.loads(enrolled.stdout)['enrolled'], 'CLI_ENROLLMENT_FAILED'
                 credentials.credential(key)
                 command=[sys.executable,'-u','-B',str(wrapper),'management','runner','--server',url,'--credential-file',str(key),'--workspace',str(source),'--cache',str(root/'cache'),'--inspect-sources']
-                process=subprocess.Popen(command,stdin=subprocess.DEVNULL,stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True,creationflags=subprocess.CREATE_NO_WINDOW if os.name=='nt' else 0)
+                stage('runner')
+                # No undrained pipes while the CLI is serving jobs.
+                process = subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL,
+                                           stderr=runner_log, creationflags=subprocess.CREATE_NO_WINDOW if os.name=='nt' else 0)
                 expect(page.locator('#runner-status')).to_contain_text('recent',timeout=30000)
                 capture('runners')
-                first=inspect_connection('Positive agent')
+                stage('inspect')
+                connection = inspect_connection('Positive agent')
+                stage('review')
                 view('scenarios')
                 page.locator('#scenario-create').click()
                 page.locator('#authoring-open').click()
@@ -188,6 +285,7 @@ def verify(output, screenshots=None):
                 run('positive')
                 capture('behavioral-report')
                 for mode in ['negative','infrastructure']:
+                    stage('inspect')
                     version(mode)
                     connection=inspect_connection(mode.title()+' agent')
                     view('runs')
@@ -197,10 +295,12 @@ def verify(output, screenshots=None):
                     with page.expect_response(lambda r:r.request.method=='POST' and r.url.endswith('/agent-version')) as bound:
                         page.locator('#suite-bind-version').click()
                     assert bound.value.status==200
+                    assert bound.value.request.post_data_json['connection'] == connection
                     suite=bound.value.json()['id']
                     run(mode)
                 view('runs')
                 expect(page.locator('#runs article')).to_have_count(4)
+                stage('comparison')
                 view('regression')
                 page.locator('#baseline-run').select_option(jobs['positive'])
                 page.locator('#candidate-run').select_option(jobs['negative'])
@@ -218,16 +318,35 @@ def verify(output, screenshots=None):
                 capture('workspace-overview')
                 assert not page_errors, 'BROWSER_SCRIPT_ERROR'
                 assert page.evaluate('localStorage.length+sessionStorage.length')==0
+            except Exception as error:
+                if type(error).__name__ == 'TimeoutError':
+                    stage('ui_timeout')
+                raise
             finally:
-                if process is not None:
-                    wrapper.with_suffix('.stop').write_text('STOP',encoding='ascii')
-                    out,err=process.communicate(timeout=35)
-                    if sys.exc_info()[0] is not None:
-                        categories=[name for name in ['RuntimeError','FileNotFoundError','PermissionError','ModuleNotFoundError','AssertionError','BrokenPipeError','KeyboardInterrupt','Traceback'] if name in err]
-                        print(json.dumps(dict(stage='test_runner_diagnostic',stderr_bytes=len(err.encode()),categories=categories)),file=sys.stderr)
-                    assert process.returncode==0, 'TEST_RUNNER_SHUTDOWN_FAILED'
-                page.close()
-                browser.close()
+                try:
+                    if process is not None:
+                        stage('shutdown')
+                        process.stdin.close()
+                        try:
+                            process.wait(timeout=35)
+                        except subprocess.TimeoutExpired:
+                            process.kill()
+                            process.wait()
+                            raise
+                        if process.returncode:
+                            stage('runner_exit')
+                            runner_log.seek(0)
+                            diagnostic = runner_log.read(8192)
+                            for code in (b'MANAGEMENT_OPERATION_FAILED', b'PermissionError', b'ModuleNotFoundError'):
+                                if code in diagnostic:
+                                    stage(code.decode('ascii').lower())
+                            if sys.exc_info()[0] is None:
+                                raise AssertionError('TEST_RUNNER_SHUTDOWN_FAILED')
+                finally:
+                    page.close()
+                    if own_browser:
+                        browser.close()
+        stage('done')
         result=dict(status='passed',real_chromium=True,real_docker=True,real_cli_enrollment=True,runner_process=True,source_inspection=True,manual_hash_entries=0,manual_runtime_json_entries=0,manual_rule_dsl_entries=0,operator_provisioned_access=True,positive_negative_infrastructure_distinct=True,private_canonical_regression=True,agent_jobs=len(jobs),live_api_calls=0,external_pilot_verified=False)
         result.update(observations=observations,layout=layout)
         output.parent.mkdir(parents=True,exist_ok=True)

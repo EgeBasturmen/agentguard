@@ -15,6 +15,39 @@ runner = CliRunner()
 SCENARIO = "scenarios/refund_order.yaml"
 
 
+@pytest.mark.unit
+@pytest.mark.parametrize("partial", [True, False])
+def test_workspace_probe_progress_is_safe_for_captured_stderr(partial):
+    from scripts.check_wheel import workspace_progress
+    diagnostic = ("AG_PROBE positive 10.00\nAG_PROBE queued 10.12\n"
+                  "PRIVATE_VALUE\nAG_PROBE secret 1.00\nAG_PROBE login 1.00 OTHER\n"
+                  "AG_PROBE job_error 12.03\nAG_PROBE report 13.")
+    stream = diagnostic.encode() + b"\xff" if partial else diagnostic
+    assert workspace_progress(stream) == "positive@10.00s queued@10.12s job_error@12.03s"
+    assert workspace_progress(None) == "no_stage_received"
+
+
+def test_runner_watchdog_does_not_pass_its_control_pipe_to_children(tmp_path):
+    from scripts.check_s3_product_ui import RUNNER_WRAPPER
+    # A child must see immediate EOF while its parent's control pipe is open.
+    # Never close that pipe via communicate() before checking the child.
+    program = tmp_path / 'watchdog.py'
+    program.write_text(RUNNER_WRAPPER, encoding='utf-8')
+    code = (
+        "import runpy, subprocess, sys; "
+        "runpy.run_path(sys.argv[1])['watch_parent'](); "
+        "subprocess.run([sys.executable, '-I', '-c', "
+        "'import os; assert not os.read(0, 1)'], check=True, timeout=5)"
+    )
+    with subprocess.Popen([sys.executable, '-I', '-c', code, str(program)],
+                          stdin=subprocess.PIPE) as parent:
+        try:
+            assert parent.wait(timeout=10) == 0
+        finally:
+            if parent.poll() is None:
+                parent.kill()
+
+
 def test_good_agent_cli_allows():
     result = runner.invoke(
         app,

@@ -26,6 +26,41 @@ def workspace_ui(tmp_path):
    assert not errors,errors
   finally:page.close();browser.close()
 
+def test_product_probe_distinguishes_terminal_state_from_display_text(workspace_ui):
+    from playwright.sync_api import expect
+    from scripts.check_s3_product_ui import wait_for_job
+    page, service, owner, project, job, _, _ = workspace_ui
+    # Keep a real completed row beside a different job whose label also says completed.
+    catalogue = service.execution_catalogue(owner, project)
+    other = 'a' * 32
+    item = dict(catalogue['items'][0], id=other, stored_state='error',
+                lifecycle={'status': 'error'}, connection={'name': 'completed'})
+    catalogue['items'].append(item)
+    page.route('**/execution-catalogue?*', lambda route: route.fulfill(json=catalogue))
+    import subprocess
+    page.locator('[data-workspace="runs"]').click()
+    row = page.locator(f'#runs article[data-run="{other}"]')
+    expect(row).to_contain_text('completed')  # the old predicate would succeed
+    with subprocess.Popen([sys.executable, '-I', '-c', 'import sys; sys.stdin.read()'],
+                          stdin=subprocess.PIPE) as runner:
+        try:
+            with pytest.raises(AssertionError, match='JOB_ERROR'):
+                wait_for_job(page, other, runner)
+            wait_for_job(page, job['id'], runner)
+        finally:
+            runner.stdin.close()
+
+
+def test_product_probe_exits_on_runner_loss(workspace_ui):
+    from scripts.check_s3_product_ui import wait_for_job
+    import subprocess
+    page, *_ = workspace_ui
+    with subprocess.Popen([sys.executable, '-I', '-c', 'raise SystemExit(2)']) as runner:
+        assert runner.wait(timeout=5) == 2
+        with pytest.raises(AssertionError, match='RUNNER_EXITED'):
+            wait_for_job(page, 'b' * 32, runner)
+
+
 def test_task_views_history_and_reload_never_store_private_context(workspace_ui):
  from playwright.sync_api import expect
  page,s,o,p,j,raw,url=workspace_ui

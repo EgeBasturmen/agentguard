@@ -7,12 +7,33 @@ The fresh target venv does not inherit site packages or install development extr
 import argparse
 import json
 import os
+import re
 from pathlib import Path
 import subprocess
 import sys
 import tempfile
 import tarfile
 import venv
+
+
+def workspace_progress(stderr):
+    """Extract only fixed codes and elapsed seconds, including partial timeout output."""
+    if isinstance(stderr, bytes):
+        stderr = stderr.decode('utf-8', errors='replace')
+    stages = {
+        'setup', 'login', 'enroll', 'runner', 'inspect', 'review', 'preflight', 'positive',
+        'negative', 'infrastructure', 'submitted', 'queued', 'leased', 'running',
+        'report', 'comparison', 'done', 'shutdown', 'runner_exit', 'cleanup_unverified',
+        'ui_timeout', 'execution_timeout', 'overview', 'overview_ready',
+        'runner_exited', 'job_error', 'job_duplicate', 'job_deadline', 'job_expired', 'job_cancelled', 'management_operation_failed',
+        'permissionerror', 'modulenotfounderror',
+    }
+    events = []
+    for line in (stderr or '').splitlines():
+        event = re.fullmatch(r'AG_PROBE ([a-z_]+) ([0-9]{1,4}\.[0-9]{2})', line)
+        if event and event[1] in stages:
+            events.append(f'{event[1]}@{event[2]}s')
+    return ' '.join(events[-32:]) or 'no_stage_received'
 
 
 def select_wheel(path: Path) -> Path:
@@ -51,10 +72,20 @@ def check_wheel(wheel: Path, wheelhouse: Path | None = None, *, docker: bool = F
         env["PYTHONNOUSERSITE"] = "1"
 
         def run(command, expected=0):
-            result = subprocess.run(
-                [str(item) for item in command], cwd=work, env=env,
-                capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=180,
-            )
+            workspace = len(command) > 2 and command[2] == work / 's3_06_wheel_probe.py'
+            try:
+                result = subprocess.run(
+                    [str(item) for item in command], cwd=work, env=env,
+                    capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=180,
+                )
+            except subprocess.TimeoutExpired as error:
+                if workspace:
+                    print('Workspace deadline', workspace_progress(error.stderr), file=sys.stderr, flush=True)
+                raise
+            if workspace:
+                print('Workspace probe', workspace_progress(result.stderr), file=sys.stderr, flush=True)
+                if result.returncode != expected:
+                    raise RuntimeError(f'Workspace probe failed with exit {result.returncode}')
             if result.returncode != expected:
                 raise RuntimeError(
                     f"Expected exit {expected}, got {result.returncode}: {command}\n"

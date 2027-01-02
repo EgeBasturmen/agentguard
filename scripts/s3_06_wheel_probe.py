@@ -6,9 +6,13 @@ import json
 import os
 from pathlib import Path
 import tempfile
+import sys
+import time
 
 
 def verify(docker=False, browser=False):
+    start = time.monotonic()
+    print('AG_PROBE overview 0.00', file=sys.stderr, flush=True)
     from agentguard.management.service import ControlPlane
     from agentguard.management.http import running_server
     from agentguard.management import credentials
@@ -31,13 +35,16 @@ def verify(docker=False, browser=False):
                     expect(page.locator('#workspace-overview')).to_be_visible()
                     expect(page.locator('[data-overview-metric="connections"]')).to_contain_text('0')
                     assert page.evaluate('localStorage.length+sessionStorage.length')==0
+                    # Reuse Chromium, never the operator context or its storage.
+                    page.close()
+                    print(f'AG_PROBE overview_ready {time.monotonic()-start:.2f}', file=sys.stderr, flush=True)
+                    if docker:
+                        path=Path(__file__).with_name('check_s3_product_ui.py')
+                        spec=importlib.util.spec_from_file_location('installed_product_acceptance',path)
+                        module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+                        accepted=module.verify(root/'product.json', browser=app)
+                        assert accepted['real_docker'] and accepted['real_cli_enrollment'] and accepted['private_canonical_regression']
                 finally:app.close()
-        if docker and browser:
-            path=Path(__file__).with_name('check_s3_product_ui.py')
-            spec=importlib.util.spec_from_file_location('installed_product_acceptance',path)
-            module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
-            accepted=module.verify(root/'product.json')
-            assert accepted['real_docker'] and accepted['real_cli_enrollment'] and accepted['private_canonical_regression']
     return dict(s3_06_workspace=True,s3_06_installed_chromium=browser,s3_06_product_journey=docker and browser,live_api_calls=0,external_pilot_verified=False)
 
 

@@ -29,6 +29,34 @@ def test_new_connection_reloads_runner_choices_without_automatic_inspection(sour
     expect(page.locator('#source-runner')).to_have_value(w['id'])
     assert not any(method=='POST' and '/source-inspections' in url for method,url in requests)
 
+def test_login_waits_for_client_bootstrap_before_accepting_credentials(tmp_path):
+    from playwright.sync_api import sync_playwright, expect
+    from agentguard.management.http import running_server
+    secure_fixture_directory(tmp_path)
+    service, owner, project = setup_project(tmp_path)
+    with running_server(service) as url, sync_playwright() as pw:
+        browser = pw.chromium.launch(headless=True)
+        try:
+            page = browser.new_page()
+            held, requests = [], []
+            page.route('**/app.js', lambda route: held.append(route))
+            page.on('request', lambda r: requests.append(r.url == url + '/api/projects'))
+            with page.expect_request('**/app.js'):
+                page.goto(url, wait_until='commit')
+            page.locator('#login button').wait_for()
+            assert len(held) == 1
+            assert page.locator('#login button').is_disabled()
+            assert page.locator('#token').is_disabled()
+            held.pop().continue_()
+            page.locator('#token').fill(owner)
+            page.locator('#login button').click()
+            expect(page.locator('#projects')).to_have_value(project)
+            expect(page.locator('#workspace-overview')).to_be_visible()
+            assert sum(requests) == 1
+        finally:
+            browser.close()
+
+
 @pytest.fixture
 def source_ui(tmp_path):
     from playwright.sync_api import sync_playwright,expect
@@ -44,19 +72,39 @@ def source_ui(tmp_path):
     with running_server(service) as url,sync_playwright() as playwright:
         private=PrivateRunner(Client(url,worker['runner_token']),source_root=source,cache_root=tmp_path/'cache',inspect_sources=True)
         assert private.run_once() is None
+        # Capabilities are registered. Wake the real runner for the committed
+        # inspection only, without competing with browser startup for HTTP/SQLite.
+        queued = threading.Event()
+        def submitted(response):
+            if (response.request.method == 'POST' and response.status == 200
+                    and response.url == f'{url}/api/projects/{project}/source-inspections'):
+                queued.set()
+
         def loop():
-            while not stop.wait(.5):
-                try:
-                    result=private.run_once()
-                    if result is not None:done.set()
-                except Exception as error:errors.append(type(error).__name__);return
+            queued.wait()
+            if stop.is_set():
+                return
+            try:
+                result = private.run_once()
+                assert result['kind'] == 'source_inspection' and result['state'] == 'completed'
+                done.set()
+            except Exception as error:
+                errors.append(type(error).__name__)
         browser=None
         thread=threading.Thread(target=loop,name='source-ui-runner')
         thread.start()
         try:
             browser=playwright.chromium.launch(headless=True)
-            page=browser.new_page();page.goto(url);page.locator('#token').fill(owner);page.locator('#login button').click()
+            page = browser.new_page()
+            page.on('response', submitted)
+            page.goto(url)
+            expect(page.locator('#login button')).to_be_enabled()
+            page.locator('#token').fill(owner)
+            with page.expect_response(url + '/api/projects', timeout=5000) as login:
+                page.locator('#login button').click()
+            assert login.value.status == 200 and login.value.request.method == 'GET'
             expect(page.locator('#projects')).to_have_value(project)
+            expect(page.locator('#workspace-overview')).to_be_visible()
             connection(page)
             page.locator('#connection-name').fill('Inspected Python')
             page.locator('#wizard-next').click();page.locator('#allowed-tools').fill('file.write');page.locator('#wizard-next').click()
@@ -65,7 +113,7 @@ def source_ui(tmp_path):
             assert not marker.exists() and not errors
             with service.db() as db:assert db.execute('SELECT count(*) FROM jobs').fetchone()[0]==0
         finally:
-            stop.set();thread.join(timeout=40)
+            stop.set();queued.set();thread.join(timeout=40)
             if browser is not None:browser.close()
             assert not thread.is_alive()
 
@@ -95,7 +143,7 @@ def test_real_guided_python_registration_without_hash_copy(source_ui,mobile):
     assert page.locator('#digest').input_value()==''
     page.locator('#source-inspect').click()
     expect(page.locator('#source-status')).to_contain_text('Kaynak incelemesi tamamlandı',timeout=30000)
-    assert done.is_set() and page.locator('#digest').input_value()==''
+    assert done.wait(20) and page.locator('#digest').input_value()==''
     shots=os.environ.get('S3_SOURCE_SCREENSHOT_DIR')
     if shots:
         target=Path(shots);target.mkdir(parents=True,exist_ok=True)
